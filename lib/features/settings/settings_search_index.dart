@@ -213,27 +213,11 @@ final settingsLeaves = <SettingsLeaf>[
     (l) => l.autoTrack,
     keywords: 'scrobble anilist mal simkl',
   ),
-  // Auto Paused/Dropped rows. Hard-coded English titles matching the
-  // Windows-only rows in settings_playback.dart; indexed for Windows only.
-  SettingsLeaf(
-    LeafParent.playback,
-    (_) => 'Auto-pause idle titles',
-    keywords: 'my list library paused dropped idle inactive on hold status',
-    windowsKeywords: 'anilist mal simkl tracker',
-    visible: _windowsOnly,
-  ),
-  SettingsLeaf(
-    LeafParent.playback,
-    (_) => 'Move to Paused after',
-    keywords: 'my list idle days paused on hold inactive',
-    visible: _windowsOnly,
-  ),
-  SettingsLeaf(
-    LeafParent.playback,
-    (_) => 'Move to Dropped after',
-    keywords: 'my list idle days dropped inactive',
-    visible: _windowsOnly,
-  ),
+  // The auto Paused/Dropped rows ("Move idle titles automatically", "Move to
+  // Paused after", "Move to Dropped after") are no longer Playback leaves:
+  // they are whole rows of Interface > My List (_listIdleEntries in
+  // settings_screen.dart), so search matches them there directly, with their
+  // own keywords, and shows them under Interface.
   SettingsLeaf(
     LeafParent.playback,
     (l) => l.closeConfirmation,

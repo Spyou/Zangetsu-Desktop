@@ -90,7 +90,6 @@ void main() {
         for (final wide in [true, false]) {
           expect(
             initialPresentation(
-              isTv: false,
               orientation: pref,
               isLandscape: wide,
               windows: true,

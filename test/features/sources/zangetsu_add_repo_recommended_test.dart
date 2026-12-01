@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/provider/provider_downloader.dart';
 import 'package:watch_app/core/provider/provider_manager.dart';
 import 'package:watch_app/core/provider/provider_registry.dart';
@@ -107,7 +106,6 @@ void main() {
     await ProviderReposRegistry.init();
 
     final sl = GetIt.instance;
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<ProviderRegistry>(
       ProviderRegistry(downloader: _FakeFetcher(), manager: _FakeManager()),
     );

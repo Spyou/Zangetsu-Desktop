@@ -4,7 +4,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/extension_runtime.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/features/sources/desktop_add_repo_dialog.dart';
@@ -123,7 +122,6 @@ void main() {
 
   group('dialog (Windows)', () {
     setUp(() {
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
       DesktopExtensionRuntime.debugAvailableOverride = true;
     });
     tearDown(() async {

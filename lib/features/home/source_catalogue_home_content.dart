@@ -483,7 +483,7 @@ class SourceCatalogueHomeContentState
   /// drops it; without a [sectionBuilder] every section is listed.
   List<HomeSection> _rowSections(List<HomeSection> sections) =>
       widget.sectionBuilder != null
-      ? providerRowSections(sections, isTv: false)
+      ? providerRowSections(sections)
       : sections;
 
   Widget _catalogueContent(List<HomeSection> sections) {

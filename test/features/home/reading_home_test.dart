@@ -30,7 +30,6 @@ import 'package:watch_app/core/ui/animation_prefs.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/mode/content_mode.dart';
 import 'package:watch_app/core/mode/content_mode_cubit.dart';
@@ -158,14 +157,10 @@ void main() {
   // Pumped directly (no Hive) — this is what actually renders the card.
 
   group('ContinueWatchingRow / ContinueReadingRow content', () {
-    // ContentRow wraps every card in RevealItem, which reads sl<AppMode>()
-    // unconditionally (list-animation gating) — needed even though nothing
-    // in these tests is TV-specific.
     setUp(() async {
       // Test callback wiring independently from deferred visibility reveals.
       AnimationPrefs.listAnimations = false;
       await sl.reset();
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     });
 
     tearDown(() async {
@@ -368,7 +363,6 @@ void main() {
   group('ContinueSection gating', () {
     setUp(() async {
       await sl.reset();
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     });
 
     tearDown(() async {
@@ -438,7 +432,6 @@ void main() {
   group("ContinueSection's live branch selection", () {
     setUp(() async {
       await sl.reset();
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     });
 
     tearDown(() async {
@@ -634,7 +627,6 @@ void main() {
 
     setUp(() async {
       await sl.reset();
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
       sl.registerSingleton<TrackerHub>(TrackerHub(const []));
       sl.registerSingleton<MyListStore>(
         _FakeMyListStore([animeItem, movieItem, mangaItem, novelItem]),
@@ -790,7 +782,6 @@ void main() {
 
     setUp(() async {
       await sl.reset();
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
       sl.registerSingleton<TrackerHub>(TrackerHub(const []));
       sl.registerSingleton<ListStatusStore>(_FakeListStatusStore());
       sl.registerSingleton<SeriesGroupStore>(_FakeSeriesGroupStore());

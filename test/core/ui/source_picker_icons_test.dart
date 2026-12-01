@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/aniyomi/aniyomi_provider.dart';
 import 'package:watch_app/core/aniyomi/aniyomi_source_info.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart' show sl;
 import 'package:watch_app/core/lnreader/lnreader_extension_service.dart';
 import 'package:watch_app/core/lnreader/lnreader_manager.dart';
@@ -95,7 +94,6 @@ void main() {
       sl.registerSingleton<PlaybackPrefs>(PlaybackPrefs());
       sl.registerSingleton<CloudStreamManager>(CloudStreamManager());
       sl.registerSingleton<AniyomiManager>(AniyomiManager());
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
 
       activeSource = ActiveSourceCubit();
       modeCubit = await ContentModeCubit.create(activeSource);

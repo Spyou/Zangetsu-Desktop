@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_shortcut_catalog.dart';
 import 'package:watch_app/core/desktop/desktop_shortcuts.dart';
 import 'package:watch_app/core/di/injector.dart' show sl;
@@ -110,7 +109,6 @@ void main() {
     );
     sl.registerSingleton<CloudStreamManager>(_FakeCloudStreamManager());
     sl.registerSingleton<SourceRepository>(repo);
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() async {

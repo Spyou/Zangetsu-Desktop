@@ -19,7 +19,6 @@ import 'package:watch_app/core/ui/frosted_surface.dart';
 import 'package:watch_app/core/anilist/anilist_service.dart';
 import 'package:watch_app/core/announce/announcement.dart';
 import 'package:watch_app/core/announce/announcement_service.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_settings_opener.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/download/download_manager.dart';
@@ -446,7 +445,6 @@ void main() {
     testWidgets('Stremio hides only the mode dock (${style.name})', (
       tester,
     ) async {
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
       final nav = NavPrefs();
       sl.registerSingleton<NavPrefs>(nav);
       await tester.runAsync(() async {
@@ -534,7 +532,6 @@ void main() {
   // The dock collapses to icons on scroll (DockScrollCollapse). Two things a
   // purely visual change quietly broke, and would break again:
   testWidgets('every dock tab keeps a tappable box and a name', (tester) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await tester.pumpAndSettle();
 
@@ -584,7 +581,6 @@ void main() {
   // — see home_search_action_test.dart). The dock itself should never offer
   // it, on the default tab set the app actually ships.
   testWidgets('the dock never offers a Search tab', (tester) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await tester.pumpAndSettle();
 
@@ -594,7 +590,6 @@ void main() {
   testWidgets('long-pressing the Profile dock item switches viewer profiles', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     final profiles = _TestViewerProfileStore([
       const ViewerProfile(id: kDefaultProfileId, name: 'Home'),
       const ViewerProfile(id: 'kids', name: 'Kids', isKids: true),
@@ -626,7 +621,6 @@ void main() {
   testWidgets('profile switcher brands the sheet and opens profile manager', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     final profiles = _TestViewerProfileStore([
       const ViewerProfile(id: kDefaultProfileId, name: 'Home'),
       const ViewerProfile(id: 'kids', name: 'Kids', isKids: true),
@@ -705,7 +699,6 @@ void main() {
   testWidgets('switching tabs reuses the mounted Home and Profile widgets', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await pumpHomeAnimations(tester);
     final home = find.byType(HomeScreen, skipOffstage: false);
@@ -730,7 +723,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
     addTearDown(tester.view.reset);
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const SearchScreen(showBack: false)));
     await pumpHomeAnimations(tester);
     expect(tester.takeException(), isNull);
@@ -739,7 +731,6 @@ void main() {
   testWidgets('Schedule sits below recents and keeps search history', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await sl.unregister<SearchHistory>();
     final history = _FakeSearchHistory(['Naruto', 'Bleach']);
     sl.registerSingleton<SearchHistory>(history);
@@ -776,7 +767,6 @@ void main() {
   testWidgets('Schedule stays below the search field without recents', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const SearchScreen(showBack: false)));
     await pumpHomeAnimations(tester);
     final schedule = find.byKey(const ValueKey('search_schedule_action'));
@@ -788,7 +778,6 @@ void main() {
   });
 
   testWidgets('Home has no Schedule card or header button', (tester) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await pumpHomeAnimations(tester);
     expect(find.byKey(const ValueKey('home_schedule_card')), findsNothing);
@@ -799,7 +788,6 @@ void main() {
   testWidgets('Home has no content mode shortcut cards outside Z Mode', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const HomeScreen()));
     await pumpHomeAnimations(tester);
 
@@ -818,7 +806,6 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<MetadataRepository>(_FiltersRepo());
     await tester.pumpWidget(wrap(const RootShell()));
     await pumpHomeAnimations(tester);
@@ -837,7 +824,6 @@ void main() {
   testWidgets('Genres shortcut is disabled even when filtering is supported', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<MetadataRepository>(_FiltersRepo());
     await tester.pumpWidget(wrap(const RootShell()));
     await pumpHomeAnimations(tester);
@@ -848,7 +834,6 @@ void main() {
   testWidgets('no Genres card when the catalogue cannot filter', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<MetadataRepository>(_FiltersRepo(supports: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await pumpHomeAnimations(tester);
@@ -860,7 +845,6 @@ void main() {
   testWidgets('Home keeps Schedule out of the card row in Z Mode', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await pumpHomeAnimations(tester);
     expect(find.byKey(const ValueKey('home_schedule_card')), findsNothing);
@@ -887,7 +871,6 @@ void main() {
   testWidgets("Home doesn't bring back the old full-width search bar", (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const HomeScreen()));
     await tester.pumpAndSettle();
 
@@ -906,7 +889,6 @@ void main() {
   testWidgets('Windows Settings covers the rail and Back returns to Home', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     // SettingsScreen reads the dock prefs.
     sl.registerSingleton<NavPrefs>(NavPrefs());
     await tester.runAsync(NavPrefs.init);

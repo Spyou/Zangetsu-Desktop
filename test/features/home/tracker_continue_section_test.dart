@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/models/provider_info.dart';
@@ -12,8 +11,7 @@ import 'package:watch_app/features/home/tracker_continue_section.dart';
 
 // The tracker-driven home rows render what the cubit sliced — titles, progress
 // badges, reading relabels, taps — without fetching anything of their own.
-// Pumped directly (like ContinueSection's tests) so no HomeCubit/DI beyond the
-// AppMode ContentRow's RevealItem reads.
+// Pumped directly (like ContinueSection's tests) so no HomeCubit/DI is needed.
 
 MediaItem _stub(String title, {ProviderType type = ProviderType.anime}) =>
     MediaItem(id: title, title: title, url: '', type: type, sourceId: '');
@@ -46,7 +44,6 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 void main() {
   setUp(() async {
     await sl.reset();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
   tearDown(() async {
     await sl.reset();

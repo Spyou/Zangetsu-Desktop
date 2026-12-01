@@ -90,12 +90,11 @@ import '../../l10n/l10n.dart';
 /// 'auto' is the default and reproduces the expression this replaced exactly —
 /// gpu-next only while Anime4K is on, otherwise null so media_kit picks its own
 /// default (gpu). So an install that never touches the setting behaves as
-/// before. The Windows build is never in TV mode, so `isTv` is always false.
+/// before.
 ///
 /// mpv can't switch `vo` on a live player, so this is read once per open — a
 /// change only takes effect the next time the player is opened.
 String? _resolveVideoOutput() => resolveVideoOutput(
-  isTv: false,
   isWindows: Platform.isWindows,
   choice: sl<PlaybackPrefs>().videoOutput,
   shaderStyle: sl<PlaybackPrefs>().videoShaderStyle,

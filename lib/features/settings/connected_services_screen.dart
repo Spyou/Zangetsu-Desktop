@@ -27,12 +27,7 @@ List<_TrackerRow> _trackerRows() => [
 ];
 
 class ConnectedServicesScreen extends StatefulWidget {
-  const ConnectedServicesScreen({super.key, required this.isTv});
-
-  /// Kept for API compatibility with existing callers. The Windows app never
-  /// runs in TV mode, so the screen always uses its desktop layout and
-  /// ignores this flag.
-  final bool isTv;
+  const ConnectedServicesScreen({super.key});
 
   static int get connectedTrackerCount =>
       _trackerRows().where((row) => row.tracker.isConnected).length;

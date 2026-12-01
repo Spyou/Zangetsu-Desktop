@@ -112,8 +112,6 @@ import '../tracker/mangabaka_service.dart';
 import '../tracker/simkl_service.dart';
 import '../tracker/tracker_binding_store.dart';
 import '../tracker/tracker_hub.dart';
-import '../tracker/relay/tracker_relay.dart';
-import '../app_mode.dart';
 import '../backup/backup_service.dart';
 import '../backup/sources_backup.dart';
 import '../backup/library_backup.dart';
@@ -142,7 +140,6 @@ import '../mihon/mihon_manager.dart';
 import '../mihon/mihon_provider.dart';
 import '../mihon/mihon_repo.dart';
 import '../../features/auth/auth_cubit.dart';
-import '../../features/auth/tv_pairing_service.dart';
 import '../../features/home/cubit/home_cache.dart';
 import '../../features/home/cubit/home_cubit.dart';
 import '../../features/home/lists_hub_data.dart';
@@ -210,11 +207,6 @@ Future<void> initDependencies({
   bool Function()? isOffline,
 }) async {
   onProgress?.call('detecting device');
-  // The Windows app is never in TV mode: the Windows runner has no `isTv`
-  // device channel, so the flag that every registration and screen reads is
-  // always false.
-  sl.registerSingleton<AppMode>(const AppMode(isTv: false));
-
   await initHiveForApp();
   onProgress?.call('opening local settings and library');
   // Cache of the signed-in user so the logged-in UI appears INSTANTLY on boot
@@ -225,9 +217,6 @@ Future<void> initDependencies({
   // Supabase is already Supabase.initialize()d in main.dart; this is just the
   // thin client wrapper the stores/services depend on.
   sl.registerSingleton<SupabaseService>(SupabaseService());
-  sl.registerLazySingleton<TvPairingService>(
-    () => TvPairingService(sl<SupabaseService>()),
-  );
   // Resolved lazily so cached signed-in accounts can keep local offline writes.
   String? currentUserId() => sl.isRegistered<AuthCubit>()
       ? localSyncUserId(
@@ -610,6 +599,9 @@ Future<void> initDependencies({
       addonLogoFor: (item) => sl.isRegistered<StremioProvider>()
           ? sl<StremioProvider>().titleLogoFor(item)
           : Future.value(null),
+      // Measure each logo's darkness from the shared image disk cache, so a
+      // black logo is swapped for a light one or drawn white.
+      logoBytes: TitleLogoService.diskCacheBytes,
     ),
   );
 
@@ -666,15 +658,6 @@ Future<void> initDependencies({
   // tracker entry id, persisted so a fixed match sticks.
   await TrackerBindingStore.init();
   sl.registerSingleton<TrackerBindingStore>(TrackerBindingStore());
-  // TV relay: packs/unpacks tracker sessions to move a login from phone to TV.
-  sl.registerLazySingleton<TrackerRelay>(
-    () => TrackerRelay({
-      'anilist': sl<AniListService>(),
-      'mal': sl<MalService>(),
-      'simkl': sl<SimklService>(),
-      'mangabaka': sl<MangaBakaService>(),
-    }),
-  );
 
   // Share deep links (zangetsu://open?…): opens a shared title's Detail, or
   // reports an uninstalled source. Eager so its AppLinks listener is live from

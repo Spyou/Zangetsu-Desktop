@@ -156,7 +156,7 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
           : null;
       if (sections == null) return; // not loaded yet — nothing safe to edit
       sectionIds = [
-        for (final s in providerRowSections(sections, isTv: false))
+        for (final s in providerRowSections(sections))
           'section:${s.title}',
       ];
     }

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/ui/app_dialog.dart';
 import 'package:watch_app/core/ui/desktop_settings_surface.dart';
 
 void main() {
   setUp(() {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(sl.reset);
@@ -44,7 +42,7 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.byType(TvAlertDialog), findsNothing);
+      expect(find.byType(AppAlertDialog), findsNothing);
       expect(find.byType(AlertDialog), findsOneWidget);
       if (confirm) {
         await tester.tap(find.text('Remove'));
@@ -121,12 +119,12 @@ void main() {
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.byType(TvAlertDialog), findsOneWidget);
+    expect(find.byType(AppAlertDialog), findsOneWidget);
 
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(result, isTrue);
-    expect(find.byType(TvAlertDialog), findsNothing);
+    expect(find.byType(AppAlertDialog), findsNothing);
   });
 
   testWidgets('AppDialog.alert dismisses on OK', (tester) async {

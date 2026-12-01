@@ -113,6 +113,24 @@ class _DetailOpeningPreview extends StatelessWidget {
   final MediaItem item;
   final double heroHeight;
 
+  /// The TMDB backdrop already saved for [item] (no network), or null. Same
+  /// rule as the page's own lookup: only a title with a TMDB id, or an anime.
+  static String? _savedTmdbBackdrop(MediaItem item) {
+    if (item.type == ProviderType.manga || item.type == ProviderType.novel) {
+      return null;
+    }
+    if (!sl.isRegistered<TitleLogoService>()) return null;
+    if (TitleLogoService.tmdbRefFor(item) == null &&
+        item.type != ProviderType.anime) {
+      return null;
+    }
+    try {
+      return sl<TitleLogoService>().cachedBannerFor(item);
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // The same art as the real hero below it, so the swap does not change
@@ -145,6 +163,9 @@ class _DetailOpeningPreview extends StatelessWidget {
                       coverUrl: coverUrl,
                       coverHeaders: item.coverHeaders,
                       hasCover: coverUrl.isNotEmpty,
+                      // The saved TMDB backdrop the real hero will show, so
+                      // the preview -> page swap keeps the same picture.
+                      tmdbBackdropUrl: _savedTmdbBackdrop(item),
                     ),
                   ),
                 ),

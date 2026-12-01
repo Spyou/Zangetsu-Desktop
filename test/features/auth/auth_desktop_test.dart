@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/playback/my_list.dart';
 import 'package:watch_app/core/playback/watch_history.dart';
@@ -23,7 +22,6 @@ void main() {
     await GetIt.instance.reset();
     auth = _FakeAuth();
     GetIt.instance
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
       ..registerSingleton<AuthCubit>(auth)
       ..registerSingleton<WatchHistory>(_History())
       ..registerSingleton<MyListStore>(_MyList());

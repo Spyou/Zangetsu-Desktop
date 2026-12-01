@@ -219,6 +219,9 @@ class _BackupScreenState extends State<BackupScreen> {
       SnackBar(
         key: const ValueKey('backup-saved-snackbar'),
         duration: const Duration(seconds: 8),
+        // With an action this Flutter keeps the SnackBar up until it is
+        // tapped; the saved notice must leave by itself after [duration].
+        persist: false,
         content: Text('Backup saved to $saved'),
         action: SnackBarAction(
           label: 'Show in folder',
@@ -436,6 +439,9 @@ class _BackupScreenState extends State<BackupScreen> {
       SnackBar(
         key: const ValueKey('restore-undone-snackbar'),
         duration: const Duration(seconds: 8),
+        // With an action this Flutter keeps the SnackBar up until it is
+        // tapped; the undone notice must leave by itself after [duration].
+        persist: false,
         content: Text(context.l10n.restoreUndone),
         action: SnackBarAction(
           label: context.l10n.restartNow,

@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/watch_status.dart';
 import 'package:watch_app/core/tracker/tracker.dart';
@@ -130,7 +129,6 @@ const _desktopSheet = ValueKey('desktop-adaptive-sheet');
 
 void main() {
   setUp(() {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<TrackerHub>(
       TrackerHub([
         _FakeTracker(

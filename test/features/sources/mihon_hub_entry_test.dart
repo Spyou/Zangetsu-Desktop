@@ -22,7 +22,6 @@ import 'package:watch_app/core/desktop/extension_runtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/aniyomi/aniyomi_repo.dart';
 import 'package:watch_app/core/mihon/mihon_manager.dart';
 import 'package:watch_app/core/mihon/mihon_provider.dart';
@@ -107,7 +106,6 @@ void main() {
       ),
     ];
     sl
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
       ..registerSingleton<ProviderRegistry>(_FakeProviderRegistry(entries))
       ..registerSingleton<ProviderReposRegistry>(_FakeReposRegistry())
       ..registerSingleton<CloudStreamManager>(CloudStreamManager())

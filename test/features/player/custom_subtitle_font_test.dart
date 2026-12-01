@@ -12,7 +12,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/playback/playback_prefs.dart';
 import 'package:watch_app/features/player/player_screen.dart';
 import 'package:watch_app/features/player/subtitle_font_service.dart';
@@ -50,7 +49,6 @@ void main() {
   testWidgets('native styling can use the shared sheet and receive live changes', (
     tester,
   ) async {
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
     await GetIt.instance.unregister<PlaybackPrefs>();
     final stylePrefs = _StyleTestPrefs();
     GetIt.instance.registerSingleton<PlaybackPrefs>(stylePrefs);

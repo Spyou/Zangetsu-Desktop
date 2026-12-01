@@ -4,7 +4,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/extension_load_failures.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/mihon/mihon_manager.dart';
@@ -34,7 +33,6 @@ class _Repos implements ProviderReposRegistry {
 
 void main() {
   setUp(() {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<ProviderRegistry>(_Registry());
     sl.registerSingleton<ProviderReposRegistry>(_Repos());
     sl.registerSingleton<CloudStreamManager>(CloudStreamManager());

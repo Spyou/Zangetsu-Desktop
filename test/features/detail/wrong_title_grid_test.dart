@@ -10,7 +10,7 @@ import 'package:watch_app/core/models/provider_info.dart';
 import 'package:watch_app/core/repository/source_repository.dart';
 import 'package:watch_app/core/ui/poster_card.dart';
 import 'package:watch_app/core/ui/reveal_item.dart';
-import 'package:watch_app/core/tv/tv_focusable.dart';
+import 'package:watch_app/core/ui/desktop_focusable.dart';
 import 'package:watch_app/core/ui/states.dart';
 import 'package:watch_app/core/zmode/match_store.dart';
 import 'package:watch_app/core/zmode/source_matcher.dart';
@@ -144,7 +144,7 @@ void main() {
     src.results = [_hit('a')];
     await open(t);
 
-    expect(find.byType(TvFocusable), findsNothing);
+    expect(find.byType(DesktopFocusable), findsNothing);
     expect(t.widget<PosterCard>(find.byType(PosterCard)).onTap, isNotNull);
   });
 

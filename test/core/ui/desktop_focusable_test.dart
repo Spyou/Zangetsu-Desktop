@@ -2,14 +2,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/tv/tv_focusable.dart';
-import 'package:watch_app/core/tv/tv_route_pop_guard.dart';
+import 'package:watch_app/core/ui/desktop_focusable.dart';
+import 'package:watch_app/core/ui/route_pop_focus_guard.dart';
 
 void main() {
-  testWidgets('TvFocusable fires onTap on OK key when focused', (tester) async {
+  testWidgets('DesktopFocusable fires onTap on OK key when focused', (tester) async {
     var taps = 0;
     await tester.pumpWidget(MaterialApp(
-      home: TvFocusable(
+      home: DesktopFocusable(
         autofocus: true,
         onTap: () => taps++,
         child: const SizedBox(width: 100, height: 100),
@@ -26,7 +26,7 @@ void main() {
     (tester) async {
       var taps = 0;
       await tester.pumpWidget(MaterialApp(
-        home: TvFocusable(
+        home: DesktopFocusable(
           autofocus: true,
           waitForKeyUp: true,
           onTap: () => taps++,
@@ -51,7 +51,7 @@ void main() {
       var taps = 0;
       var longs = 0;
       await tester.pumpWidget(MaterialApp(
-        home: TvFocusable(
+        home: DesktopFocusable(
           autofocus: true,
           onTap: () => taps++,
           onLongPress: () => longs++,
@@ -78,7 +78,7 @@ void main() {
       var taps = 0;
       var longs = 0;
       await tester.pumpWidget(MaterialApp(
-        home: TvFocusable(
+        home: DesktopFocusable(
           autofocus: true,
           onTap: () => taps++,
           onLongPress: () => longs++,
@@ -100,10 +100,10 @@ void main() {
   );
 
   testWidgets(
-    'TvFocusable focused border is a white outline',
+    'DesktopFocusable focused border is a white outline',
     (tester) async {
       await tester.pumpWidget(MaterialApp(
-        home: TvFocusable(
+        home: DesktopFocusable(
           autofocus: true,
           onTap: () {},
           child: const SizedBox(width: 100, height: 100),
@@ -128,11 +128,11 @@ void main() {
   );
 
   testWidgets(
-    'TvFocusable unfocused border is transparent',
+    'DesktopFocusable unfocused border is transparent',
     (tester) async {
       // Render without autofocus so the widget starts unfocused.
       await tester.pumpWidget(MaterialApp(
-        home: TvFocusable(
+        home: DesktopFocusable(
           autofocus: false,
           onTap: () {},
           child: const SizedBox(width: 100, height: 100),
@@ -155,11 +155,11 @@ void main() {
   );
 
   testWidgets(
-    'TvFocusable ignores OK while TvRoutePopGuard is active',
+    'DesktopFocusable ignores OK while RoutePopFocusGuard is active',
     (tester) async {
       var taps = 0;
       await tester.pumpWidget(MaterialApp(
-        home: TvFocusable(
+        home: DesktopFocusable(
           autofocus: true,
           onTap: () => taps++,
           child: const SizedBox(width: 100, height: 100),
@@ -167,7 +167,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      TvRoutePopGuard.markPopped();
+      RoutePopFocusGuard.markPopped();
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pumpAndSettle();
       expect(taps, 0);
@@ -194,7 +194,7 @@ void main() {
             return ValueListenableBuilder<bool>(
               valueListenable: showLate,
               builder: (_, show, _) => show
-                  ? TvFocusable(
+                  ? DesktopFocusable(
                       focusNode: lateNode,
                       autofocus: true,
                       onTap: () {},
@@ -209,7 +209,7 @@ void main() {
       showDialog<void>(
         context: homeContext,
         builder: (_) => Dialog(
-          child: TvFocusable(
+          child: DesktopFocusable(
             focusNode: dialogNode,
             autofocus: true,
             onTap: () {},
@@ -241,7 +241,7 @@ void main() {
       home: const SizedBox.shrink(),
     ));
     nav.currentState!.push(MaterialPageRoute<void>(
-      builder: (_) => TvFocusable(
+      builder: (_) => DesktopFocusable(
         focusNode: node,
         autofocus: true,
         onTap: () {},

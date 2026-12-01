@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_history_opener.dart';
 import 'package:watch_app/core/desktop/desktop_settings_opener.dart';
 import 'package:watch_app/core/profiles/viewer_profile.dart';
@@ -30,7 +29,6 @@ void main() {
     auth = _TestAuthCubit();
     await GetIt.instance.reset();
     GetIt.instance
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
       ..registerSingleton<ViewerProfileStore>(profiles)
       ..registerSingleton<AuthCubit>(auth);
   });

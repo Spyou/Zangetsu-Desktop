@@ -9,6 +9,7 @@ import '../stremio/stremio_ref.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'featured_hero.dart' show HeroMeta;
+import 'readable_title_logo.dart';
 
 /// The pieces the alternative banner draws over its artwork: the title logo,
 /// the metadata line and the round controls.
@@ -100,19 +101,23 @@ class _BannerTitleLogoState extends State<BannerTitleLogo> {
               maxHeight: widget.maxHeight,
               maxWidth: w * widget.maxWidthFactor,
             ),
-            child: CachedNetworkImage(
-              imageUrl: logoUrl!,
-              fit: BoxFit.contain,
-              alignment: widget.align == TextAlign.start
-                  ? AlignmentDirectional.centerStart.resolve(
-                      Directionality.of(context),
-                    )
-                  : Alignment.center,
-              fadeInDuration: const Duration(milliseconds: 250),
-              errorListener: widget.item.sourceId == stremioSourceId
-                  ? (_) => _load(failedUrl: logoUrl)
-                  : null,
-              errorWidget: (_, _, _) => _text(),
+            // A dark logo is drawn white so it reads on the banner art.
+            child: ReadableTitleLogo(
+              url: logoUrl!,
+              child: CachedNetworkImage(
+                imageUrl: logoUrl,
+                fit: BoxFit.contain,
+                alignment: widget.align == TextAlign.start
+                    ? AlignmentDirectional.centerStart.resolve(
+                        Directionality.of(context),
+                      )
+                    : Alignment.center,
+                fadeInDuration: const Duration(milliseconds: 250),
+                errorListener: widget.item.sourceId == stremioSourceId
+                    ? (_) => _load(failedUrl: logoUrl)
+                    : null,
+                errorWidget: (_, _, _) => _text(),
+              ),
             ),
           );
     return GestureDetector(

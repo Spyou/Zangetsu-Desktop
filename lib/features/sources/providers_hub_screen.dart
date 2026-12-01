@@ -29,6 +29,7 @@ import '../../core/ui/source_switcher.dart';
 import 'aniyomi_sources_screen.dart';
 import 'bloc/sources_state.dart';
 import 'cloudstream_sources_screen.dart';
+import 'installed_source_count.dart';
 import 'stremio_sources_screen.dart';
 import 'lnreader_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
@@ -135,14 +136,11 @@ class _HubPhoneView extends StatelessWidget {
     // own screen, so its count refreshes on navigation back here anyway.
     return ListenableBuilder(
       listenable: Listenable.merge([
-        sl<CloudStreamManager>(),
-        sl<AniyomiManager>(),
-        sl<MihonManager>(),
-        if (mangayomi != null) mangayomi,
-        if (sl.isRegistered<StremioManager>()) sl<StremioManager>(),
-        // Windows: novel update badges and the load-failure banner.
-        if (_windowsHub && sl.isRegistered<LnReaderManager>())
-          sl<LnReaderManager>(),
+        // The same managers the Settings "Providers" row listens to (CS,
+        // Aniyomi, Mihon, Mangayomi, Stremio, LNReader); LNReader also drives
+        // the Windows novel update badges.
+        installedSourcesListenable(),
+        // Windows: the load-failure banner.
         if (_windowsHub) ExtensionLoadFailures.failures,
       ]),
       builder: (context, _) => _body(context, mangayomi),
@@ -157,14 +155,10 @@ class _HubPhoneView extends StatelessWidget {
     // Aniyomi and Mihon stay visible but disabled with an explanation,
     // instead of silently disappearing.
     final engineMissing = _windowsHub && DesktopExtensionRuntime.engineMissing;
-    final showAniyomi =
-        DesktopExtensionRuntime.isAvailable ||
-        engineMissing;
+    final showAniyomi = DesktopExtensionRuntime.isAvailable || engineMissing;
     // Mihon (manga extensions) boot-loads the same way Aniyomi does — the
     // load step is Android-only (M7) — so the row is gated identically.
-    final showMihon =
-        DesktopExtensionRuntime.isAvailable ||
-        engineMissing;
+    final showMihon = DesktopExtensionRuntime.isAvailable || engineMissing;
     // LNReader (novel sources) is a JS provider, same as Zangetsu — no
     // platform gate needed. Gated on registration instead, so a minimal-GetIt
     // test that never registers LnReaderManager doesn't crash reading it,
@@ -200,9 +194,6 @@ class _HubPhoneView extends StatelessWidget {
     // updates, LNReader updates and Stremio addons, which the rows below
     // already show but the header used to leave out.
     final showStremio = sl.isRegistered<StremioManager>();
-    final stremioCount = showStremio
-        ? sl<StremioManager>().installations.length
-        : 0;
     final totalUpdates =
         zUpdates +
         csUpdates +
@@ -210,14 +201,8 @@ class _HubPhoneView extends StatelessWidget {
         mihonUpdates +
         (_windowsHub ? (mangayomi?.updateCount ?? 0) + lnrUpdates : 0);
 
-    final total =
-        zangetsuCount +
-        (showCs ? csInstalled : 0) +
-        (showAniyomi ? aniCount : 0) +
-        (showMihon ? mihonCount : 0) +
-        (showLnReader ? lnrCount : 0) +
-        mangayomiCount +
-        (_windowsHub ? stremioCount : 0);
+    // One shared count, so the Settings "Providers" row shows this number too.
+    final total = installedSourceCount();
     final ecoCount =
         1 +
         (showCs ? 1 : 0) +

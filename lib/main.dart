@@ -62,7 +62,7 @@ import 'core/zmode/zmode_prefs.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_font_prefs.dart';
 import 'core/theme/theme_controller.dart';
-import 'core/tv/tv_route_pop_guard.dart';
+import 'core/ui/route_pop_focus_guard.dart';
 import 'core/ui/global_messenger.dart';
 import 'core/theme/theme_repaint_observer.dart';
 import 'features/auth/auth_cubit.dart';
@@ -1236,7 +1236,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
           if (shellFeatures) ...[
             Analytics.observer,
             appRouteObserver,
-            TvRoutePopGuardObserver(),
+            RoutePopFocusObserver(),
           ],
         ],
         home: _buildHome(),

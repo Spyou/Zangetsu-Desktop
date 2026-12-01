@@ -359,7 +359,7 @@ class _DiscordSettingsScreenState extends State<DiscordSettingsScreen> {
         ],
       ),
       actions: [
-        TvAlertAction(
+        AppAlertAction(
           label: context.l10n.cancel,
           onTap: () => Navigator.of(context, rootNavigator: true).pop(),
         ),

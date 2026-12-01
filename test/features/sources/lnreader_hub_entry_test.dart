@@ -14,7 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/lnreader/lnreader_extension_service.dart';
 import 'package:watch_app/core/lnreader/lnreader_manager.dart';
 import 'package:watch_app/core/lnreader/novel_lang_prefs.dart';
@@ -136,7 +135,6 @@ void main() {
     ];
     lnrService = _FakeLnrService();
     sl
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
       ..registerSingleton<ProviderRegistry>(_FakeProviderRegistry(entries))
       ..registerSingleton<ProviderReposRegistry>(_FakeReposRegistry())
       ..registerSingleton<CloudStreamManager>(CloudStreamManager())

@@ -26,8 +26,10 @@ class _Adapter implements HttpClientAdapter {
     if (path == '/3/search/multi') {
       return _json({
         'results': [
-          {'id': 10, 'media_type': 'movie'},
-          {'id': 20, 'media_type': 'tv'},
+          // Both carry the searched name: a title search only accepts a
+          // result whose name matches the item's.
+          {'id': 10, 'media_type': 'movie', 'title': 'Example Anime'},
+          {'id': 20, 'media_type': 'tv', 'name': 'Example Anime'},
         ],
       });
     }

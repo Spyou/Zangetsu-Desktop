@@ -5,7 +5,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/episode.dart';
 import 'package:watch_app/core/models/media_item.dart';
@@ -88,7 +87,6 @@ void main() {
     sl.registerSingleton<SourceRepository>(repo);
     sl.registerSingleton<SourceHealthStore>(SourceHealthStore());
     sl.registerSingleton<SearchSourcePrefs>(_SearchPrefs());
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() {

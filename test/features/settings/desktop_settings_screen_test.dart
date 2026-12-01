@@ -16,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/anilist/anilist_service.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/download/download_prefs.dart';
 import 'package:watch_app/core/playback/playback_prefs.dart';
 import 'package:watch_app/core/playback/search_prefs.dart';
@@ -35,7 +34,7 @@ import 'package:watch_app/features/auth/auth_cubit.dart';
 import 'package:watch_app/features/settings/settings_screen.dart';
 import 'package:watch_app/l10n/app_localizations.dart';
 
-// ── Minimal stubs (mirrors settings_screen_tv_test.dart / AppMode wiring) ────
+// ── Minimal stubs ────
 
 class _StubSearchPrefs extends SearchPrefs {
   @override
@@ -157,7 +156,6 @@ void main() {
     sl.registerSingleton<NavPrefs>(NavPrefs());
     sl.registerSingleton<ViewerProfileStore>(ViewerProfileStore());
     sl
-      ..registerSingleton<AppMode>(AppMode(isTv: false))
       ..registerSingleton<SearchPrefs>(_StubSearchPrefs())
       ..registerSingleton<ProviderRegistry>(_StubProviderRegistry())
       ..registerSingleton<AniListService>(_StubAniList())

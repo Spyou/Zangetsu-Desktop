@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
-import '../tv/tv_alert_dialog.dart';
+import 'app_alert_dialog.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'desktop_settings_surface.dart';
 
-export '../tv/tv_alert_dialog.dart' show TvAlertAction, TvAlertDialog;
+export 'app_alert_dialog.dart' show AppAlertAction, AppAlertDialog;
 
 /// App-wide OK / yes-no / custom-action popups.
 ///
 /// Settings on Windows use scoped desktop chrome; other destinations keep
-/// [TvAlertDialog], including its TV focus behavior. Action ownership stays
+/// [AppAlertDialog], including its keyboard focus behavior. Action ownership stays
 /// with callers and dialogs remain on the root navigator in both cases.
 abstract final class AppDialog {
   /// Lowest-level entry: title, body, actions. Prefer [alert] / [confirm]
@@ -20,7 +20,7 @@ abstract final class AppDialog {
     BuildContext context, {
     required String title,
     required Widget body,
-    required List<TvAlertAction> actions,
+    required List<AppAlertAction> actions,
     bool barrierDismissible = true,
   }) {
     if (DesktopSettingsScope.contains(context)) {
@@ -31,7 +31,7 @@ abstract final class AppDialog {
             _DesktopSettingsAlert(title: title, body: body, actions: actions),
       );
     }
-    return showTvAlertDialog<T>(
+    return showAppAlertDialog<T>(
       context,
       title: title,
       body: body,
@@ -59,7 +59,7 @@ abstract final class AppDialog {
       body: body ?? Text(message!),
       barrierDismissible: barrierDismissible,
       actions: [
-        TvAlertAction(
+        AppAlertAction(
           label: okLabel ?? context.l10n.ok,
           primary: true,
           autofocus: true,
@@ -71,7 +71,7 @@ abstract final class AppDialog {
 
   /// Cancel + confirm. Returns `true` only when the user confirms.
   ///
-  /// [destructive] lands D-pad on Cancel so a stray OK cannot delete / reset.
+  /// [destructive] lands keyboard focus on Cancel so a stray OK cannot delete / reset.
   static Future<bool> confirm(
     BuildContext context, {
     required String title,
@@ -87,12 +87,12 @@ abstract final class AppDialog {
       body: Text(message),
       barrierDismissible: barrierDismissible,
       actions: [
-        TvAlertAction(
+        AppAlertAction(
           label: cancelLabel ?? context.l10n.cancel,
           autofocus: destructive,
           onTap: () => Navigator.of(context, rootNavigator: true).pop(false),
         ),
-        TvAlertAction(
+        AppAlertAction(
           label: confirmLabel ?? context.l10n.ok,
           primary: true,
           autofocus: !destructive,
@@ -115,7 +115,7 @@ class _DesktopSettingsAlert extends StatelessWidget {
 
   final String title;
   final Widget body;
-  final List<TvAlertAction> actions;
+  final List<AppAlertAction> actions;
 
   @override
   Widget build(BuildContext context) => AlertDialog(

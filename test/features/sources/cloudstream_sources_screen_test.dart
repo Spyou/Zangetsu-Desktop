@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/provider/cloudstream_provider.dart';
 import 'package:watch_app/core/state/active_source_cubit.dart';
 import 'package:watch_app/features/sources/cloudstream_sources_screen.dart';
@@ -63,7 +62,6 @@ void main() {
     manager = _Manager();
     active = ActiveSourceCubit();
     GetIt.I.registerSingleton<CloudStreamManager>(manager);
-    GetIt.I.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() async {

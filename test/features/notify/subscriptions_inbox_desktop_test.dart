@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:watch_app/core/announce/announcement.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/notify/new_episode_inbox.dart';
 import 'package:watch_app/core/notify/subscription_store.dart';
 import 'package:watch_app/features/notify/subscriptions_screen.dart';
@@ -54,8 +53,7 @@ void main() {
     NewEpisodeInbox.debugReset();
     GetIt.instance
       ..registerSingleton<SubscriptionStore>(_Subs())
-      ..registerSingleton<AnnouncementStore>(_Announcements())
-      ..registerSingleton<AppMode>(const AppMode(isTv: false));
+      ..registerSingleton<AnnouncementStore>(_Announcements());
   });
 
   tearDown(() async {

@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/ui/banner_style.dart';
 import 'package:watch_app/core/ui/desktop_settings_surface.dart';
@@ -17,7 +16,6 @@ void main() {
     Hive.init(directory.path);
     await Hive.openBox(SplashStyle.boxName);
     BannerStyle.current.value = BannerStyle.selectedId;
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
   tearDown(() async {
     await sl.reset();

@@ -2,7 +2,6 @@
 // its neighbours (as before the merge). Phone, TV and iOS keep the dissolve.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/playback/watch_history.dart';
 import 'package:watch_app/core/ui/content_row.dart';
@@ -26,7 +25,6 @@ HistoryEntry _row(String title) => HistoryEntry(
 );
 
 void main() {
-  setUp(() => sl.registerSingleton<AppMode>(const AppMode(isTv: false)));
   tearDown(() => sl.reset());
 
   /// Pumps the Continue Watching row with [exiting] keys being removed.

@@ -12,7 +12,6 @@
 import 'package:dio/dio.dart';
 import 'package:watch_app/core/aniyomi/aniyomi_provider.dart';
 import 'package:watch_app/core/aniyomi/aniyomi_source_info.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart' show sl;
 import 'package:watch_app/core/hive/safe_box.dart';
 import 'package:watch_app/core/mihon/mihon_manager.dart';
@@ -117,7 +116,6 @@ Future<void> registerPickerDeps({
     final mihonManager = MihonManager()..registerAll(mihon);
     sl.registerSingleton<MihonManager>(mihonManager);
   }
-  sl.registerSingleton<AppMode>(const AppMode(isTv: false));
 
   // Seed the mode BEFORE the cubit reads it. Calling setMode afterwards would
   // work too, but its persistence is fire-and-forget and the pending write

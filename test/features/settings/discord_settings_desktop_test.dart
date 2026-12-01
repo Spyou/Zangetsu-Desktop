@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_oauth.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/discord/discord_config.dart';
@@ -35,7 +34,6 @@ void main() {
     dir = await Directory.systemTemp.createTemp('discord_desktop');
     Hive.init(dir.path);
     await Hive.openBox(DiscordRpc.boxName);
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<DiscordRpc>(DiscordRpc(Dio()));
     DesktopOAuth.debugIsWindowsHost = true;
     for (final c in [links, events, secure]) {

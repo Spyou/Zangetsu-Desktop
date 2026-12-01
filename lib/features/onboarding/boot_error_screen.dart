@@ -5,7 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../core/ui/app_dialog.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
-import '../../core/tv/tv_focusable.dart';
+import '../../core/ui/desktop_focusable.dart';
 import '../../l10n/l10n.dart';
 
 /// Shown when startup doesn't finish — either a boot step threw, or it hung
@@ -20,9 +20,9 @@ import '../../l10n/l10n.dart';
 /// safe, offers the harmless action first, and keeps the technical detail
 /// folded away for anyone who wants to send it in.
 ///
-/// Every action is [TvFocusable] so Apple TV / Android TV remotes can reach
-/// Try again, Reset, Show details, and Copy — this screen often appears before
-/// the rest of the TV chrome is up.
+/// Every action is [DesktopFocusable] so the keyboard can reach Try again,
+/// Reset, Show details, and Copy — this screen often appears before the rest
+/// of the app chrome is up.
 class BootErrorScreen extends StatefulWidget {
   const BootErrorScreen({super.key, required this.details, this.onRetry});
 
@@ -69,21 +69,21 @@ class _BootErrorScreenState extends State<BootErrorScreen> {
     );
   }
 
-  Widget _tvButton({
+  Widget _focusButton({
     required VoidCallback? onTap,
     required Widget child,
     bool autofocus = false,
   }) {
     // Disabled while resetting — keep a non-focusable placeholder so layout
-    // doesn't jump, but D-pad can't land on a dead control.
+    // doesn't jump, but the keyboard can't land on a dead control.
     if (onTap == null) {
       return ExcludeFocus(child: child);
     }
-    return TvFocusable(
+    return DesktopFocusable(
       autofocus: autofocus,
       onTap: onTap,
-      // Inner Material buttons are focusable too — exclude them so the D-pad
-      // only stops on the TvFocusable wrapper (same pattern as onboarding TV).
+      // Inner Material buttons are focusable too — exclude them so the
+      // keyboard only stops on the DesktopFocusable wrapper.
       child: ExcludeFocus(child: child),
     );
   }
@@ -118,7 +118,7 @@ class _BootErrorScreenState extends State<BootErrorScreen> {
                   ),
                   const SizedBox(height: 24),
                   if (widget.onRetry != null) ...[
-                    _tvButton(
+                    _focusButton(
                       autofocus: true,
                       onTap: _resetting ? null : widget.onRetry,
                       child: SizedBox(
@@ -135,7 +135,7 @@ class _BootErrorScreenState extends State<BootErrorScreen> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  _tvButton(
+                  _focusButton(
                     autofocus: widget.onRetry == null,
                     onTap: _resetting ? null : _reset,
                     child: SizedBox(
@@ -160,7 +160,7 @@ class _BootErrorScreenState extends State<BootErrorScreen> {
                   ),
                   const SizedBox(height: 20),
                   // Folded away: useful to us, noise to everyone else.
-                  _tvButton(
+                  _focusButton(
                     onTap: () => setState(() => _showDetails = !_showDetails),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -203,7 +203,7 @@ class _BootErrorScreenState extends State<BootErrorScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    _tvButton(
+                    _focusButton(
                       onTap: () async {
                         await Clipboard.setData(
                           ClipboardData(text: widget.details),

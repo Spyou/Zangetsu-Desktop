@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:watch_app/core/app_mode.dart';
-import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/models/provider_info.dart';
 import 'package:watch_app/core/stremio/stremio_poster_shape.dart';
@@ -18,9 +16,6 @@ MediaItem item(String? shape, {String source = 'stremio'}) => MediaItem(
 );
 
 void main() {
-  setUp(() => sl.registerSingleton<AppMode>(const AppMode(isTv: false)));
-  tearDown(() => sl.unregister<AppMode>());
-
   test('landscape artwork uses addon art before backdrop and poster', () {
     const media = MediaItem(
       id: 'a',

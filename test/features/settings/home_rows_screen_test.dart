@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/home_section.dart';
 import 'package:watch_app/core/models/media_item.dart';
@@ -83,7 +82,6 @@ void main() {
     await HomeRowsPrefs.init();
 
     await sl.reset();
-    sl.registerSingleton<AppMode>(AppMode(isTv: false));
     final cubit = HomeCubit(const _StubRepo());
     addTearDown(cubit.close);
     // Phone rule: the first section of a non-zm source is dropped from the

@@ -5,14 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/features/onboarding/desktop_sources_onboarding.dart';
 import 'package:watch_app/features/onboarding/how_it_works.dart';
 import 'package:watch_app/features/onboarding/onboarding_screen.dart';
 
 void main() {
   setUp(() {
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() async {

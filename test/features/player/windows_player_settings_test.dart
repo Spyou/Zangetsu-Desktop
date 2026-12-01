@@ -158,7 +158,6 @@ void main() {
         for (final wide in [true, false]) {
           expect(
             initialPresentation(
-              isTv: false,
               orientation: v,
               isLandscape: wide,
               windows: true,
@@ -172,7 +171,7 @@ void main() {
 
     test('phone still follows the stored value', () {
       PlayerPresentation open(String v, {bool wide = true}) =>
-          initialPresentation(isTv: false, orientation: v, isLandscape: wide);
+          initialPresentation(orientation: v, isLandscape: wide);
       expect(open('portrait'), PlayerPresentation.watchPage);
       expect(open('landscape'), PlayerPresentation.fullscreen);
       expect(open('system'), PlayerPresentation.fullscreen);

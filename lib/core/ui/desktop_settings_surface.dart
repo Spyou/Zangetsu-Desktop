@@ -218,22 +218,25 @@ class _GraphiteSettingsControlState extends State<GraphiteSettingsControl> {
   /// Paints the row for the current hover state; [showFocus] is false while
   /// Windows hides focus marks after mouse use.
   Widget _row(BuildContext context, bool showFocus) {
+    final enabled = widget.onTap != null;
+    // Only a row that can be clicked lights up under the mouse (as before,
+    // when InkWell.onHover only reported hover for an enabled row).
+    final hovered = _hovered && enabled;
     final focusLit = _focused && showFocus;
-    final active = _hovered || focusLit;
+    final active = hovered || focusLit;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final instant = desktopHoverInstant;
     final duration = desktopHoverDuration(
       context,
       const Duration(milliseconds: 160),
     );
-    final enabled = widget.onTap != null;
     final Color fill = !active
         ? Colors.transparent
         : instant
         ? desktopFoldedHoverFill(
             context,
             GraphiteSettingsColors.rowHover,
-            hovered: _hovered && enabled,
+            hovered: hovered,
             focused: focusLit && enabled,
           )
         : GraphiteSettingsColors.rowHover;
@@ -252,78 +255,94 @@ class _GraphiteSettingsControlState extends State<GraphiteSettingsControl> {
             color: focusLit ? AppColors.accent : Colors.transparent,
           ),
         ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onTap,
-            onHover: (value) => setState(() => _hovered = value),
-            onFocusChange: (value) => setState(() => _focused = value),
-            // Windows: the row fill above is the only hover/focus layer,
-            // and the InkWell's leftover shade is gone on the exit frame.
-            hoverColor: desktopInkHoverColor,
-            focusColor: desktopInkFocusColor,
-            hoverDuration: desktopInkHoverDuration,
-            child: LayoutBuilder(
-              builder: (context, constraints) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 16,
-                ),
-                child: Row(
-                  children: [
-                    ExcludeSemantics(
-                      child:
-                          widget.leading ??
-                          Icon(
-                            widget.icon,
-                            color: widget.destructive
-                                ? AppColors.accent
-                                : AppColors.textSecondary,
-                            size: 23,
-                          ),
-                    ),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.title,
-                            style: AppText.body.copyWith(
-                              fontFamily: widget.previewFontFamily,
+        // Hover comes from this MouseRegion, not InkWell.onHover. When the
+        // page holding the row is covered by a route with another transition
+        // (the Providers hub opening Zangetsu / Stremio / CloudStream as a
+        // MaterialPageRoute over the settings PageRouteBuilder), Flutter
+        // wraps and later unwraps the covered page in that route's delegated
+        // transition, which moves the page subtree (GlobalKey reparent). The
+        // move deactivates the InkWell and drops its hover highlight while
+        // the pointer is still on the row, and the pointer exit that follows
+        // is then never passed to onHover, so the row stayed lit after Back.
+        // A MouseRegion keeps its enter/exit tracking across such a move.
+        // It covers the same area as the InkWell, and is not opaque, so it
+        // changes no hit testing or cursor.
+        child: MouseRegion(
+          opaque: false,
+          onEnter: (_) => _setHovered(true),
+          onExit: (_) => _setHovered(false),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: widget.onTap,
+              onFocusChange: (value) => setState(() => _focused = value),
+              // Windows: the row fill above is the only hover/focus layer,
+              // and the InkWell's leftover shade is gone on the exit frame.
+              hoverColor: desktopInkHoverColor,
+              focusColor: desktopInkFocusColor,
+              hoverDuration: desktopInkHoverDuration,
+              child: LayoutBuilder(
+                builder: (context, constraints) => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 16,
+                  ),
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child:
+                            widget.leading ??
+                            Icon(
+                              widget.icon,
                               color: widget.destructive
                                   ? AppColors.accent
-                                  : AppColors.textPrimary,
-                              fontWeight: FontWeight.w500,
+                                  : AppColors.textSecondary,
+                              size: 23,
                             ),
-                          ),
-                          if (widget.subtitle != null) ...[
-                            const SizedBox(height: 5),
+                      ),
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              widget.subtitle!,
-                              style: AppText.caption.copyWith(
+                              widget.title,
+                              style: AppText.body.copyWith(
                                 fontFamily: widget.previewFontFamily,
-                                color: AppColors.textSecondary,
-                                height: 1.45,
+                                color: widget.destructive
+                                    ? AppColors.accent
+                                    : AppColors.textPrimary,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
+                            if (widget.subtitle != null) ...[
+                              const SizedBox(height: 5),
+                              Text(
+                                widget.subtitle!,
+                                style: AppText.caption.copyWith(
+                                  fontFamily: widget.previewFontFamily,
+                                  color: AppColors.textSecondary,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ),
-                    if (widget.trailing != null) ...[
-                      const SizedBox(width: 14),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: constraints.maxWidth * 0.38,
                         ),
-                        child: widget.trailing!,
                       ),
+                      if (widget.trailing != null) ...[
+                        const SizedBox(width: 14),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * 0.38,
+                          ),
+                          child: widget.trailing!,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -331,6 +350,12 @@ class _GraphiteSettingsControlState extends State<GraphiteSettingsControl> {
         ),
       ),
     );
+  }
+
+  /// Records whether the pointer is over the row; repaints only on a change.
+  void _setHovered(bool value) {
+    if (_hovered == value || !mounted) return;
+    setState(() => _hovered = value);
   }
 }
 

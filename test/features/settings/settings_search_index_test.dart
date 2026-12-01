@@ -109,18 +109,9 @@ void main() {
         final t = l.title(en);
         // Android/TV-only leaves resolved by l10n key, in any language.
         for (final hidden in [
-          en.autoPictureInPicture,
           en.gestureControls,
-          en.autoPlayerFallback,
-          en.androidPlayerCache,
-          en.tvDecoderMode,
-          en.softwareAudioDolbyDTS,
           en.materialYou,
           en.mangaTranslationSettings,
-          en.mangaTranslationAppearance,
-          en.keepDownloadsPrivate,
-          en.videoRenderer,
-          en.defaultPlayer,
         ]) {
           if (t == hidden) {
             expect(windows.any((k) => k.endsWith(':$t')), isFalse, reason: t);
@@ -176,7 +167,7 @@ void main() {
         // Phone rotation words do not lead to the Windows row.
         for (final q in ['rotate', 'portrait', 'landscape']) {
           expect(hits(q), isNot(contains('Player opens in')), reason: q);
-          expect(hits(q), isNot(contains(en.orientationLock)), reason: q);
+          expect(hits(q), isNot(contains('Orientation lock')), reason: q);
         }
       } finally {
         debugDefaultTargetPlatformOverride = null;

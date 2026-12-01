@@ -11,13 +11,11 @@
 	"done": "Bitti",
 	"next": "İleri",
 	"back": "Geri",
-	"edit": "Düzenle",
 	"delete": "Sil",
 	"share": "Paylaş",
 	"copy": "Kopyala",
 	"play": "Oynat",
 	"pause": "Duraklat",
-	"yes": "Evet",
 	"no": "Hayır",
 	"all": "Tümü",
 	"none": "Yok",
@@ -52,7 +50,6 @@
 	"tryAgain": "Tekrar dene",
 	"showDetails": "Ayrıntıları göster",
 	"hideDetails": "Ayrıntıları gizle",
-	"notNow": "Şimdi değil",
 	"change": "Değiştir",
 	"go": "Git",
 	"read": "Oku",
@@ -67,7 +64,6 @@
 	"selected": "seçildi",
 	"loading": "Yükleniyor…",
 	"searching": "Aranıyor",
-	"searchingEllipsis": "aranıyor…",
 	"downloading": "İndiriliyor…",
 	"updating": "Güncelleniyor…",
 	"testing": "Test ediliyor…",
@@ -118,9 +114,7 @@
 	"settingsSectionAdvancedSummary": "DNS, gizlilik, günlükler",
 	"settingsSectionAboutSummary": "Güncellemeler, destek, sürüm",
 	"couldNotExportLogs": "Günlükler dışa aktarılamadı",
-	"logsShareSubject": "Zangetsu günlükleri",
 	"signInSubtitle": "Listeni, geçmişini ve izlemeye devam etme akışını eşitle",
-	"signInSubtitleTv": "Listeni ve izlemeye devam etme akışını eşitle",
 	"connections": "Bağlantılar",
 	"discord": "Discord",
 	"discordSubtitle": "Rich Presence — durumunu göster",
@@ -135,31 +129,15 @@
 	"backupAndRestore": "Yedekle ve Geri Yükle",
 	"backupAndRestoreSubtitle": "Kaynaklarını, listeni ve ayarlarını kaydet",
 	"providers": "Sağlayıcılar",
-	"providersEnabledCount": "{count} etkin",
-	"@providersEnabledCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"activeSource": "Etkin kaynak",
 	"streamingServices": "Yayın Hizmetleri",
-	"streamingServicesSubtitle": "Her hizmetin neleri sunduğuna göz at",
 	"streamingServicesEmpty": "Bu ülke için listelenen hizmet yok",
 	"streamingServicesMetadataNote": "Yalnızca göz atma — diziler yine kendi kaynaklarından oynatılır",
-	"pinAsHomeRow": "Ana sayfa satırı olarak sabitle",
 	"unpinHomeRow": "Sabitlemeyi kaldır",
-	"pinLimitReached": "En fazla {count} hizmet sabitleyebilirsin",
-	"@pinLimitReached": { "placeholders": { "count": { "type": "int" } } },
 	"streamingRegion": "Yayın bölgesi",
 	"streamingRegionSubtitle": "Hangi ülkenin kataloğu gösterilsin",
 	"sourceHealth": "Kaynak durumu",
 	"sourceHealthSubtitle": "Hangi kaynakların çalıştığını test et",
-	"sourceUpdates": "Kaynak güncellemeleri",
-	"sourceUpdatesSubtitle": "Kurulu kaynakların güncellemesi olduğunda bildir",
 	"autoUpdateExtensions": "Uzantıları otomatik güncelle",
-	"autoUpdateExtensionsSubtitle": "Kurulu kaynakları açılışta otomatik güncelle",
 	"playback": "Oynatma",
 	"playbackSubtitle": "Kalite, otomatik oynatma, hız",
 	"reader": "Okuyucu",
@@ -168,31 +146,13 @@
 	"historySubtitle": "İzlediğin diziler",
 	"downloads": "İndirilenler",
 	"downloadsSubtitle": "İndirdiğin bölümleri yönet",
-	"downloadsSubtitleTv": "Çevrimdışı izle",
 	"storage": "Depolama",
 	"storageSubtitle": "Uygulamanın kullandığı alanı yönet",
-	"torrents": "Torrentler",
-	"torrentsSubtitle": "Yayın ve veri ayarları",
 	"appearance": "Görünüm",
-	"appearanceSubtitle": "Vurgu rengi, afiş rozetleri",
 	"searchLayout": "Arama düzeni",
-	"searchLayoutSubtitle": "Kaynaklar arası sonuçlar nasıl gösterilsin",
-	"searchLayoutBlurb": "Kaynaklar arası sonuçların gösterimi. Dikey = her kaynak için ızgara; Yatay = her kaynak için kaydırmalı satır.",
 	"searchLayoutVertical": "Dikey (ızgara)",
 	"searchLayoutHorizontal": "Yatay (satırlar)",
-	"batchDownloadStyle": "Toplu indirme stili",
-	"batchDownloadStyleSubtitle": "Çoklu bölüm sayfası nasıl görünsün",
-	"batchDownloadStyleBlurb": "Bir sezonun tamamını indirdiğinde açılan sayfa. İkisi de aynı şeyi indirir — yalnızca seçici farklı görünür.",
-	"batchDownloadClassic": "Klasik",
-	"batchDownloadClassicBlurb": "Her bölüm için küçük görsel ızgarası olan tam sayfa.",
-	"batchDownloadMinimal": "Sade",
-	"batchDownloadMinimalBlurb": "Bir sayı çarkı — kaç bölüm alınacağını seç.",
 	"notifications": "Bildirimler",
-	"notificationsSubtitle": "Takip ettiğin diziler için yeni bölüm uyarıları",
-	"dns": "DNS",
-	"dnsSubtitle": "CS kaynaklarında ISP engellerini aş",
-	"dnsBlurb": "CloudStream kaynakları için şifreli DNS — ISP engellerini aşmayı kolaylaştırır. Kapalı = normal bağlantın.",
-	"dnsOffTvSubtitle": "Kapalı · CS kaynaklarında ISP engellerini aş",
 	"privacy": "Gizlilik",
 	"privacySubtitle": "NSFW kaynakları",
 	"shareLogs": "Günlükleri paylaş",
@@ -206,14 +166,6 @@
 		}
 	},
 	"about": "Hakkında",
-	"versionLabel": "v{version}",
-	"@versionLabel": {
-		"placeholders": {
-			"version": {
-				"type": "String"
-			}
-		}
-	},
 	"contributors": "Katkıda bulunanlar",
 	"website": "Web sitesi",
 	"communityChat": "Topluluk sohbeti",
@@ -222,24 +174,16 @@
 	"howItWorks": "Nasıl çalışır",
 	"howItWorksSubtitle": "Yeni misin? Kısa bir rehber",
 	"checkForUpdates": "Güncellemeleri denetle",
-	"checkForUpdatesSubtitle": "GitHub'dan en son sürümü al",
 	"checkingForUpdates": "Güncellemeler denetleniyor…",
-	"betaUpdates": "Beta güncellemeleri",
-	"betaUpdatesSubtitle": "Sürüm öncesi derlemeleri erkenden al — kararsız olabilir",
 	"supportTheApp": "Uygulamayı destekle",
 	"buyMeACoffee": "Bana bir kahve ısmarla",
 	"leadDeveloper": "Ana Geliştirici",
-	"addCloudStreamRepository": "CloudStream deposu ekle",
-	"installCloudStreamSources": "CloudStream kaynaklarını kur",
 	"connectionsTvSubtitle": "AniList, MyAnimeList, Simkl",
 	"profile": "Profil",
-	"changeProfile": "Profil değiştirilsin mi?",
-	"chooseWhoIsWatching": "Kimin izlediğini seçin.",
 	"home": "Ana sayfa",
 	"myList": "My List",
 	"schedule": "Yayın akışı",
 	"pressBackAgainToExit": "Çıkmak için GERİ tuşuna tekrar bas",
-	"pressBackAgainToExitTv": "Çıkmak için geri tuşuna tekrar bas",
 	"selectSource": "Kaynak Seç",
 	"accentWallpaper": "Duvar kağıdı",
 	"accentCoral": "Mercan",
@@ -251,31 +195,7 @@
 	"accentCyan": "Camgöbeği",
 	"accentCrimson": "Kızıl",
 	"shaderOff": "Kapalı",
-	"shaderOffDesc": "Geliştirme yok",
-	"shaderSharpen": "Keskinleştir",
-	"shaderSharpenDesc": "Detayları geri kazan — temiz kaynaklar için en iyisi",
-	"shaderDeblur": "Bulanıklığı gider",
-	"shaderDeblurDesc": "Daha yumuşak toparlama — bulanık / yumuşak kaynaklar için",
-	"shaderDenoise": "Gürültüyü azalt",
-	"shaderDenoiseDesc": "Grenli görüntüyü temizle — sıkıştırılmış kaynaklar için",
-	"shaderTierHigh": "Üst düzey GPU",
-	"shaderTierHighDesc": "Ağır VL yükselticiler + yüksek kaliteli ölçekleme — güçlü GPU gerekir",
-	"shaderTierMid": "Orta düzey GPU",
-	"shaderTierMidDesc": "Hafif yükselticiler + bant düzeltme — çoğu telefonda akıcı",
-	"playerInfoResolution": "Çözünürlük",
 	"playerInfoSource": "Kaynak",
-	"playerInfoQuality": "Kalite",
-	"playerInfoVideoCodec": "Video kodeki",
-	"playerInfoAudioCodec": "Ses kodeki",
-	"playerInfoFrameRate": " Kare hızı",
-	"playerInfoVideoBitrate": "Video bit hızı",
-	"playerInfoBuffer": "Tampon",
-	"playerInfoDroppedFrames": "Düşen kareler",
-	"playerInfoDecoder": "Çözücü",
-	"playerInfoSpeed": "Hız",
-	"playerInfoAudioTrack": "Ses izi",
-	"playerInfoSubtitleTrack": "Altyazı izi",
-	"playerInfoAudioBoost": "Ses yükseltme",
 	"statusPlanToWatch": "İzlemeyi planla",
 	"statusWatching": "İzleniyor",
 	"statusCompleted": "Tamamlandı",
@@ -324,7 +244,6 @@
 	"titleLanguageNative": "Yerel",
 	"homeRowsLayout": "Düzenleniyor",
 	"homeRows": "Ana Sayfayı Özelleştir",
-	"homeRowsSubtitle": "Ana sayfada ne görüneceğini seç",
 	"homeRowsFromYourLists": "Listelerinden",
 	"homeRowsDiscover": "Keşfet",
 	"homeRowsHelp": "Sıralamak için sürükle. Bir satırı kapatarak gizle.",
@@ -405,15 +324,10 @@
 	"paged": "Sayfalı",
 	"vertical": "Dikey",
 	"tapZonesReset": "Dokunma bölgeleri sıfırlandı",
-	"noUPIAppFoundUPIIDCopiedPasteItInYourUPIApp": "UPI uygulaması bulunamadı — UPI kimliği kopyalandı, UPI uygulana yapıştır",
-	"donateWithPayPal": "PayPal ile bağış yap",
-	"payViaUPI": "UPI ile öde",
-	"copyUPIID": "UPI kimliğini kopyala",
 	"readingMode": "Okuma modu",
 	"fit": "Sığdır",
 	"background": "Arka plan",
 	"colourFilter": "Renk filtresi",
-	"orientationLock": "Yön kilidi",
 	"doublePageLandscape": "Çift sayfa (yatay)",
 	"pairFacingPagesInALandscapeSpread": "Yatay açılışta karşılıklı sayfaları eşleştir",
 	"cropBorders": "Kenarları kırp",
@@ -422,7 +336,6 @@
 	"keepScreenOn": "Ekranı açık tut",
 	"readerFullscreen": "Tam ekran",
 	"tapZones": "Dokunma bölgeleri",
-	"whatTappingEachPartOfThePageDoes": "Sayfanın her bölümüne dokununca ne olur",
 	"font": "Yazı tipi",
 	"addFont": "Yazı tipi ekle",
 	"couldntAddFont": "Bu yazı tipi eklenemedi",
@@ -449,19 +362,14 @@
 	"shaderDownloadFailedCheckNetwork": "Gölgelendirici indirilemedi — ağı kontrol et",
 	"anime4kEnhancement": "Anime4K Geliştirme",
 	"anime4kGPUTier": "Anime4K GPU seviyesi",
-	"cacheCleared": "Önbellek temizlendi",
 	"videoBufferSize": "Video tampon boyutu",
 	"videoBufferLength": "Video tampon uzunluğu",
 	"playerInfoOverlay": "Oynatıcı bilgi katmanı",
 	"defaultQuality": "Varsayılan kalite",
 	"videoDecoder": "Video çözücü",
-	"videoRenderer": "Video işleyici",
 	"defaultAudio": "Varsayılan ses",
 	"defaultSpeed": "Varsayılan hız",
-	"doubleTapSkip": "Çift dokunuşla atla",
 	"closeConfirmation": "Kapatma onayı",
-	"megaskipDuration": "MegaSkip süresi",
-	"defaultPlayer": "Varsayılan oynatıcı",
 	"defaultAudioAnimeSubDub": "Varsayılan ses (anime altyazı/dublaj)",
 	"builtIn": "Yerleşik",
 	"playerControls": "Oynatıcı kontrolleri",
@@ -488,24 +396,10 @@
 	"jumpPastTheEDOnItsOwnNoTap": "Ending'i kendi bitince otomatik atla, dokunmana gerek yok",
 	"megaskipButton": "MegaSkip düğmesi",
 	"aJumpForwardButtonInThePlayerAnyVideo": "Oynatıcıda bir ileri atlama düğmesi (her video)",
-	"seekButton": "Video atlama düğmelerini göster",
-	"seekButtonDescription": "Oynatıcıda ileri ve geri atlama düğmelerini göster",
 	"seekButtonDuration": "Atlama süresi",
-	"selectSeekButtonDurationDescription": "Atlama düğmeleri için atlama süresini seç",
-	"nativeTVPlayer": "Yerel TV oynatıcısı",
-	"softwareAudioDolbyDTS": "Yazılımsal ses (Dolby/DTS)",
-	"seekPreviewOnline": "Atlama önizlemesi (çevrimiçi)",
-	"thumbnailsWhileScrubbingStreamsCostsExtraData": "Akışlarda kaydırırken küçük görseller — ek veri harcar",
-	"autoPictureInPicture": "Otomatik resim içinde resim",
-	"shrinkToAFloatingWindowWhenYouLeaveTheApp": "Uygulamadan çıkınca küçük yüzen pencereye dönüş",
 	"showQualityLabel": "Kalite etiketini göster",
 	"plainQualityTextEG1080pOnTheTopBarRight": "Düz kalite yazısı (örn. 1080p) üst çubuğun sağında",
 	"gestureControls": "Hareket kontrolleri",
-	"swipeLeftForBrightnessRightForVolume": "Parlaklık için sola, ses için sağa kaydır",
-	"swipeToSeek": "Atlamak için kaydır",
-	"dragLeftOrRightAcrossTheVideoToScrub": "Videoyu ileri geri sürükleyerek gez",
-	"holdFor2Speed": "2× hız için basılı tut",
-	"longPressTheVideoToPlayAt2WhileHeld": "Basılı tutarken videoyu 2× hızda oynatmak için uzun bas",
 	"clearImageVideoCache": "Görsel ve video önbelleğini temizle",
 	"styledSubtitlesLibass": "Biçimlendirilmiş altyazılar (libass)",
 	"subtitleStyle": "Altyazı stili",
@@ -519,32 +413,20 @@
 	"pickALanguage": "Bir dil seç",
 	"customColour": "Özel renk",
 	"materialYou": "Material You",
-	"coloursFromYourWallpaper": "Duvar kağıdından renkler",
 	"pureBlackBackground": "Saf siyah arka plan",
 	"trueBlackForOLED": "OLED için gerçek siyah",
-	"posterBadges": "Afiş rozetleri",
-	"qualityAndSubDubBadges": "Puan, kalite ve Altyazı/Dublaj rozetleri",
 	"animateLists": "Listeleri canlandır",
 	"cardsFadeInAsYouScroll": "Kaydırdıkça kartlar belirir",
 	"animationStyle": "Animasyon stili",
 	"turnOffMaterialYouToPickAColourYourself": "Kendi rengini seçmek için Material You'u kapat",
 	"downloadsZangetsu": "İndirilenler › Zangetsu",
-	"removableDrive": "Çıkarılabilir sürücü",
 	"chooseFolder": "Klasör seç…",
 	"resetToDefault": "Varsayılana sıfırla",
 	"connected": "Bağlandı",
-	"imageCacheCleared": "Görsel önbelleği temizlendi",
-	"providerCacheCleared": "Sağlayıcı önbelleği temizlendi",
 	"clearImageCache": "Görsel önbelleğini temizle",
 	"clearProviderCache": "Sağlayıcı önbelleğini temizle",
 	"showTitleE2": "Başlığı göster · E2",
 	"pinned": "Sabitlendi",
-	"exoplayerSpikeDev": "ExoPlayer denemesi (geliştirici)",
-	"sp0TestSurfaceViewPlaybackSmoothness": "SP0 — SurfaceView oynatma akıcılığını test et",
-	"pasteDiscordToken": "Discord belirtecini yapıştır",
-	"yourDiscordUserToken": "Discord kullanıcı belirtecin",
-	"pasteToken": "Belirteci yapıştır",
-	"useMobileDataForTorrents": "Torrentler için mobil veri kullan",
 	"discordConnected": "Discord bağlandı",
 	"disconnectDiscord": "Discord bağlantısı kesilsin mi?",
 	"notConfigured": "Yapılandırılmadı",
@@ -553,7 +435,6 @@
 	"showWhatYouReWatchingOnYourProfile": "Ne izlediğini profilinde göster",
 	"signInToLinkYourAccount": "Hesabını bağlamak için oturum aç",
 	"autoSync": "Otomatik eşitleme",
-	"disconnectingHereOnlySignsThisTrackerOutOnTheTVYourPhoneStaysConnected": "Buradan bağlantıyı kesmek bu izleyiciyi yalnızca TV'de oturumu kapatır — telefonun bağlı kalır.",
 	"continueWatching": "İzlemeye Devam Et",
 	"continueReading": "Okumaya Devam Et",
 	"seeAll": "Tümünü gör",
@@ -564,22 +445,15 @@
 	"deleteCategory": "Kategoriyi sil",
 	"yourTitlesStayOnlyTheLabelGoes": "Dizilerin kalır — yalnızca etiket gider",
 	"renameCategory": "Kategoriyi yeniden adlandır",
-	"manageTrackers": "İzleyicileri yönet",
 	"trackers": "İzleyiciler",
-	"showLabel": "Göster",
-	"couldnTLoadPullToRefresh": "Yüklenemedi — yenilemek için çek",
 	"noTitlesInThisList": "Bu listede dizi yok",
 	"signInToBuildYourList": "Listeni oluşturmak için oturum aç",
 	"titlesYouAddAppearHere": "Eklediğin diziler burada görünür",
-	"couldnTLoadTryAgainFromSettings": "Yüklenemedi — Ayarlar'dan tekrar dene",
 	"search2": "Ara…",
 	"voiceSearch": "Sesli arama",
 	"allSources": "Tüm kaynaklar",
-	"currentSource": "Geçerli kaynak",
-	"searchFailedTryAgain": "Arama başarısız — tekrar dene",
 	"searchForSomethingToWatch": "İzlenecek bir şey ara",
 	"recentSearches": "Son aramalar",
-	"clearSearchHistory": "Arama geçmişini temizle",
 	"checkTheSpellingOrTryADifferentTitle": "Yazımı denetle ya da farklı bir başlık dene.",
 	"browseSources": "Kaynaklara göz at",
 	"thisSourceHasNoFilters": "Bu kaynakta filtre yok",
@@ -591,27 +465,17 @@
 	"anime": "Anime",
 	"moviesSeries": "Filmler ve Diziler",
 	"noSourcesInstalled": "Kurulu kaynak yok",
-	"fromYourResults": "· sonuçlarından",
 	"any": "Herhangi",
-	"someSourcesDonTProvideGenres": "bazı kaynaklar tür sağlamıyor",
 	"searchInSources": "Kaynaklarda ara",
 	"turnAllOff": "Tümünü kapat",
 	"extensionsUpdated": "Uzantılar güncellendi",
-	"incognito": "Gizli",
 	"reconnectToSync": "Eşitlemek için yeniden bağlan",
-	"yourSessionExpiredTapToSignInAndSyncYourLibrary": "Oturumun sona erdi — oturum açıp kitaplığını eşitlemek için dokun.",
 	"solveCloudflare": "Cloudflare'ı çöz",
 	"switchSource": "Kaynağı değiştir",
 	"moviesTV": "Filmler ve TV",
-	"couldnTLoadComingSoonPullToRefresh": "Yaklaşanlar yüklenemedi — yenilemek için çek.",
-	"streamURL": "Akış URL'si",
-	"exoplayerSurfaceViewSpikeSP0": "ExoPlayer SurfaceView denemesi (SP0)",
 	"episodes": "Bölümler",
 	"season": "Sezon",
 	"jumpToEpisode": "Bölüme atla…",
-	"preferredLanguage": "Tercih edilen dil…",
-	"searchOnline": "Çevrimiçi ara…",
-	"onlineSubtitles": "Çevrimiçi altyazılar",
 	"audioSubs": "Ses ve Altyazılar",
 	"nextEpisode": "Sonraki Bölüm",
 	"colour": "Renk",
@@ -621,16 +485,11 @@
 	"cast": "Yayınla",
 	"playbackStats": "Oynatma istatistikleri",
 	"sleepTimerOn": "Uyku zamanlayıcı açık",
-	"lockControls": "Kontrolleri kilitle",
 	"chat": "Sohbet",
 	"previousEpisode": "Önceki bölüm",
 	"nextEpisode2": "Sonraki bölüm",
-	"translated": "Çevrildi",
-	"thisSourceCanTBeCastTryAnotherSource": "Bu kaynak yayınlanamıyor — başka bir kaynak dene.",
 	"rewind10Seconds": "10 saniye geri sar",
 	"forward10Seconds": "10 saniye ileri sar",
-	"stopCasting": "Yayını durdur",
-	"usingTheBuiltInPlayerForThisSource": "Bu kaynak için yerleşik oynatıcı kullanılıyor.",
 	"closeVideo": "Video kapatılsın mı?",
 	"areYouSureYouWantToCloseTheVideo": "Videoyu kapatmak istediğine emin misin?",
 	"downloadInSettings": "Ayarlar'dan indir",
@@ -639,14 +498,8 @@
 	"endOfEpisode": "Bölüm sonu",
 	"closeAppWhenTimerEnds": "Zamanlayıcı bitince uygulamayı kapat",
 	"exitTheAppToSaveBattery": "Pili korumak için uygulamadan çık",
-	"playNow": "Şimdi oynat",
-	"skipRecap": "Özeti atla",
-	"unlockControls": "Kontrollerin kilidini aç",
-	"tapToUnlock": "Kilit açmak için dokun",
 	"subtitleDelay": "Altyazı gecikmesi",
 	"audioDelay": "Ses gecikmesi",
-	"androidPlayer": "Android Oynatıcı (Deneysel)",
-	"androidPlayerUnavailable": "Android Oynatıcı başlatılamadı",
 	"audioNormalization": "Ses normalleştirme",
 	"searchSubtitlesOnline": "Altyazıları çevrimiçi ara",
 	"loadFromFile": "Dosyadan yükle…",
@@ -685,14 +538,12 @@
 	"alignment": "Hizalama",
 	"a": "A",
 	"searchEpisodes": "Bölümlerde ara",
-	"titleOrEpisodeNumber": "Başlık veya bölüm numarası",
 	"failedToLoadThisTitle": "Bu başlık yüklenemedi",
 	"offlineTitle": "Çevrimdışısın",
 	"offlineBody": "Bağlantını denetle ve tekrar dene.",
 	"changeStatus": "Durumu değiştir",
 	"tracking": "İzleme",
 	"noEpisodesAvailableFromThisSource": "Bu kaynaktan bölüm yok",
-	"noEpisodesMatchYourSearch": "Aramana uyan bölüm yok",
 	"everyChapterIsAlreadyDownloaded": "Her bölüm zaten indirilmiş",
 	"downloadChapters": "Bölümleri indir",
 	"thisWillTakeAWhileAndUseALotOfStorage": "Bu biraz sürer ve çok yer kaplar",
@@ -719,11 +570,8 @@
 	"audio": "Ses",
 	"noEpisodesMatch": "Eşleşen bölüm yok",
 	"selectEpisodes": "Bölüm seç",
-	"startFrom": "Buradan başla",
-	"jumpToEpisode2": "Bölüme atla",
 	"downloadEpisodes": "Bölümleri indir",
 	"noEpisodes": "Bölüm yok",
-	"dub2": "dublaj",
 	"autoBestAvailable": "Otomatik · en iyisi",
 	"linksReloaded": "Bağlantılar yenilendi",
 	"noSourcesFoundForThisEpisode": "Bu bölüm için kaynak bulunamadı",
@@ -741,9 +589,6 @@
 	"createAccount": "Hesap oluştur",
 	"saveYourListAndContinueWatchingAnywhere": "Listeni kaydet, her yerden izlemeye devam et.",
 	"notSignedIn": "Oturum açık değil",
-	"haveTheApp": "Uygulamayı indirdin mi?",
-	"openZangetsuOnYourNphoneAndScan": "Telefonunda Zangetsu'yu aç ve tara",
-	"noApp": "Uygulama yok mu?",
 	"resetPassword": "Şifreyi sıfırla",
 	"youExampleCom": "sen@ornek.com",
 	"sendLink": "Bağlantı gönder",
@@ -755,36 +600,16 @@
 	"editName": "Adı düzenle",
 	"yourName": "Adın",
 	"couldnTUpdateYourName": "Adın güncellenemedi",
-	"pairATV": "TV'yi eşle",
 	"addPhoto": "Fotoğraf ekle",
 	"backUpBeforeLoggingOut": "Çıkmadan önce yedeklensin mi?",
 	"logOutAnyway": "Yine de çık",
 	"reconnect": "Yeniden bağlan",
-	"signInWithYourPhone": "Telefonunla oturum aç",
-	"onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR": "Telefonundaki Zangetsu uygulamasında \"TV'yi eşle\" ekranını aç ve bu kodu gir — ya da QR kodunu tara.",
-	"signingIn": "Oturum açılıyor…",
-	"getANewCode": "Yeni kod al",
-	"sendTrackers": "İzleyicileri gönder",
-	"chooseTrackersToSend": "Gönderilecek izleyicileri seç",
-	"sendToTV": "TV'ye gönder",
-	"signInToYourAccountFirstNthenPairYourTV": "Önce hesabına oturum aç,\nsonra TV'ni eşle.",
-	"enterTheCodeFromYourTV": "TV'ndeki kodu gir",
-	"openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt": "TV'nde Zangetsu'yu aç ve görünmesi için telefonunla oturum aç.",
-	"abcd2345": "ABCD 2345",
-	"thisTVWillSignIntoYourAccountYouCanSignItOutLater": "Bu TV hesabına oturum açacak. Daha sonra oturumu kapatabilirsin.",
-	"alsoSendYourTrackersAniListMyAnimeListSimkl": "İzleyicilerini de gönder (AniList, MyAnimeList, Simkl)",
-	"yourTVIsSignedIn": "TV'n oturum açtı",
-	"itShouldSwitchToYourAccountInAMoment": "Kısa süre içinde hesabına geçecek.",
 	"backedUpToCloud": "Buluta yedeklendi",
-	"couldnTSaveTheBackupFileStoragePermissionMayBeNeeded": "Yedek dosyası kaydedilemedi — depolama izni gerekebilir.",
 	"noCloudBackupFound": "Bulut yedeği bulunamadı",
 	"thatFileIsnTAValidBackup": "Bu dosya geçerli bir yedek değil.",
-	"pickABackup": "Bir yedek seç",
 	"couldnTReadThatBackupFile": "Bu yedek dosyası okunamadı.",
 	"restoreComplete": "Geri yükleme tamamlandı",
-	"reopenZangetsuToSeeRestoredLibrarySources": "Geri yüklenen kitaplığı ve kaynakları görmek için Zangetsu'yu yeniden aç.",
 	"saveToAFile": "Bir dosyaya kaydet",
-	"saveABackupFileToYourDownloadsFolder": "Yedek dosyasını İndirilenler klasörüne kaydet",
 	"backUpToCloud": "Buluta yedekle",
 	"saveACopyToYourAccountNeedsSignIn": "Hesabına bir kopya kaydet · oturum açman gerekir",
 	"restoreFromAFile": "Bir dosyadan geri yükle",
@@ -792,19 +617,15 @@
 	"restoreFromCloud": "Bulutdan geri yükle",
 	"bringBackYourLatestCloudBackup": "En son bulut yedeğini geri getir",
 	"episodesYouDownloadAppearHere": "İndirdiğin bölümler burada görünür",
-	"deleteAllEpisodes": "Tüm bölümleri sil",
 	"deleteAllDownloads": "Tüm indirilenler silinsin mi?",
 	"deleteAll": "Tümünü sil",
-	"changeDownloadFolder": "İndirme klasörünü değiştir",
 	"savingTo": "Şuraya kaydediliyor",
-	"needsAFileManagerAppOnTheTV": "TV'de bir dosya yöneticisi uygulaması gerekir",
 	"downloadLocation": "İndirme konumu",
 	"novelChaptersYouDownloadAppearHere": "İndirdiğin roman bölümleri burada görünür",
 	"stopDownloading": "İndirme durdurulsun mu?",
 	"keepGoing": "Devam et",
 	"stopAll": "Tümünü durdur",
 	"searchDownloads": "İndirilenlerde ara",
-	"deleteAllChapters": "Tüm bölümleri sil",
 	"deleteAllChapters2": "Tüm bölümler silinsin mi?",
 	"chapter": "Bölüm",
 	"downloadSettings": "İndirme ayarları",
@@ -812,7 +633,6 @@
 	"connectionsPerDownload": "İndirme başına bağlantı",
 	"novels": "Romanlar",
 	"noDownloadsMatchYourSearch": "Aramana uyan indirme yok",
-	"collapseAll": "Tümünü daralt",
 	"requestedControl": "Kontrol istedi",
 	"noParticipantsYet": "Henüz katılımcı yok",
 	"guest": "Misafir",
@@ -838,14 +658,12 @@
 	"youReAlreadyInAParty": "Zaten bir partidesin",
 	"watchTogether2": "Birlikte izle",
 	"createAPartyAndInviteFriendsOrJoinAnExistingOneWithACode": "Bir parti oluştur ve arkadaşlarını davet et, ya da bir kodla var olan bir partiye katıl.",
-	"aniyomiIsnTAvailableOnThisDevice": "Aniyomi bu cihazda kullanılamıyor.",
 	"installed": "Kuruldu",
 	"repositories": "Depolar",
 	"languages": "Diller",
 	"addAniyomiRepo": "Aniyomi deposu ekle",
 	"noAniyomiSourcesInstalled": "Kurulu Aniyomi kaynağı yok.",
 	"removeRepo": "Depo kaldırılsın mı?",
-	"noAniyomiReposAddedYetNPressAddAniyomiRepoToAddOne": "Henüz Aniyomi deposu eklenmedi.\nEklemek için \"Aniyomi deposu ekle\"ye bas.",
 	"addRepository": "Depo ekle",
 	"searchNovelSources": "Roman kaynaklarında ara",
 	"noSourcesInstalledYet": "Henüz kaynak kurulmadı.",
@@ -881,9 +699,6 @@
 	"noInstallableSourcesFoundInThisRepo": "Bu depoda kurulabilir kaynak bulunamadı.",
 	"thisRemovesTheSourceFromYourInstalledList": "Bu, kaynağı kurulu listenin dışına çıkarır.",
 	"addCSRepo": "CS deposu ekle",
-	"cloudstreamIsnTAvailableOnThisDevice": "CloudStream bu cihazda kullanılamıyor.",
-	"checkUpdates": "Güncellemeleri denetle",
-	"pasteACloudStreamRepositoryURL": "Bir CloudStream depo URL'si yapıştır.",
 	"reTest": "Yeniden test et",
 	"noEnabledSourcesToTest": "Test edilecek etkin kaynak yok.",
 	"notSearched": "Aranmadı",
@@ -895,7 +710,6 @@
 	"theProviderWillBeRemovedFromYourInstalledSources": "Sağlayıcı kurulu kaynakların arasından çıkarılacak.",
 	"addMihonRepo": "Mihon deposu ekle",
 	"noMihonReposAddedYetNTapAddMihonRepoToAddOne": "Henüz Mihon deposu eklenmedi.\nEklemek için \"Mihon deposu ekle\"ye dokun.",
-	"n1Update": "1 güncelleme",
 	"noExtensionsFoundInThisRepo": "Bu depoda uzantı bulunamadı.",
 	"thisRemovesTheExtensionFromYourInstalledSources": "Bu, uzantıyı kurulu kaynakların arasından çıkarır.",
 	"noMihonSourcesInstalled": "Kurulu Mihon kaynağı yok.",
@@ -906,56 +720,23 @@
 	"checkingForNewEpisodes": "Yeni bölümler aranıyor…",
 	"checkNow": "Şimdi denetle",
 	"turnOff": "Kapat",
-	"joinBetaUpdates": "Beta güncellemelerine katılınsın mı?",
-	"joinBeta": "Beta'ya katıl",
 	"whatSNew": "Yenilikler",
 	"categories": "Kategoriler",
-	"moviesSeries2": "Film/Dizi",
-	"longPressASourceToPinItToTheTop": "Bir kaynağı üste sabitlemek için uzun bas",
 	"searchSources": "Kaynaklarda ara",
-	"justLook": "Sadece göz at",
-	"moveProgressHere": "İlerlemeyi buraya taşı",
-	"newAniListList": "Yeni AniList listesi",
-	"rewatchingFavourites": "Tekrar izleme, Favoriler, …",
-	"anilistCustomLists": "AniList özel listeleri",
-	"savedToYourAniListAccount": "AniList hesabına kaydedildi",
-	"newList": "Yeni liste",
-	"createsItOnAniList": "AniList'de oluşturur",
-	"yourTrackersDisagree": "İzleyicilerin anlaşmıyor",
-	"applyingSetsThemAllToTheNumberBelow": "Uygulamak hepsini aşağıdaki sayıya ayarlar.",
-	"wrongTitleChangeMatch": "Yanlış başlık mı? Eşleşmeyi değiştir",
-	"searchTheCorrectTitle": "Doğru başlığı ara…",
 	"noMatchesFound": "Eşleşme bulunamadı",
 	"removeFromMyList": "My List'ten çıkar",
 	"details": "Ayrıntılar",
-	"noDescriptionAvailable": "Açıklama yok.",
-	"playWith": "Şununla oynat…",
 	"playMirror": "Aynayı oynat",
-	"chooseTheSourceBeforeItStarts": "Başlamadan önce kaynağı seç",
 	"reloadLinks": "Bağlantıları yenile",
-	"fetchFreshStreamsIfPlaybackKeepsFailing": "Oynatma sürekli başarısız olursa yeni akışlar getir",
-	"alsoUpdatesYourConnectedTrackers": "Bağlı izleyicilerini de günceller",
-	"markThisAndAllAboveAsWatched": "Bunu ve üsttekilerin tümünü izlendi işaretle",
-	"playThisEpisodeWith": "Bu bölümü şununla oynat",
-	"builtInPlayer": "Yerleşik oynatıcı",
-	"otherApps": "Diğer uygulamalar",
 	"seeAll2": "Tümünü Gör",
 	"webView": "WebView",
 	"openInBrowser": "Tarayıcıda aç",
 	"markAsRead": "Okundu işaretle",
 	"copyLink": "Bağlantıyı kopyala",
-	"removeTracking": "İzlemeyi kaldır",
-	"noTrackersConnectedNConnectOneInSettingsConnections": "Bağlı izleyici yok.\nAyarlar → Bağlantılar'dan birine bağlan.",
-	"syncAllAtOnce": "Hepsini bir kerede eşitle",
-	"addTracking": "İzlemeye ekle",
 	"addToYourList": "Listene ekle",
 	"removeFromList": "Listeden çıkar",
 	"customLists": "Özel listeler",
-	"notInAny": "Hiçbirinde değil",
 	"status2": "DURUM",
-	"applyChanges": "Değişiklikleri uygula",
-	"navigationBar": "Gezinme çubuğu",
-	"navigationBarSubtitle": "Hangi sekmeler görünsün ve sıralaması ne olsun",
 	"connectedCount": "{count} bağlı",
 	"@connectedCount": {
 		"placeholders": {
@@ -976,28 +757,6 @@
 			}
 		}
 	},
-	"navTabsOnBar": "Çubukta · {count}/{max}",
-	"@navTabsOnBar": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"max": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeAirsIn": "B {episode} · {when} içinde",
-	"@episodeAirsIn": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			},
-			"when": {
-				"type": "String"
-			}
-		}
-	},
 	"duration": "Süre",
 	"score": "Puan",
 	"popularity": "Popülerlik",
@@ -1015,35 +774,8 @@
 			}
 		}
 	},
-	"navTabsSwitcher": "Mod değiştirici",
-	"navTabsSwitcherWhy": "Ortadaki yeri alır",
-	"navTabsOpensOn": "Açılışta açılır",
-	"navTabsNotShown": "Gösterilmez",
-	"navTabsEveryTabOnBar": "Her sekme çubukta.",
-	"searchMovesToHomeInZMode": "Z Mode'da arama, Ana sayfanın en üstüne taşınır.",
-	"navTabsHelp": "Sıralamak için sürükle. Çubuğa {minTabs}–{maxTabs} sekme sığar; mod değiştirici ortadaki yeri alır.\n\nProfil sabitlenir, çünkü Ayarlar'a giden tek yol odur — gizlersen bu ekrana dönecek yol kalmaz. Yayın akışı yalnızca Yayın modunda görünür; okurken gösterilecek bir yayın akışı yoktur.",
-	"@navTabsHelp": {
-		"placeholders": {
-			"minTabs": {
-				"type": "int"
-			},
-			"maxTabs": {
-				"type": "int"
-			}
-		}
-	},
-	"navTabsStreamingOnly": "Yalnızca Yayın",
 	"navTabsRemove": "Çıkar",
-	"navTabsKeepMinTabs": "En az {min} sekme kalsın",
-	"@navTabsKeepMinTabs": {
-		"placeholders": {
-			"min": {
-				"type": "int"
-			}
-		}
-	},
 	"navTabsAdd": "Ekle",
-	"navTabsBarFull": "Çubuk dolu",
 	"filterShowResults": "{count, plural, one{# sonuç göster} other{# sonuç göster}}",
 	"@filterShowResults": {
 		"placeholders": {
@@ -1052,23 +784,6 @@
 			}
 		}
 	},
-	"addedCloudStreamSourcesCount": "Eklendi — {count} CloudStream kaynağı kullanılabilir",
-	"@addedCloudStreamSourcesCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"failedToAddRepository": "Depo eklenemedi: {error}",
-	"@failedToAddRepository": {
-		"placeholders": {
-			"error": {
-				"type": "String"
-			}
-		}
-	},
-	"repositoryUrlLabel": "Depo URL'si",
 	"noResultsFor": "\"{query}\" için sonuç yok",
 	"@noResultsFor": {
 		"placeholders": {
@@ -1078,29 +793,12 @@
 		}
 	},
 	"yourSavedTitles": "Kaydettiğin diziler",
-	"myListPlusTrackers": "My List + {count} {count, plural, one{İzleyici} other{İzleyici}}",
-	"@myListPlusTrackers": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"sort": "Sırala",
 	"shuffle": "Rastgele seç",
 	"giveItAName": "Bir ad ver",
 	"youAlreadyHaveThatOne": "Böyle bir tane zaten var",
 	"thatNameIsTaken": "Bu ad alınmış",
 	"notConnected": "Bağlı değil",
-	"connectedWithViewer": "Bağlandı · {name}",
-	"@connectedWithViewer": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"allTypes": "Tüm türler",
 	"nothingHereInThisFilter": "Bu filtrede hiçbir şey yok",
 	"noMangaHereInThisFilter": "Bu filtrede manga yok",
 	"noNovelsHereInThisFilter": "Bu filtrede roman yok",
@@ -1120,7 +818,6 @@
 			}
 		}
 	},
-	"openInBrowserSubtitle": "Bu bölümü kaynağın kendi sitesinde oku",
 	"readingSettings": "Okuma ayarları",
 	"markedAsRead": "Okundu olarak işaretlendi",
 	"markedUnread": "Okunmadı olarak işaretlendi",
@@ -1140,7 +837,6 @@
 			}
 		}
 	},
-	"cachedSourceJsFiles": "Önbelleğe alınmış kaynak .js dosyaları",
 	"disconnectTrackerQuestion": "{name} bağlantısı kesilsin mi?",
 	"@disconnectTrackerQuestion": {
 		"placeholders": {
@@ -1186,14 +882,6 @@
 	"@updateTrackerAsYouWatch": {
 		"placeholders": {
 			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"findingTitle": "\"{title}\" aranıyor…",
-	"@findingTitle": {
-		"placeholders": {
-			"title": {
 				"type": "String"
 			}
 		}
@@ -1249,25 +937,6 @@
 			}
 		}
 	},
-	"downloadSeasonEpisode": "S{season}:E{episode} indir",
-	"@downloadSeasonEpisode": {
-		"placeholders": {
-			"season": {
-				"type": "int"
-			},
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"downloadEpisodeLabel": "E{episode} indir",
-	"@downloadEpisodeLabel": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
 	"continueLabel": "Devam et",
 	"continueEpisode": "E{episode} devam et",
 	"@continueEpisode": {
@@ -1315,7 +984,6 @@
 			}
 		}
 	},
-	"thisSourceNeedsSpecialHeadersUsingBuiltIn": "Bu kaynak, harici oynatıcının gönderemeyeceği özel başlıklar istiyor — yerleşik oynatıcı kullanılıyor.",
 	"timerMinutes": "{count} dakika",
 	"@timerMinutes": {
 		"placeholders": {
@@ -1447,40 +1115,10 @@
 	"retryDownload": "İndirmeyi yeniden dene",
 	"downloadEpisode": "Bölümü indir",
 	"pauseDownload": "İndirmeyi duraklat",
-	"fromEpisode": "E{episode} bölümünden",
-	"@fromEpisode": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeWithTitle": "E{number}  ·  {title}",
-	"@episodeWithTitle": {
-		"placeholders": {
-			"number": {
-				"type": "int"
-			},
-			"title": {
-				"type": "String"
-			}
-		}
-	},
 	"episodeNumberShort": "E{number}",
 	"@episodeNumberShort": {
 		"placeholders": {
 			"number": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeRange": "E{first} – E{last}",
-	"@episodeRange": {
-		"placeholders": {
-			"first": {
-				"type": "int"
-			},
-			"last": {
 				"type": "int"
 			}
 		}
@@ -1496,14 +1134,6 @@
 			}
 		}
 	},
-	"searchColon": "Arama: {query}",
-	"@searchColon": {
-		"placeholders": {
-			"query": {
-				"type": "String"
-			}
-		}
-	},
 	"decoderColon": "Çözücü · {label}",
 	"@decoderColon": {
 		"placeholders": {
@@ -1514,17 +1144,6 @@
 	},
 	"megaSkipDuration": "MegaSkip süresi",
 	"settingsTooltip": "Ayarlar",
-	"episodeCountWithRange": "{count, plural, one{1 bölüm} other{{count} bölüm}} · {range}",
-	"@episodeCountWithRange": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"range": {
-				"type": "String"
-			}
-		}
-	},
 	"sourceTimedOut": "Zaman aşımı",
 	"blockedByTheSite": "Site tarafından engellendi",
 	"sourceCouldntBeReached": "Ulaşılamadı",
@@ -1564,8 +1183,6 @@
 	"movieLabel": "Film",
 	"speakTheTitle": "Başlığı oku",
 	"signedIn": "Oturum açıldı",
-	"syncYourListNav": "Listeni eşitle",
-	"sourceNavLabel": "KAYNAK",
 	"activeSourceHint": "geçerli",
 	"clearKindHistoryTitle": "{kind} geçmişi temizlensin mi?",
 	"@clearKindHistoryTitle": {
@@ -1589,52 +1206,6 @@
 	"showsYouWatchWillAppearHere": "İzlediğin diziler burada görünür, kaldığın yerden devam edebilesin.",
 	"mangaYouReadWillAppearHere": "Okuduğun manga burada görünür, kaldığın yerden devam edebilesin.",
 	"novelsYouReadWillAppearHere": "Okuduğun romanlar burada görünür, kaldığın yerden devam edebilesin.",
-	"episodeWatchedPct": "Bölüm {number} · % {percent} izlendi",
-	"@episodeWatchedPct": {
-		"placeholders": {
-			"number": {
-				"type": "int"
-			},
-			"percent": {
-				"type": "int"
-			}
-		}
-	},
-	"percentWatched": "% {percent} izlendi",
-	"@percentWatched": {
-		"placeholders": {
-			"percent": {
-				"type": "int"
-			}
-		}
-	},
-	"addSourceFromProvidersHint": "Sağlayıcılardan bir kaynak ekle, {content} burada görünür.",
-	"@addSourceFromProvidersHint": {
-		"placeholders": {
-			"content": {
-				"type": "String"
-			}
-		}
-	},
-	"continueDotEpisode": "Devam et · E{episode}",
-	"@continueDotEpisode": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"sourceNameItemCount": "{name}  ·  {count}",
-	"@sourceNameItemCount": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"sourceCountBadge": "{sourceName} {count}",
 	"@sourceCountBadge": {
 		"placeholders": {
@@ -1646,7 +1217,6 @@
 			}
 		}
 	},
-	"logOutQuestion": "Çıkılsın mı?",
 	"contentShows": "diziler",
 	"contentManga": "manga",
 	"contentNovels": "romanlar",
@@ -1658,9 +1228,7 @@
 	"historyNounNovelItem": "roman",
 	"qualityAndAudio": "Kalite ve ses",
 	"sectionPlayer": "Oynatıcı",
-	"sectionGestures": "Hareketler",
 	"sectionCache": "Önbellek",
-	"gestures": "Hareketler",
 	"cache": "Önbellek",
 	"social": "Sosyal",
 	"appSection": "Uygulama",
@@ -1668,12 +1236,9 @@
 	"communityContributors": "Topluluk Katkıcıları",
 	"accentColour": "Vurgu rengi",
 	"display": "Ekran",
-	"appIcon": "Uygulama simgesi",
 	"splashStyle": "Açılış",
 	"splashStyleBlurb": "Uygulama açılırken ne görünür.",
 	"currentLocation": "Geçerli konum",
-	"availableDrives": "Kullanılabilir sürücüler",
-	"dataSection": "Veri",
 	"modeLabel": "Mod",
 	"tapAZoneToChangeIt": "Değiştirmek için bir bölgeye dokun",
 	"supportTitle": "Destek",
@@ -1693,17 +1258,10 @@
 			}
 		}
 	},
-	"upiIdCopied": "UPI kimliği kopyalandı",
-	"upiIndia": "UPI · Hindistan",
 	"askBeforeJumpingSubtitle": "Kaldığın yer dışında bir şey açmak, ilerlemeni bozmadan önce bakmayı teklif eder",
 	"autoTrackSubtitle": "İzledikçe AniList, MyAnimeList ve Simkl güncellenir. Kapalıyken bir diziyi elle de izleyebilirsin",
-	"closeConfirmationAsk": "Oynatıcıdan çıkmadan önce sor",
-	"closeConfirmationDirect": "Hemen çık",
-	"closeConfirmationDoubleBack": "Çıkmak için geri tuşuna iki kez bas",
 	"autoSkipFillerSubtitle": "Sonraki bölüme geçerken filler'ı atla (yalnızca anime)",
 	"playTrailersInHDSubtitle": "Mümkün olduğunda 1080p'ye kadar — yoksa standarta düşer. Daha fazla veri kullanır",
-	"nativeTvPlayerSubtitle": "Önerilir. Yalnızca eski oynatıcıyı tercih ediyorsan kapat",
-	"softwareAudioSubtitle": "Yalnızca Dolby/DTS sesi yoksa aç — bazı TV'lerde kararsız olabilir",
 	"playerInfoOff": "Kapalı",
 	"playerInfoFieldsCount": "{count} alan (ⓘ düğmesi)",
 	"@playerInfoFieldsCount": {
@@ -1722,9 +1280,6 @@
 		}
 	},
 	"tapToDownloadShaders": "İndirmek için dokun (~0.8 MB)",
-	"noOtherVideoAppsFound": "Başka video uygulaması bulunamadı. MX Player, VLC, mpv, Just Player veya Next Player kur.",
-	"externalApp": "Harici uygulama",
-	"noSubsResumeSuffix": " ·  altyazı/kaldığı yer yok",
 	"pickWhatShowsOverVideo": "Videonun üzerinde ne gösterilsin (kontrollerle birlikte görünür). YouTube'daki \"Stats for nerds\" gibi.",
 	"styledSubtitlesLibassSubtitlePlayback": "Gerçek .ass biçimlendirme — yazı tipleri, konumlar, karaoke, işaretler. Anime için en iyisi. Sonraki bölümden itibaren geçerlidir.",
 	"subtitleStyleSubtitle": "Yazı tipi, renk, kenar çizgisi, saydamlık, boyut, konum — canlı önizlemeyle",
@@ -1742,16 +1297,6 @@
 	"github": "GitHub",
 	"telegram": "Telegram",
 	"accentColourBlurb": "Düğmelerde, etiketlerde, ilerlemede ve seçili öğelerde kullanılan vurgu rengi.",
-	"appIconBlurb": "Ana ekranındaki simge. Simgeyi değiştirince Zangetsu kapanır — Android başlatıcı girdisini değiştirmeli.",
-	"useTheIcon": "{label} simgesi kullanılsın mı?",
-	"@useTheIcon": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
-	"useTheIconBody": "Android yeni simgeyi uygulayabilsin diye Zangetsu kapanacak. Sonra ana ekranından yeniden aç.\n\nZangetsu bir klasörde ya da uygulama çubuğundaysa yeniden eklemen gerekebilir.",
 	"animRise": "Yüksel",
 	"animRiseDesc": "Yukarı kalkar ve belirir",
 	"animFade": "Belir",
@@ -1761,9 +1306,7 @@
 	"usedInVerticalMode": "Bölümün tek bir sürekli şerit olduğu dikey modda kullanılır.",
 	"usedWhenPagesTurn": "Sayfalar sağa sola dönerken kullanılır. Sağdan sola modda iki sayfalama bölgesi yer değiştirir.",
 	"openPullRequestOnGitHub": "GitHub'da bir pull request aç, adın burada otomatik görünür.",
-	"onThisDevice": "Bu cihazda",
 	"newDownloadsSaveHere": "Yeni indirmeler buraya kaydedilir. Zaten tamamlanmış indirmeler yerinde kalır.",
-	"torrentsOffWifiBlurb": "Kapalı = torrentler yalnızca Wi-Fi'de çalışır (mobil veriden tasarruf). Torrent yayınlamak çok veri harcar.",
 	"everyControlIsOnABar": "Her kontrol bir çubukta.",
 	"nothingHereMoveControl": "Burada hiçbir şey yok — bir kontrolü Taşı ile buraya getir.",
 	"playerControlsHelp": "Bir çubuk içinde sıralamak için sürükle. Bir kontrolü başka yere göndermek için Taşı'yı kullan. Gizlenen kontroller oynatıcı içindeki ⋮ Daha fazla menüsünde hâlâ bulunur.\n\nGeri, Kilitle ve Ayarlar üst çubukta sabittir ve dizi başlığı da o satırı paylaşır — oraya ne çok koyarsan başlığa o kadar az yer kalır.",
@@ -1794,7 +1337,6 @@
 		}
 	},
 	"cloudBackupFailed": "Bulut yedeği başarısız. Çevrimiçi olduğunu denetle — hâlâ başarısızsa bulut yedeği deposu henüz kurulmamış olabilir.",
-	"savedToDownloadsZangetsu": "İndirilenler › Zangetsu'ya kaydedildi",
 	"restoreFailed": "Geri yükleme başarısız: {error}",
 	"@restoreFailed": {
 		"placeholders": {
@@ -1803,8 +1345,6 @@
 			}
 		}
 	},
-	"noBackupFilesOnDevice": "Bu cihazda yedek dosyası bulunamadı. Önce bir tane kaydet ya da \"Buluttan geri yükle\"'yi kullan.",
-	"backupScreenBlurb": "Kaynaklarını, listeni ve ayarlarını kaydet — cihazındaki bir dosyaya ya da Zangetsu hesabına. Geri yükleme yalnızca geri ekler; elinde olanları asla silmez.",
 	"includeInTheBackup": "Yedeğe dahil et",
 	"sourcesAndRepos": "Kaynaklar ve depolar",
 	"installedSourcesAndRepoLinks": "Kurulu kaynaklar ve depo bağlantıları",
@@ -1812,130 +1352,17 @@
 	"myListAndContinueWatching": "My List ve İzlemeye Devam Et",
 	"appSettingsBundle": "Uygulama ayarları",
 	"playerSubtitlesQualityPreferences": "Oynatıcı, altyazılar, kalite ve tercihler",
-	"lastCloudBackup": "Son bulut yedeği: {when}",
-	"@lastCloudBackup": {
-		"placeholders": {
-			"when": {
-				"type": "String"
-			}
-		}
-	},
 	"never": "hiç",
-	"restoredColon": "Geri yüklendi: {names}.",
-	"@restoredColon": {
-		"placeholders": {
-			"names": {
-				"type": "String"
-			}
-		}
-	},
-	"couldnTReinstall": "Yeniden kurulamadı:\n{failures}",
-	"@couldnTReinstall": {
-		"placeholders": {
-			"failures": {
-				"type": "String"
-			}
-		}
-	},
-	"onLatestVersion": "En son sürümdesin{versionSuffix}.",
-	"@onLatestVersion": {
-		"placeholders": {
-			"versionSuffix": {
-				"type": "String"
-			}
-		}
-	},
-	"joinBetaUpdatesBody": "Sürüm öncesi derlemeleri erkenden alırsın. Kararsız olabilirler — biri takılırsa bunu kapat, bir sonraki güncellemede kararlı sürüme dönersin. İstediğin zaman ayrılabilirsin.",
 	"betaUpdateAvailable": "Beta güncellemesi var",
 	"updateAvailable": "Güncelleme var",
-	"startingInstaller": "Kurulum sihirbazı başlatılıyor…",
-	"couldnTOpenInstaller": "Kurulum sihirbazı açılamadı. Sistem ayarlarında Zangetsu için \"Bilinmeyen uygulamaları yükle\"yi etkinleştir, sonra tekrar dene.",
-	"downloadFailedCheckConnection": "İndirme başarısız — bağlantını denetle ve tekrar dene.",
-	"libraryIsntSavedReconnect": "Kitaplığın henüz buluta kaydedilmedi, bu yüzden çıkınca bu cihazdan silinecek. Önce yedeklemek için yeniden bağlanılsın mı?",
-	"sessionExpiredEnterPassword": "Oturumun sona erdi. {account} hesabına yeniden bağlanıp kitaplığını eşitlemek için şifreni gir.",
-	"@sessionExpiredEnterPassword": {
-		"placeholders": {
-			"account": {
-				"type": "String"
-			}
-		}
-	},
 	"yourAccount": "hesabına",
 	"reconnecting": "Yeniden bağlanılıyor…",
 	"wrongPassword": "Yanlış şifre",
-	"trackersSynced": "İzleyiciler eşitlendi: {list}",
-	"@trackersSynced": {
-		"placeholders": {
-			"list": {
-				"type": "String"
-			}
-		}
-	},
-	"signInOnDevice": "{device} üzerinde oturum açılsın mı?",
-	"@signInOnDevice": {
-		"placeholders": {
-			"device": {
-				"type": "String"
-			}
-		}
-	},
-	"thisTV": "bu TV",
 	"announcements": "Duyurular",
 	"subscribedShows": "Takip edilen diziler",
 	"noNotificationsYet": "Henüz bildirim yok.\nYeni bir bölüm çıktığında uyarı almak için bir dizideki zili aç.",
 	"hostBadge": "EV SAHİBİ",
-	"controlGivenTo": "Kontrol {name} kişisine verildi",
-	"@controlGivenTo": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"youReTheHost": "Ev sahibisin",
-	"couldnTCreateParty": "Parti oluşturulamadı: {error}",
-	"@couldnTCreateParty": {
-		"placeholders": {
-			"error": {
-				"type": "String"
-			}
-		}
-	},
-	"series": "Diziler",
 	"movie": "Film",
-	"epWithTime": "B {episode} · {time}",
-	"@epWithTime": {
-		"placeholders": {
-			"episode": {
-				"type": "String"
-			},
-			"time": {
-				"type": "String"
-			}
-		}
-	},
-	"chooseChapterSemantic": "{title}, {subtitle}. Bölüm seç",
-	"@chooseChapterSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"subtitle": {
-				"type": "String"
-			}
-		}
-	},
-	"chapterProgress": "Bölüm {current} / {total}",
-	"@chapterProgress": {
-		"placeholders": {
-			"current": {
-				"type": "int"
-			},
-			"total": {
-				"type": "int"
-			}
-		}
-	},
 	"chapterNumber": "Bölüm {number}",
 	"@chapterNumber": {
 		"placeholders": {
@@ -1952,17 +1379,6 @@
 			}
 		}
 	},
-	"settingsSemantic": "{name}, ayarlar",
-	"@settingsSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"enterTheCodeShownOnTV": "TV'nde gösterilen kodu gir.",
-	"codeNotFoundExpired": "Bu kod bulunamadı — süresi dolmuş olabilir.",
-	"alsoSendTrackers": "İzleyicilerini de gönder (AniList, MyAnimeList, Simkl)",
 	"scrollRowsOrSearch": "Ana sayfadaki satırları kaydır ya da alttaki Ara'ya dokun.",
 	"openTitleAndPlay": "Bir dizi aç ve Oynat'a dokun. Dizilerde önce bir bölüm seç.",
 	"switchSourceAtTop": "Üstteki kaynak adına dokun ve başka bir kaynağa geç.",
@@ -1973,21 +1389,11 @@
 	"faqSubOrDubA": "Anime başlıklarındaki Altyazı / Dublaj düğmesini kullan.",
 	"faqDownloadsQ": "İndirilenlerim nerede?",
 	"faqDownloadsA": "Ayarlar → İndirilenler — istediğin zaman çevrimdışı izle.",
-	"resetPasswordBody": "Hesabının e-postasını gir, yeni bir şifre belirlemek için bağlantı gönderelim.",
-	"couldnTSignIn": "Oturum açılamadı",
 	"aniyomi": "Aniyomi",
 	"mihon": "Mihon",
 	"lnreader": "LNReader",
 	"zangetsu": "Zangetsu",
 	"cloudStream": "CloudStream",
-	"installedCount": "{count} kurulu",
-	"@installedCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"installedName": "{name} kuruldu",
 	"@installedName": {
 		"placeholders": {
@@ -2084,17 +1490,6 @@
 			}
 		}
 	},
-	"updateNameToVersion": "{name}, v{version} sürümüne güncelle",
-	"@updateNameToVersion": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"version": {
-				"type": "String"
-			}
-		}
-	},
 	"updateArrowVersion": "Güncelle → v{version}",
 	"@updateArrowVersion": {
 		"placeholders": {
@@ -2110,9 +1505,7 @@
 	"manifestUrl": "Manifest URL'si",
 	"manifestUrlHint": "https://.../index.json",
 	"repoUrl": "Depo URL'si",
-	"repoUrlHint": "https://.../repo.json",
 	"customNameOptional": "Özel ad (isteğe bağlı)",
-	"leaveBlankToUseRepo": "Depoyu kullanmak için boş bırak",
 	"alreadyInstalledSourcesStay": "Bu depodan zaten kurulu olan kaynaklar kurulu kalır. ",
 	"alreadyInstalledExtensionsStay": "Bu depodan zaten kurulu olan uzantılar kurulu kalır. ",
 	"updateAllCount": "Tümünü güncelle ({count})",
@@ -2139,215 +1532,18 @@
 	"timedOut": "Zaman aşımı",
 	"blocked": "Engelli",
 	"notUsable": "Kullanılamıyor",
-	"openThisSource": "Bu kaynağı aç",
-	"nameRemovedFromSearch": "{name} aramadan çıkarıldı",
-	"@nameRemovedFromSearch": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"connectLabel": "{label} bağla",
-	"@connectLabel": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
-	"scanToLogInWith": "Tarayıcında {label} ile oturum açmak için\ntara",
-	"@scanToLogInWith": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
 	"anilist": "AniList",
-	"myAnimeList": "MyAnimeList",
 	"simkl": "Simkl",
 	"code": "KOD",
 	"signInToBackUpToCloud": "buluta yedeklemek için",
 	"signInToRestoreFromCloud": "buluttan geri yüklemek için",
 	"signInToUseThis": "bunu kullanmak için",
 	"enabled": "Açık",
-	"disabled": "Kapalı",
-	"sourcesCount": "{count} kaynak",
-	"@sourcesCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"removeRepoSemantic": "{name}, depoyu kaldır",
-	"@removeRepoSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"repoDisplaySemantic": "{name}, ",
-	"@repoDisplaySemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"entryInstalledSemantic": "{name}, {state}",
-	"@entryInstalledSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"state": {
-				"type": "String"
-			}
-		}
-	},
-	"repoSourcesCount": "{name}, {count} kaynak",
-	"@repoSourcesCount": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"repoRefreshSemantic": "{name}, yenile",
-	"@repoRefreshSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"repoUpdateAllSemantic": "{name}, tümünü güncelle ({count})",
-	"@repoUpdateAllSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"repoRemoveSemantic": "{name}, çıkar",
-	"@repoRemoveSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceUpdateSemantic": "{name}, güncelle",
-	"@sourceUpdateSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceUninstallSemantic": "{name}, kaldır",
-	"@sourceUninstallSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceInstallSemantic": "{name}, kur",
-	"@sourceInstallSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceSettingsSemantic": "{name}, ayarlar",
-	"@sourceSettingsSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceRemoveSemantic": "{name}, çıkar",
-	"@sourceRemoveSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceEnabledSemantic": "{name}, {state}",
-	"@sourceEnabledSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"state": {
-				"type": "String"
-			}
-		}
-	},
-	"titleInstalledCount": "{title}, {count} kurulu",
-	"@titleInstalledCount": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"titleCheckUpdatesSemantic": "{title}, güncellemeleri denetle",
-	"@titleCheckUpdatesSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			}
-		}
-	},
-	"titleRemoveRepoSemantic": "{title}, depoyu kaldır",
-	"@titleRemoveRepoSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			}
-		}
-	},
-	"titleApplyUpdatesSemantic": "{title}, {what} uygula",
-	"@titleApplyUpdatesSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"what": {
-				"type": "String"
-			}
-		}
-	},
 	"oneUpdate": "1 güncelleme",
 	"nUpdates": "{count} güncelleme",
 	"@nUpdates": {
 		"placeholders": {
 			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"percentRead": "% {percent} okundu",
-	"@percentRead": {
-		"placeholders": {
-			"percent": {
 				"type": "int"
 			}
 		}
@@ -2452,31 +1648,8 @@
 	"hue": "Ton",
 	"drm": "DRM",
 	"sourceFallback": "Kaynak",
-	"expandAll": "Tümünü genişlet",
-	"downloadedSummary": "{count} indirildi · {size}",
-	"@downloadedSummary": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"size": {
-				"type": "String"
-			}
-		}
-	},
 	"ofTotalDownloaded": "{done} / {total}",
 	"@ofTotalDownloaded": {
-		"placeholders": {
-			"done": {
-				"type": "int"
-			},
-			"total": {
-				"type": "int"
-			}
-		}
-	},
-	"episodesDownloadedOfTotal": "{total} bölümden {done} tanesi indirildi",
-	"@episodesDownloadedOfTotal": {
 		"placeholders": {
 			"done": {
 				"type": "int"
@@ -2679,23 +1852,6 @@
 	"noneOfFollowedAirOnThisDay": "Takip ettiğin hiçbir anime bu gün gösterimde değil.",
 	"scheduleAired": "Yayınlandı",
 	"scheduleLive": "● CANLI",
-	"scheduleSoon": "Yakında",
-	"scheduleInHours": "{hours} saat içinde",
-	"@scheduleInHours": {
-		"placeholders": {
-			"hours": {
-				"type": "int"
-			}
-		}
-	},
-	"scheduleInDays": "{days} gün içinde",
-	"@scheduleInDays": {
-		"placeholders": {
-			"days": {
-				"type": "int"
-			}
-		}
-	},
 	"scheduleCountDot": "· {count} {noun}",
 	"@scheduleCountDot": {
 		"placeholders": {
@@ -2733,19 +1889,9 @@
 			}
 		}
 	},
-	"extensionCount": "{count, plural, one{1 eklenti} other{{count} eklenti}}",
-	"@extensionCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"pasteRepoBaseUrlMihon": "Deponun temel URL'sini yapıştır — uygulama dizin dosyasını kendisi bulur. Doğrudan index.pb ya da index.json bağlantısı da olur.",
 	"pasteRepoBaseUrlAniyomi": "Deponun temel URL'sini yapıştır — uygulama \"/index.min.json\" dosyasını otomatik olarak ekler.",
-	"pasteRepoBaseUrlAniyomiTv": "Depo temel URL'sini yapıştır — uygulama \"/index.min.json\" dosyasını otomatik olarak ekler.",
 	"pasteRepoIndexJsonUrl": "Deponun index.json URL'sini yapıştır — depodaki her kaynağı listeleyen JSON dosyası, tek bir sağlayıcı .js URL'si değil.",
-	"pasteRepoIndexJsonUrlShort": "Deponun index.json URL'sini yapıştır.",
 	"pasteCloudStreamRepoUrlFull": "Bir CloudStream depo URL'si yapıştır — uygulama listelediği her kaynağı yükler.",
 	"youCanAddRepoBackLater": "Depoyu sonra yeniden ekleyebilirsin.",
 	"failedToLoad": "Yüklenemedi",
@@ -2759,14 +1905,6 @@
 	},
 	"noSourceLoaded": "Kaynak yüklenmedi — eklenti uyumsuz olabilir ya da indirme başarısız olmuş olabilir.",
 	"repoAdded": "Depo eklendi.",
-	"repoAddedWithSources": "Depo eklendi — {count} {count, plural, one{kaynak} other{kaynak}}",
-	"@repoAddedWithSources": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"repoAddedWithSourcesAvailable": "Depo eklendi — {count} {count, plural, one{kaynak} other{kaynak}} kullanılabilir. İstediklerini kur.",
 	"@repoAddedWithSourcesAvailable": {
 		"placeholders": {
@@ -2785,43 +1923,16 @@
 		}
 	},
 	"enterManifestUrl": "Bir manifest URL'si gir.",
-	"approve": "Onayla",
 	"changePhoto": "Fotoğrafı değiştir",
-	"typingIsAPain": "Yazmak zor mu?",
 	"dontHaveAnAccount": "Hesabın yok mu?",
 	"signUp": "Kayıt ol",
 	"resetLinkSent": "Sıfırlama bağlantısı gönderildi — e-postana (ve spam) bak.",
-	"codeExpired": "Kodun süresi doldu",
 	"somethingWentWrong": "Bir şeyler ters gitti",
-	"pairingCodeTimedOut": "Eşleme kodunun süresi doldu. Yenisini al.",
-	"couldntStartPairing": "Eşleme başlatılamadı — bağlantını denetle.",
-	"approvalFailed": "Onay başarısız. Tekrar dene.",
-	"pickAtLeastOneTracker": "En az bir bağlı izleyici seç.",
-	"sendFailedTryAgain": "Gönderme başarısız. Tekrar dene.",
 	"signUpFailed": "Kayıt başarısız",
 	"invalidEmailOrPassword": "Geçersiz e-posta veya şifre",
 	"authenticationFailed": "Kimlik doğrulama başarısız",
 	"couldNotReconnect": "Yeniden bağlanılamadı",
 	"couldntUpdatePhoto": "Fotoğraf güncellenemedi",
-	"welcomeToApp": "{appName} uygulamasına hoş geldin",
-	"@welcomeToApp": {
-		"placeholders": {
-			"appName": {
-				"type": "String"
-			}
-		}
-	},
-	"onboardingTvSubtitle": "{appName} hiç kaynakla gelmez — kendi kaynaklarını ekle. İstediğin zaman Ayarlar → Sağlayıcılar'dan bir depo ekleyip ne kuracağına karar ver.",
-	"@onboardingTvSubtitle": {
-		"placeholders": {
-			"appName": {
-				"type": "String"
-			}
-		}
-	},
-	"onboardingPickEcosystem": "Bir ekosistem seç — Yayın, Manga veya Roman",
-	"onboardingAddRepository": "Depoyu URL'sini yapıştırarak ekle",
-	"onboardingBrowseAndInstall": "İçinde gez ve istediğini kur",
 	"providersWaitingInSettings": "Şimdi bir kaynak ekle ya da önce biraz gez — Sağlayıcılar her zaman Ayarlar'da seni bekliyor.",
 	"bufferSizeLow": "Düşük (32 MB) — düşük RAM / TV",
 	"bufferSizeDefault": "Varsayılan (128 MB)",
@@ -2862,14 +1973,6 @@
 			}
 		}
 	},
-	"noCloudStreamReposAddedYetPress": "Henüz CloudStream deposu eklenmedi.\nDepo eklemek için {add} öğesine bas.",
-	"@noCloudStreamReposAddedYetPress": {
-		"placeholders": {
-			"add": {
-				"type": "String"
-			}
-		}
-	},
 	"noProvidersMatchQuery": "\"{query}\" ile eşleşen sağlayıcı yok.",
 	"@noProvidersMatchQuery": {
 		"placeholders": {
@@ -2888,14 +1991,6 @@
 	},
 	"noReposAddedYetTap": "Henüz depo eklenmedi.\nDepo eklemek için {add} öğesine dokun.",
 	"@noReposAddedYetTap": {
-		"placeholders": {
-			"add": {
-				"type": "String"
-			}
-		}
-	},
-	"noReposAddedYetPress": "Henüz depo eklenmedi.\nDepo eklemek için {add} öğesine bas.",
-	"@noReposAddedYetPress": {
 		"placeholders": {
 			"add": {
 				"type": "String"
@@ -2923,9 +2018,6 @@
 	"decoderSoftwareCompatible": "Yazılım (en uyumlu)",
 	"decoderAuto": "Otomatik",
 	"rendererAutoRecommended": "Otomatik (önerilir)",
-	"rendererGpuStandard": "GPU — standart işleyici",
-	"rendererGpuNextExperimental": "GPU Next — Vulkan, deneysel",
-	"rendererMediacodecEmbed": "MediaCodec Embed — siyah videoyu düzeltir",
 	"shaderStyleSharpenClean": "Keskinleştir — temiz 1080p kaynaklar",
 	"shaderStyleDeblurSoft": "Bulanıklığı gider — bulanık / yumuşak kaynaklar",
 	"shaderStyleDenoiseGrainy": "Gürültüyü azalt — grenli / sıkıştırılmış",
@@ -2934,8 +2026,6 @@
 	"closeConfirmDoubleBackLabel": "Çift geri — çıkmak için geri tuşuna iki kez bas",
 	"closeConfirmAskLabel": "Kapatma onayı — çıkmadan önce sor",
 	"closeConfirmExitImmediatelyLabel": "Doğrudan kapat — hemen çık",
-	"zMode": "Z Mode",
-	"zModeSubtitle": "AniList ve TMDB'de göz at, kendi kaynaklarından oynat",
 	"metadata": "Meta veri",
 	"metadataSubtitle": "Kapaklar, başlıklar ve açıklamalar",
 	"animeMetadata": "Anime meta verisi",
@@ -2943,7 +2033,6 @@
 	"videoMetadata": "Film ve TV meta verisi",
 	"videoMetadataSubtitle": "Film ve dizi bilgisi nereden geliyor",
 	"malLoginForLists": "Listelerini eşitlemek için İzleyiciler'den MyAnimeList'e giriş yap",
-	"zModeExperimental": "Deneysel",
 	"modeAnime": "Anime",
 	"modeMovieTv": "Film/TV",
 	"sourceLabel": "Kaynak: {name}",
@@ -2951,7 +2040,6 @@
 	"wrongTitle": "Yanlış başlık mı?",
 	"noSourceHasThisYet": "Bunu henüz hiçbir kaynak sağlamıyor",
 	"checkedTopSources": "En çok kullandığın kaynaklar denetlendi — hiçbirinde yoktu",
-	"pickTheRightTitle": "Doğru başlığı seç",
 	"searchThisSource": "Bu kaynakta ara",
 	"matchSaved": "Kaydedildi. Artık {name} ile eşleşiyor.",
 	"@matchSaved": {"placeholders": {"name": {"type": "String"}}},
@@ -2961,8 +2049,6 @@
 	"@searchingSourceShort": {"placeholders": {"name": {"type": "String"}}},
 	"matchResultCount": "{count, plural, one{1 sonuç} other{{count} sonuç}}",
 	"@matchResultCount": {"placeholders": {"count": {"type": "int"}}},
-	"nothingOnSource": "{name} üzerinde hiçbir şey yok",
-	"@nothingOnSource": {"placeholders": {"name": {"type": "String"}}},
 	"sourceMayNotCarryIt": "Bu kaynak taşıyor olmayabilir. Başka bir kaynak dene.",
 	"currentMatchBadge": "GEÇERLİ",
 	"scheduleAndLists": "Yayın akışı ve listeler",
@@ -2970,9 +2056,6 @@
 	"trackerCoversVideo": "Filmler ve diziler",
 	"listKindManga": "Manga",
 	"listKindNovel": "Roman",
-	"listKindAnimeDesc": "İzleniyor, tamamlandı, planlanıyor",
-	"listKindMangaDesc": "Okunuyor, tamamlandı, planlanıyor",
-	"listKindNovelDesc": "Bu hesaptaki hafif romanlar",
 	"sortPopularity": "Popüler",
 	"sortScore": "En yüksek puanlı",
 	"sortTrending": "Trend",
@@ -2990,7 +2073,6 @@
 	"adultCatalogueSubtitle": "AniList, MyAnimeList ve TMDB'nin 18+ sonuçlarını döndürmesine izin ver",
 	"enableAdultCatalogue": "Yetişkin başlıklar gösterilsin mi?",
 	"enableAdultCatalogueBody": "Arama ve göz atma, meta veri sağlayıcından 18+ başlıklar döndürebilir. Simkl'da böyle bir ayar yoktur ve etkilenmez.",
-	"adultOnly": "Yetişkin",
 	"yourSavedAnimeList": "Kaydettiğin anime listesi",
 	"yourSavedMangaList": "Kaydettiğin manga listesi",
 	"yourSavedNovelList": "Kaydettiğin roman listesi",
@@ -3012,8 +2094,6 @@
 	"@exportedToFolder": {"placeholders": {"folder": {"type": "String"}}},
 	"epubExportFailed": "EPUB kaydedilemedi",
 	"export": "Dışa aktar",
-	"keepDownloadsPrivate": "İndirilenleri gizli tut",
-	"keepDownloadsPrivateSubtitle": "Yeni video indirmeleri İndirilenler klasörü yerine Zangetsu içinde kalır. Zangetsu'yu kaldırdığında silinirler. Kitap bölümleri ve dışa aktarmalar etkilenmez.",
 	"authSignUpAlreadyRegistered": "Bu e-postanın zaten bir hesabı var - bunun yerine oturum aç",
 	"authSignUpConfirmEmail": "Onaylamak için e-postanı kontrol et, sonra oturum aç",
 	"authLoginEmailNotConfirmed": "Önce e-postanı onayla - gelen kutunu kontrol et, sonra oturum aç",
@@ -3056,30 +2136,8 @@
 	"customPosterSurfaceLibrary": "Listem / Kitaplık",
 	"customPosterSurfaceSearch": "Arama sonuçları",
 	"customPosterSurfaceDetails": "Ayrıntı ekranı (Öneriler, İlişkiler)",
-	"customBuffer": "Özel Oynatma Arabellekleri",
-	"customBufferSummaryOn": "Açık — kendi değerlerin",
-	"customBufferSummaryOff": "Kapalı — varsayılan arabellek",
-	"customBufferDescription": "Oynatıcı arabelleğini geçersiz kıl. Kapalıyken oynatıcı normal arabelleğini kullanır.",
-	"customBufferWarning": "Bu değerler, oynatmadan önce ve oynatma sırasında ne kadar arabelleğe alındığını değiştirir. Çok küçük bir değer takılmalara, çok büyük bir değer daha fazla bellek kullanımına yol açabilir.",
-	"customBufMin": "En Az Arabellek",
-	"customBufMax": "En Çok Arabellek",
-	"customBufStart": "Başlangıç Arabelleği",
-	"customBufRebuffer": "Takılma Sonrası Arabellek",
-	"customBufBack": "Geri Arabellek",
-	"customBufMemory": "Hedef Arabellek Boyutu",
-	"customBufNote": "Başlangıç arabelleği ve takılma sonrası arabellek Android oynatıcısı için geçerlidir. mpv oynatıcısı en çok arabelleği ve bellek sınırını kullanır.",
-	"bufferAndCache": "Arabellek ve önbellek",
-	"bufferAndCacheSummary": "Bellek, arabelleğe alma ve disk önbelleği",
-	"bufferSectionMemory": "Bellek önbelleği",
-	"bufferSectionBuffer": "Arabellek",
-	"bufferSectionDisk": "Disk önbelleği",
-	"bufferMemoryInfo": "Cihaz belleği: {gb} GB. Güvenli arabellek sınırı: {mb} MB.",
-	"bufferCacheSize": "Önbellek Boyutu",
-	"bufferResetDefaults": "Varsayılanlara sıfırla",
 	"notificationDeleted": "Bildirim silindi",
 	"notificationsCleared": "Bildirimler temizlendi",
 	"clearAllNotificationsQuestion": "Tüm bildirimler temizlensin mi?",
-	"clearAllNotificationsMessage": "Bu, bu listedeki tüm bildirimleri kalıcı olarak kaldırır. Abone olduğun diziler kalır.",
-	"installSourceForAlerts": "Uyarı almak için {source} yükle",
-	"installShowSourceForAlerts": "Uyarı almak için bu dizinin kaynağını yükle"
+	"clearAllNotificationsMessage": "Bu, bu listedeki tüm bildirimleri kalıcı olarak kaldırır. Abone olduğun diziler kalır."
 }

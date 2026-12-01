@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/tv/tv_focusable.dart';
+import 'package:watch_app/core/ui/desktop_focusable.dart';
 
 void main() {
-  testWidgets('labelled TvFocusable exposes label + button + tap action',
+  testWidgets('labelled DesktopFocusable exposes label + button + tap action',
       (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(MaterialApp(
-      home: TvFocusable(
+      home: DesktopFocusable(
         autofocus: true,
         semanticLabel: 'Play',
         onTap: () {},
@@ -19,7 +19,7 @@ void main() {
     // All of these landing on ONE node (not split across two) is what
     // proves Focus's contributed focusable/focused merged into ours instead
     // of forming a second, competing node.
-    final node = tester.getSemantics(find.byType(TvFocusable));
+    final node = tester.getSemantics(find.byType(DesktopFocusable));
     expect(
       node,
       matchesSemantics(
@@ -41,14 +41,14 @@ void main() {
       (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(MaterialApp(
-      home: TvFocusable(
+      home: DesktopFocusable(
         onTap: () {},
         child: const SizedBox(width: 100, height: 100),
       ),
     ));
     await tester.pumpAndSettle();
 
-    final node = tester.getSemantics(find.byType(TvFocusable));
+    final node = tester.getSemantics(find.byType(DesktopFocusable));
     expect(
       node,
       matchesSemantics(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/announce/announcement.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/features/announce/announcement_sheet.dart';
 import 'package:watch_app/features/community/community_sheet.dart';
@@ -11,11 +10,6 @@ import 'package:watch_app/l10n/app_localizations.dart';
 /// Launch dialogs: Windows shows centred graphite dialogs (Esc / outside / X
 /// close), phone keeps its rounded-top bottom sheet.
 void main() {
-  setUp(() {
-    if (!sl.isRegistered<AppMode>()) {
-      sl.registerSingleton<AppMode>(const AppMode(isTv: false));
-    }
-  });
   tearDown(() async {
     await sl.reset();
   });

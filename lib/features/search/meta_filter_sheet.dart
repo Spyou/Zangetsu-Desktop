@@ -6,7 +6,6 @@ import '../../core/theme/app_text.dart';
 import '../../core/zmode/metadata_filters.dart';
 import '../../core/zmode/zmode_ids.dart';
 import '../../l10n/l10n.dart';
-import 'meta_filter_dialog_tv.dart';
 
 /// Filter sheet for the metadata catalogue.
 ///
@@ -32,14 +31,6 @@ Future<MetaFilters?> showMetaFilterSheet(
   builder: (_) =>
       _MetaFilterSheet(kind: kind, initial: current, showStatus: showStatus),
 );
-
-/// D-pad-friendly dialog variant for TV search.
-Future<MetaFilters?> showMetaFilterDialog(
-  BuildContext context,
-  ZKind kind,
-  MetaFilters current, {
-  bool showStatus = true,
-}) => showMetaFilterDialogTv(context, kind, current, showStatus: showStatus);
 
 class _MetaFilterSheet extends StatefulWidget {
   const _MetaFilterSheet({

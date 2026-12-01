@@ -17,7 +17,7 @@ class _Hero extends StatelessWidget {
     this.collapsed = false,
     this.onTapFullscreen,
     this.tint,
-    this.imageDecodeWidth = 800,
+    this.tmdbBackdropUrl,
   });
 
   /// The title shown with the hero, and what tapping it does (Windows layout).
@@ -26,7 +26,11 @@ class _Hero extends StatelessWidget {
   final String coverUrl;
   final Map<String, String>? coverHeaders;
   final bool hasCover;
-  final int imageDecodeWidth;
+
+  /// The title's TMDB landscape backdrop (full size), drawn over the source's
+  /// own picture once it has loaded — TMDB first, the source art only as the
+  /// fallback underneath (and while TMDB's picture is still on its way).
+  final String? tmdbBackdropUrl;
 
   /// The lookup is shared across rebuilds; only this hero listens to it.
   final Future<String?>? trailer;
@@ -40,12 +44,42 @@ class _Hero extends StatelessWidget {
   /// Current adaptive background tint (null → flat theme background).
   final ValueListenable<Color?>? tint;
 
-  /// The static cover backdrop — used as the base layer when there's no
-  /// trailer, and as the placeholder/fallback underneath the player.
+  /// The static backdrop — shown when there's no trailer, while one loads,
+  /// and when it fails, and kept as the placeholder underneath the player.
+  /// The TMDB backdrop fades in over the source's picture once decoded, both
+  /// decoded at the size they are drawn (see [desktopHeroDecodeSize]).
   Widget _coverBackdrop() {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = desktopHeroDecodeSize(
+          box.maxWidth,
+          box.maxHeight,
+          MediaQuery.devicePixelRatioOf(context),
+        );
+        final tmdb = tmdbBackdropUrl?.trim();
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            _sourceBackdrop(size),
+            if (tmdb != null && tmdb.isNotEmpty)
+              // Keyed by url: a later, different backdrop fades in afresh.
+              _HeroTmdbBackdrop(
+                key: ValueKey('hero-tmdb-$tmdb'),
+                url: tmdb,
+                size: size,
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The source's own picture (the fallback under the TMDB backdrop),
+  /// decoded at [size] instead of a fixed 800 px so it is not blurred.
+  Widget _sourceBackdrop(({int? width, int? height}) size) {
     if (!hasCover) return ColoredBox(color: AppColors.surface2);
     // Downloaded show page: the cover/banner saved next to the download.
-    final local = localDetailImage(coverUrl, cacheWidth: imageDecodeWidth);
+    final local = localDetailImage(coverUrl, cacheWidth: size.width);
     if (local != null) return local;
     // Aniyomi/Mihon path: when the x-ani-src / x-mihon-src marker is present,
     // fetch image bytes through the source's own OkHttpClient (which carries the
@@ -60,8 +94,10 @@ class _Hero extends StatelessWidget {
           aniSrcId != null
               ? AniyomiImage(int.parse(aniSrcId), coverUrl)
               : MihonImage(int.parse(mihonSrcId!), coverUrl),
-          width: imageDecodeWidth,
+          width: size.width,
+          height: size.height,
         ),
+        gaplessPlayback: true,
         // The Windows card now gets landscape art (desktopHeroArt), so it
         // fills the card like the phone hero instead of letterboxing a poster.
         fit: BoxFit.cover,
@@ -77,7 +113,8 @@ class _Hero extends StatelessWidget {
       imageUrl: coverUrl,
       httpHeaders: coverHeaders,
       fit: BoxFit.cover,
-      memCacheWidth: imageDecodeWidth,
+      memCacheWidth: size.width,
+      memCacheHeight: size.height,
       placeholder: (c, u) => ColoredBox(color: AppColors.surface2),
       errorWidget: (c, u, e) => ColoredBox(color: AppColors.surface2),
     );
@@ -100,14 +137,57 @@ class _Hero extends StatelessWidget {
             return _HeroTrailer(
               videoId: id,
               collapsed: collapsed,
-              onTapFullscreen: onTapFullscreen == null
-                  ? null
-                  : () => onTapFullscreen!(id),
+              // Gets the id actually playing (a runner-up when the best
+              // trailer could not be played).
+              onTapFullscreen: onTapFullscreen,
               placeholder: _coverBackdrop(),
             );
           },
         ),
       ),
+    );
+  }
+}
+
+/// The TMDB backdrop layer of the hero: full-size TMDB art decoded at the
+/// size it is drawn, invisible until its first frame is ready and then faded
+/// in over the source's picture (450 ms, like the TV home backdrop). A
+/// picture already in memory shows at once, with no fade. If it fails to
+/// load it stays invisible, so the source's picture below remains.
+class _HeroTmdbBackdrop extends StatelessWidget {
+  const _HeroTmdbBackdrop({super.key, required this.url, required this.size});
+
+  /// Full TMDB image address (`.../t/p/original/...`).
+  final String url;
+
+  /// Decode size from [desktopHeroDecodeSize].
+  final ({int? width, int? height}) size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image(
+      image: ResizeImage(
+        CachedNetworkImageProvider(url),
+        width: size.width,
+        height: size.height,
+      ),
+      fit: BoxFit.cover,
+      // Backdrops put faces high in the frame; keep the top when the wide
+      // card crops the picture's height.
+      alignment: Alignment.topCenter,
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded) return child;
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeOut,
+          child: child,
+        );
+      },
+      // Missing or blocked: draw nothing, the source picture shows through.
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -160,7 +240,9 @@ class _HeroTrailer extends StatefulWidget {
   final String videoId;
   final bool collapsed;
   final Widget placeholder;
-  final VoidCallback? onTapFullscreen;
+
+  /// Opens the fullscreen trailer with the id the banner is playing.
+  final ValueChanged<String>? onTapFullscreen;
 
   @override
   State<_HeroTrailer> createState() => _HeroTrailerState();
@@ -189,6 +271,10 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
   Future<void> _playerTeardown = Future<void>.value();
   String? _resolvedUrl;
   bool _resolvedUrlIsHd = false;
+
+  /// The trailer id that resolved to a stream: [_HeroTrailer.videoId], or a
+  /// runner-up from [TrailerService.candidatesFor] when that one is dead.
+  late String _playingId = widget.videoId;
 
   // Windows only (show-4): a dialog/popup/panel route sits above this page.
   // appRouteObserver only reports PageRoutes, so dialogs never reach
@@ -278,13 +364,28 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
   /// → the 1080p video-only stream (the banner is muted, so no audio track is
   /// needed); otherwise the light muxed 360p. Falls back to 360p if HD
   /// extraction fails. On any failure we flip [_errored] and the cover stays.
+  ///
+  /// A title's best trailer is often private, removed or region-blocked
+  /// (that was most `errored=true` hero logs), so up to two of TMDB's other
+  /// trailers for the title are tried before giving up.
   Future<void> _resolveAndOpen() async {
     final svc = sl<TrailerService>();
-    final hdUrl = sl<PlaybackPrefs>().trailerHd
-        ? (await svc.streamUrlHd(widget.videoId))?.video
-        : null;
-    final url = hdUrl ?? await svc.streamUrl(widget.videoId, low: true);
-    if (!mounted) return;
+    final requested = widget.videoId;
+    String? url;
+    String? hdUrl;
+    for (final id in svc.candidatesFor(requested).take(3)) {
+      hdUrl = sl<PlaybackPrefs>().trailerHd
+          ? (await svc.streamUrlHd(id))?.video
+          : null;
+      url = hdUrl ?? await svc.streamUrl(id, low: true);
+      // Gone, or now showing another title's trailer: drop this answer.
+      if (!mounted || widget.videoId != requested) return;
+      if (url != null && url.isNotEmpty) {
+        _playingId = id;
+        break;
+      }
+      AppLogger.instance.log('[detail-hero] trailer id=$id has no stream');
+    }
     if (url == null || url.isEmpty) {
       setState(() => _errored = true);
       return;
@@ -386,7 +487,7 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
     } catch (_) {
       if (!mounted || player != _player) return;
       final low = await sl<TrailerService>().streamUrl(
-        widget.videoId,
+        _playingId,
         low: true,
       );
       if (!mounted || player != _player || low == null || low.isEmpty) return;
@@ -415,6 +516,7 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
     if (old.videoId != widget.videoId) {
       _resolvedUrl = null;
       _resolvedUrlIsHd = false;
+      _playingId = widget.videoId;
       unawaited(_disposePlayer());
       _ready = false;
       _errored = false;
@@ -497,7 +599,17 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
   }
 
   void _restoreTrailer() {
-    if (widget.collapsed || _errored) return;
+    if (widget.collapsed) return;
+    if (_errored) {
+      // Back on this page after a failed lookup: try once more (a network
+      // blip heals; a dead video answers from the service's short failure
+      // cache). The backdrop stays up meanwhile.
+      if (_player == null && _resolvedUrl == null) {
+        _errored = false;
+        unawaited(_resolveAndOpen());
+      }
+      return;
+    }
     if (_player == null && _resolvedUrl != null) {
       unawaited(_openResolvedUrl(_resolvedUrl!, usedHd: _resolvedUrlIsHd));
     } else if (!_paused && !_desktopHeld) {
@@ -547,7 +659,7 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onTap: widget.onTapFullscreen,
+              onTap: () => widget.onTapFullscreen!(_playingId),
             ),
           ),
         // Controls — a horizontal row at top-right (clear of the top-left back

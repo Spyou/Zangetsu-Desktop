@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/announce/announcement.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart' show sl;
 import 'package:watch_app/core/notify/subscription_store.dart';
 import 'package:watch_app/core/repository/catalogue_repository.dart';
@@ -42,7 +41,6 @@ void main() {
     subs = SubscriptionStore();
     sl.registerSingleton<SubscriptionStore>(subs);
     sl.registerSingleton<AnnouncementStore>(_EmptyFeed());
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() async {

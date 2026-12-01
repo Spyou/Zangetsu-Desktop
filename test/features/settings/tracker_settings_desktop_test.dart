@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_oauth.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/tracker/simkl_service.dart';
@@ -29,7 +28,6 @@ void main() {
     dir = await Directory.systemTemp.createTemp('tracker_desktop');
     Hive.init(dir.path);
     await SimklService.init();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     DesktopOAuth.debugIsWindowsHost = true;
     for (final c in [window, links, events]) {
       messenger.setMockMethodCallHandler(c, (_) async => null);

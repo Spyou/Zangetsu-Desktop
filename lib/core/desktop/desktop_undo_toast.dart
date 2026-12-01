@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +41,10 @@ void showUndoToast(
       SnackBar(
         content: Text(message),
         duration: duration,
+        // This Flutter makes a SnackBar with an action stay until it is
+        // tapped (persist defaults to true then); an undo notice must still
+        // go away by itself after [duration].
+        persist: false,
         action: SnackBarAction(label: undoText, onPressed: onUndo),
       ),
     );
@@ -83,19 +87,27 @@ class _UndoToastHandle {
       builder: (_) => _UndoToastView(
         message: message,
         undoLabel: undoLabel,
+        duration: duration,
         onUndo: () => finish(undo: true),
         onClose: () => finish(undo: false),
+        // The visible pill runs its own countdown as well, so the toast
+        // still leaves on time even if the handle's timer below is lost.
+        onTimeout: () => finish(undo: false),
       ),
     );
-    overlay.insert(_entry);
+    // Start the countdown before inserting: if the insert throws, the timer
+    // still takes the entry away instead of leaving it on screen forever.
     _timer = Timer(duration, () => finish(undo: false));
+    overlay.insert(_entry);
     HardwareKeyboard.instance.addHandler(_onKey);
   }
 
   final VoidCallback onUndo;
   final VoidCallback? onExpired;
   late final OverlayEntry _entry;
-  late final Timer _timer;
+
+  /// The countdown that expires the toast; null only while constructing.
+  Timer? _timer;
   bool _done = false;
 
   /// Ctrl+Z undoes while visible, except when a text field has focus (that
@@ -121,13 +133,20 @@ class _UndoToastHandle {
   void finish({required bool undo}) {
     if (_done) return;
     _done = true;
-    _timer.cancel();
+    _timer?.cancel();
     HardwareKeyboard.instance.removeHandler(_onKey);
-    // Always remove: the entry was inserted in the constructor, and
-    // `mounted` is still false when a toast is replaced before its first
-    // frame, which would leave it in the overlay and make dispose assert.
-    _entry.remove();
-    _entry.dispose();
+    // Take the pill off screen first and never let a failing step skip it:
+    // a toast that stays up after its timer is exactly the stuck-toast bug.
+    try {
+      // Always remove: the entry was inserted in the constructor, and
+      // `mounted` is still false when a toast is replaced before its first
+      // frame, which would leave it in the overlay and make dispose assert.
+      _entry.remove();
+      _entry.dispose();
+    } on Object catch (e, s) {
+      // Already detached (e.g. its overlay went away): nothing left to show.
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s));
+    }
     if (identical(_activeToast, this)) _activeToast = null;
     if (undo) {
       onUndo();
@@ -138,18 +157,54 @@ class _UndoToastHandle {
 }
 
 /// The graphite pill itself, sliding up from the bottom centre.
-class _UndoToastView extends StatelessWidget {
+///
+/// It also counts down [duration] on its own and then calls [onTimeout], so
+/// a pill that is on screen always leaves by itself.
+class _UndoToastView extends StatefulWidget {
   const _UndoToastView({
     required this.message,
     required this.undoLabel,
+    required this.duration,
     required this.onUndo,
     required this.onClose,
+    required this.onTimeout,
   });
 
   final String message;
   final String undoLabel;
+  final Duration duration;
   final VoidCallback onUndo;
   final VoidCallback onClose;
+  final VoidCallback onTimeout;
+
+  @override
+  State<_UndoToastView> createState() => _UndoToastViewState();
+}
+
+/// Owns the pill's own expiry timer (see [_UndoToastView]).
+class _UndoToastViewState extends State<_UndoToastView> {
+  /// Fires [_UndoToastView.onTimeout] once the toast's time is up.
+  Timer? _expiry;
+
+  /// Starts the pill's own countdown as soon as it is first shown.
+  @override
+  void initState() {
+    super.initState();
+    _expiry = Timer(widget.duration, widget.onTimeout);
+  }
+
+  /// Stops the countdown when the pill leaves (Undo, Ã—, Ctrl+Z, replaced).
+  @override
+  void dispose() {
+    _expiry?.cancel();
+    super.dispose();
+  }
+
+  /// Shorthands for the widget's fields, so the layout below reads as before.
+  String get message => widget.message;
+  String get undoLabel => widget.undoLabel;
+  VoidCallback get onUndo => widget.onUndo;
+  VoidCallback get onClose => widget.onClose;
 
   @override
   Widget build(BuildContext context) => Positioned(

@@ -8,10 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_shortcut_catalog.dart';
 import 'package:watch_app/core/desktop/desktop_shortcuts.dart';
-import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/models/provider_info.dart';
 import 'package:watch_app/core/zmode/metadata_filters.dart';
@@ -35,15 +33,12 @@ Widget _wrap(Widget child) => MaterialApp(home: child);
 
 void main() {
   setUp(() {
-    if (sl.isRegistered<AppMode>()) sl.unregister<AppMode>();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     DesktopShortcuts.debugReset();
     registerDefaultDesktopShortcuts();
   });
 
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
-    if (sl.isRegistered<AppMode>()) sl.unregister<AppMode>();
   });
 
   testWidgets('a short first page keeps loading until the end (Windows)', (

@@ -11,6 +11,7 @@ import '../models/media_item.dart';
 import '../models/provider_info.dart';
 import '../zmode/zmode_ids.dart';
 import 'episode_metadata_service.dart';
+import 'title_logo_service.dart';
 import 'tmdb.dart';
 
 /// Where found (and known missing) TMDB posters are kept between launches.
@@ -227,9 +228,11 @@ class TmdbPosterService {
       case ProviderType.novel:
         return null;
       case ProviderType.movie:
-        final id = item.tmdbId;
-        if (id == null) return null;
-        return '${item.tmdbIsTv ? 'tv' : 'movie'}:$id';
+        // The zm url's movie/tv kind beats a dropped tmdbIsTv flag, so a
+        // series and the movie with the same TMDB number never share a key.
+        final ref = TitleLogoService.tmdbRefFor(item);
+        if (ref == null) return null;
+        return '${ref.isTv ? 'tv' : 'movie'}:${ref.id}';
       case ProviderType.anime:
         final ids = _animeIds(item);
         if (ids.mal != null) return 'anime:mal:${ids.mal}';
@@ -496,9 +499,12 @@ class TmdbPosterService {
   /// show id), so the kind the item says is tried first and the other one
   /// after it, and a picture is only taken when TMDB's name is the item's.
   Future<({Object? images, bool shared})?> _videoImages(MediaItem item) async {
-    final id = item.tmdbId!;
+    // Same id + kind as [keyFor] (the zm url wins over the item's flag).
+    final ref = TitleLogoService.tmdbRefFor(item);
+    if (ref == null) return null;
+    final id = ref.id;
     final names = <String>[item.title, ?item.englishTitle];
-    final kinds = item.tmdbIsTv ? const ['tv', 'movie'] : const ['movie', 'tv'];
+    final kinds = ref.isTv ? const ['tv', 'movie'] : const ['movie', 'tv'];
     for (final kind in kinds) {
       final details = await _get('${Tmdb.base}/$kind/$id');
       if (details == null || !tmdbNameAgrees(details, names, exact: true)) {

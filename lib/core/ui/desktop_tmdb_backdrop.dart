@@ -53,6 +53,30 @@ String? desktopTmdbBackdrop(
   return path == null ? null : desktopTmdbBackdropUrl(path, banner: banner);
 }
 
+/// Decode size for a picture drawn with [BoxFit.cover] in a box of
+/// [width] x [height] logical pixels at [pixelRatio] — the Windows detail
+/// hero backdrop. Only ONE side is given so the picture keeps its shape: a
+/// box wider than 16:9 (the shape of a TMDB backdrop) is filled edge to edge
+/// and decoded by width, a taller one by height, so the picture is never
+/// decoded smaller than it is drawn and then stretched (the blur of the old
+/// fixed 800 px decode). Rounded up to 256 px steps so resizing the window
+/// does not re-decode on every pixel, and capped at 3840 px (4K).
+({int? width, int? height}) desktopHeroDecodeSize(
+  double width,
+  double height,
+  double pixelRatio,
+) {
+  // Round up to a 256 px step, within 256..3840.
+  int step(double px) => ((px / 256).ceil() * 256).clamp(256, 3840);
+  if (!width.isFinite || !height.isFinite || width <= 0 || height <= 0) {
+    return (width: 1920, height: null);
+  }
+  if (width / height >= 16 / 9) {
+    return (width: step(width * pixelRatio), height: null);
+  }
+  return (width: null, height: step(height * pixelRatio));
+}
+
 /// The full TMDB address of backdrop [path] (`/abc.jpg`) at the card or
 /// [banner] size.
 String desktopTmdbBackdropUrl(String path, {bool banner = false}) =>

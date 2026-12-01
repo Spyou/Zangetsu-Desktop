@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/cache/media_cache.dart';
 import 'package:watch_app/core/desktop/desktop_reveal.dart';
 import 'package:watch_app/core/desktop/desktop_storage.dart';
@@ -43,9 +42,7 @@ void main() {
         );
     MediaCache.debugIsWindows = true;
     provider = _ProviderDownloader();
-    sl
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
-      ..registerSingleton<ProviderDownloader>(provider);
+    sl.registerSingleton<ProviderDownloader>(provider);
   });
 
   tearDown(() async {

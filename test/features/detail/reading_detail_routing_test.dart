@@ -2,8 +2,7 @@
 // reader instead of the video player.
 //
 // Harness mirrors detail_screen_tv_test.dart's lightweight GetIt stubs (no
-// Hive, no platform channels), but pumps the PHONE DetailScreen with
-// AppMode(isTv: false). Unlike DetailScreenTv (which reads a DetailCubit from
+// Hive, no platform channels), but pumps the PHONE DetailScreen. Unlike DetailScreenTv (which reads a DetailCubit from
 // an ancestor BlocProvider), DetailScreen builds its own cubit internally, so
 // we just pump DetailScreen(item:) directly and let it load.
 
@@ -17,7 +16,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/download/chapter_download_store.dart';
 import 'package:watch_app/core/download/chapter_downloader.dart';
@@ -385,6 +383,8 @@ class _FakeTrailerService extends TrailerService {
     String? englishTitle,
     required ProviderType type,
     String? year,
+    int? tmdbId,
+    bool tmdbIsTv = false,
   }) async => null;
 }
 
@@ -599,7 +599,6 @@ void main() {
         );
 
     await sl.reset();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<AuthCubit>(_FakeAuthCubit());
     sl.registerSingleton<MyListStore>(_FakeMyListStore());
     sl.registerSingleton<ListStatusStore>(_FakeListStatusStore());

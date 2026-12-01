@@ -91,7 +91,6 @@ import '../../core/models/provider_info.dart' show ProviderType;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import '../watch_together/watch_together_controller.dart';
 import '../watch_together/ui/room_panel.dart';
-import '../../core/app_mode.dart';
 import '../settings/settings_screen.dart';
 import 'player_controller.dart';
 import 'desktop_ambient_frame.dart';
@@ -169,16 +168,14 @@ PlayerPresentation? rotationPresentation({
 
 @visibleForTesting
 PlayerPresentation initialPresentation({
-  required bool isTv,
   required String orientation,
   required bool isLandscape,
   bool windows = false,
 }) {
   // Windows: playback always starts on the watch page; theatre mode and full
   // screen are reached from there (and Back from them returns to it).
-  if (windows && !isTv) return PlayerPresentation.watchPage;
-  if (isTv ||
-      (orientation != 'portrait' && (orientation != 'system' || isLandscape))) {
+  if (windows) return PlayerPresentation.watchPage;
+  if (orientation != 'portrait' && (orientation != 'system' || isLandscape)) {
     return PlayerPresentation.fullscreen;
   }
   return PlayerPresentation.watchPage;
@@ -1029,7 +1026,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
       final initial =
           _adopted?.layout ??
           initialPresentation(
-            isTv: false,
             orientation: sl<PlaybackPrefs>().playerOrientation,
             isLandscape: current == Orientation.landscape,
             windows: _windowsDesktopUi,
@@ -5899,6 +5895,9 @@ void showSnapshotSavedNotice(BuildContext context, String path) {
         behavior: SnackBarBehavior.floating,
         width: 460,
         duration: const Duration(seconds: 6),
+        // With an action this Flutter keeps the SnackBar up until it is
+        // tapped; the snapshot notice must leave by itself after [duration].
+        persist: false,
         content: const Text(message),
         action: SnackBarAction(
           label: 'Show in folder',

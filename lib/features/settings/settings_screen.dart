@@ -42,8 +42,8 @@ import '../player/desktop_floating_player.dart'
     show closeFloatingPlayerBeforeProfileSwitch;
 import '../player/shader_presets.dart';
 import '../../core/di/injector.dart';
-import '../../core/playback/list_idle_runner.dart'; // R5 rows in Playback
-import '../../core/playback/list_idle_status.dart' show ListIdleRule;
+import '../../core/playback/list_idle_runner.dart'; // R5 rows in Interface
+import 'list_idle_settings.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../home/home_catalogue_prefs.dart';
 import '../../core/privacy/incognito_mode.dart';
@@ -63,6 +63,7 @@ import 'reader_settings_screen.dart';
 import 'keyboard_shortcuts_screen.dart';
 import 'window_system_settings_screen.dart';
 import '../../core/provider/provider_registry.dart';
+import '../sources/installed_source_count.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/locale/app_language_picker.dart';
@@ -207,8 +208,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     shellBackIntercepted.value = false;
     super.dispose();
   }
-
-  ProviderRegistry get _registry => sl<ProviderRegistry>();
 
   /// Pushes [screen] onto the workspace's nested navigator, beside the
   /// settings sidebar.
@@ -461,21 +460,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       actions: [
         // Also offer the log as a file, since Windows has no share sheet
         // worth using.
-        TvAlertAction(
+        AppAlertAction(
           label: 'Save a copy',
           onTap: () {
             Navigator.of(context, rootNavigator: true).pop();
             _shareLogs();
           },
         ),
-        TvAlertAction(
+        AppAlertAction(
           label: context.l10n.copy,
           onTap: () {
             Clipboard.setData(ClipboardData(text: ref));
             Navigator.of(context, rootNavigator: true).pop();
           },
         ),
-        TvAlertAction(
+        AppAlertAction(
           label: context.l10n.ok,
           primary: true,
           autofocus: true,
@@ -556,6 +555,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SnackBar(
           key: const ValueKey('logs-saved-snackbar'),
           duration: const Duration(seconds: 8),
+          // With an action this Flutter keeps the SnackBar up until it is
+          // tapped; the logs notice must leave by itself after [duration].
+          persist: false,
           // A bounded floating toast instead of a window-wide bar.
           behavior: SnackBarBehavior.floating,
           width: 640,
@@ -822,11 +824,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ),
   ];
 
+  /// Interface > My List rows: the "Move idle titles automatically" switch
+  /// (stored with the day values in ListIdleRunner's prefs box, default on)
+  /// and, while it is on, the Paused / Dropped day sliders under it.
+  List<_SettingsEntry> _listIdleEntries(AppLocalizations l10n) {
+    final idle = ListIdleRunner.instance;
+    Future<void> toggle(bool on) async {
+      await idle.setEnabled(on);
+      if (mounted) setState(() {});
+    }
+
+    return [
+      _SettingsEntry(
+        section: SettingsSection.interface,
+        group: l10n.listIdleGroup,
+        icon: Icons.snooze_rounded,
+        title: l10n.listIdleAutoMoveTitle,
+        subtitle: l10n.listIdleAutoMoveSubtitle,
+        // Includes the old Playback row's name so that search still works.
+        keywords:
+            'auto pause idle inactive on hold paused dropped my list library '
+            'status anilist mal simkl tracker',
+        trailing: Switch.adaptive(
+          value: idle.enabled,
+          activeThumbColor: AppColors.accent,
+          // The same row height as the other pages' switches.
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onChanged: toggle,
+        ),
+        // The row toggles on click, like every other switch row.
+        onTap: () => toggle(!idle.enabled),
+      ),
+      if (idle.enabled)
+        for (final drop in [false, true])
+          _SettingsEntry(
+            section: SettingsSection.interface,
+            group: l10n.listIdleGroup,
+            icon: Icons.schedule_rounded,
+            title: drop ? l10n.listIdleDropAfter : l10n.listIdlePauseAfter,
+            keywords: drop
+                ? 'my list idle days dropped inactive'
+                : 'my list idle days paused on hold inactive',
+            custom: (_) => ListIdleDaysSlider(
+              dropStage: drop,
+              onSaved: () {
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+    ];
+  }
+
   /// The settings catalogue: every row of every section, in order. One list
   /// drives the sidebar sections, the section pages and search.
   List<_SettingsEntry> _buildSettingsEntries({
     required AppLocalizations l10n,
-    required int enabledCount,
     required int connectedCount,
   }) => [
     // The Account section keeps its own Windows rows.
@@ -853,7 +905,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       section: SettingsSection.sources,
       icon: Icons.dns_rounded,
       title: l10n.providers,
-      subtitle: l10n.providersEnabledCount(enabledCount),
+      // Every installed source (CloudStream, Aniyomi, Mihon, LNReader, ...),
+      // the same number the Providers hub shows. Only this row redraws when a
+      // source is installed or removed.
+      liveSubtitle: installedSourcesListenable(),
+      subtitleOf: () => l10n.providersInstalledCount(installedSourceCount()),
       keywords:
           'providers sources extensions plugins cloudstream aniyomi repository',
       onTap: () async {
@@ -1145,6 +1201,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (mounted) setState(() {});
       },
     ),
+    // My List: the automatic Paused / Dropped move for idle titles (moved
+    // here from Playback). The day sliders show only while it is on; off
+    // makes ListIdleRunner.sweep do nothing.
+    ..._listIdleEntries(l10n),
     // Advanced
     // set-7: the desktop-only window, tray, start page, alerts and
     // profile-lock settings.
@@ -1236,7 +1296,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final enabledCount = _registry.getAll().where((e) => e.enabled).length;
     final connectedCount = _connectedTrackerCount;
 
     // Rebuild on theme changes (accent, background, pure black) so the
@@ -1248,7 +1307,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // Single source of truth for the sections and the search filter.
         _buildSettingsEntries(
           l10n: context.l10n,
-          enabledCount: enabledCount,
           connectedCount: connectedCount,
         ),
       ),
@@ -1529,12 +1587,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
           _desktopPanel([
             for (final item in group.value)
-              DesktopSettingsAction(
-                title: item.title,
-                subtitle: item.subtitle,
-                icon: item.icon,
-                trailing: item.trailing,
-                onTap: item.onTap,
+              if (item.custom != null)
+                Builder(builder: item.custom!)
+              // A live row (Providers) redraws only itself on changes.
+              else
+                item.buildRow(
+                (subtitle) => DesktopSettingsAction(
+                  title: item.title,
+                  subtitle: subtitle,
+                  icon: item.icon,
+                  trailing: item.trailing,
+                  onTap: item.onTap,
+                ),
               ),
           ]),
         ],
@@ -1558,17 +1622,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
           )
         else
           _desktopPanel([
-            for (final result in results)
-              DesktopSettingsAction(
-                title: result.title,
-                subtitle: result.subtitle,
-                icon: result.icon,
-                trailing: result.trailing,
-                onTap: result.open,
-              ),
+            for (final result in results) _desktopResultRow(result),
           ]),
       ],
     );
+  }
+
+  /// One search result row. A whole-row result with a live subtitle
+  /// (Providers) redraws only itself when its count changes.
+  Widget _desktopResultRow(_DesktopResult result) {
+    Widget row(String? subtitle) => DesktopSettingsAction(
+      title: result.title,
+      subtitle: subtitle,
+      icon: result.icon,
+      trailing: result.trailing,
+      onTap: result.open,
+    );
+    // A self-drawn row (idle day slider) is its own live control here too.
+    final custom = result.entry?.custom;
+    if (custom != null) return Builder(builder: custom);
+    return result.entry?.buildRow(row) ?? row(result.subtitle);
   }
 
   /// Panel boundaries group related actions without individual mobile cards.
@@ -1693,10 +1766,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (entry.matches(query))
           _DesktopResult(
             title: entry.title,
-            subtitle: entry.subtitle,
+            subtitle: entry.currentSubtitle,
             icon: entry.icon,
             trailing: entry.trailing,
             open: () => entry.onTap?.call(),
+            entry: entry,
           ),
       for (final leaf in settingsLeaves)
         if (byId.containsKey(leaf.parentId) &&
@@ -1850,9 +1924,26 @@ class _SettingsEntry {
     this.onTap,
     this.group,
     this.page,
+    this.liveSubtitle,
+    this.subtitleOf,
+    this.custom,
   });
 
   final String section;
+
+  /// Optional: draws this row itself instead of the standard action row
+  /// (the My List idle day sliders on Interface). Used on the section page
+  /// and in search results alike, so a search hit is the live control.
+  final WidgetBuilder? custom;
+
+  /// Optional: when this fires, only this row redraws its subtitle from
+  /// [subtitleOf] (the Providers row's installed-source count), without
+  /// rebuilding the whole Settings screen.
+  final Listenable? liveSubtitle;
+
+  /// Reads the row's current subtitle; used with [liveSubtitle]. When null
+  /// the fixed [subtitle] is shown.
+  final String Function()? subtitleOf;
 
   /// set-1: the page [onTap] opens, for rows that are their section's only
   /// destination. The Windows workspace then shows this page as the section
@@ -1880,8 +1971,23 @@ class _SettingsEntry {
   /// [q] is already lower-cased by the caller. Every word of [q] must appear,
   /// in any order.
   bool matches(String q) {
-    final text = '$title ${subtitle ?? ''} $keywords $section';
+    final text = '$title ${currentSubtitle ?? ''} $keywords $section';
     return settingsQueryMatches(text, q, allWords: true);
+  }
+
+  /// The subtitle to show right now: the live one when [subtitleOf] is set,
+  /// otherwise the fixed [subtitle].
+  String? get currentSubtitle => subtitleOf?.call() ?? subtitle;
+
+  /// Draws [row] with the current subtitle and, when [liveSubtitle] is set,
+  /// redraws just that row whenever it fires.
+  Widget buildRow(Widget Function(String? subtitle) row) {
+    final live = liveSubtitle;
+    if (live == null) return row(currentSubtitle);
+    return ListenableBuilder(
+      listenable: live,
+      builder: (context, _) => row(currentSubtitle),
+    );
   }
 }
 
@@ -1894,6 +2000,7 @@ class _DesktopResult {
     required this.open,
     this.subtitle,
     this.trailing,
+    this.entry,
   });
 
   final String title;
@@ -1901,4 +2008,8 @@ class _DesktopResult {
   final IconData icon;
   final Widget? trailing;
   final VoidCallback open;
+
+  /// The row this result shows, when it is a whole row (not a leaf). Lets a
+  /// live row (Providers) keep its subtitle current in the results too.
+  final _SettingsEntry? entry;
 }

@@ -16,7 +16,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/ui/route_observer.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/download/chapter_download_store.dart';
 import 'package:watch_app/core/download/chapter_downloader.dart';
@@ -266,6 +265,8 @@ class _FakeTrailerService extends TrailerService {
     String? englishTitle,
     required ProviderType type,
     String? year,
+    int? tmdbId,
+    bool tmdbIsTv = false,
   }) async => result;
 }
 
@@ -349,7 +350,6 @@ void main() {
         );
 
     await sl.reset();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<MyListStore>(_FakeMyListStore());
     sl.registerSingleton<ListStatusStore>(_FakeListStatusStore());
     sl.registerSingleton<ResumeStore>(_FakeResumeStore());

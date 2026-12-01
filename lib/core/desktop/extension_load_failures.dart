@@ -148,6 +148,9 @@ abstract final class ExtensionLoadFailures {
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 10),
+        // With an action this Flutter keeps the SnackBar up until it is
+        // tapped; the failure notice must leave by itself after [duration].
+        persist: false,
         content: Text(
           appL10n.extensionsFailedToLoad(count),
         ),

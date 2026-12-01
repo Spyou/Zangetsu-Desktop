@@ -11,13 +11,11 @@
 	"done": "تم",
 	"next": "التالي",
 	"back": "رجوع",
-	"edit": "تعديل",
 	"delete": "حذف",
 	"share": "مشاركة",
 	"copy": "نسخ",
 	"play": "تشغيل",
 	"pause": "إيقاف مؤقت",
-	"yes": "نعم",
 	"no": "لا",
 	"all": "الكل",
 	"none": "لا شيء",
@@ -52,7 +50,6 @@
 	"tryAgain": "إعادة المحاولة",
 	"showDetails": "عرض التفاصيل",
 	"hideDetails": "إخفاء التفاصيل",
-	"notNow": "ليس الآن",
 	"change": "تغيير",
 	"go": "انتقال",
 	"read": "قراءة",
@@ -67,7 +64,6 @@
 	"selected": "محدَّد",
 	"loading": "جارٍ التحميل…",
 	"searching": "جارٍ البحث",
-	"searchingEllipsis": "جارٍ البحث…",
 	"downloading": "جارٍ التنزيل…",
 	"updating": "جارٍ التحديث…",
 	"testing": "جارٍ الاختبار…",
@@ -118,9 +114,7 @@
 	"settingsSectionAdvancedSummary": "DNS والخصوصية والسجلات",
 	"settingsSectionAboutSummary": "التحديثات والدعم والإصدار",
 	"couldNotExportLogs": "تعذّر تصدير السجلات",
-	"logsShareSubject": "سجلات Zangetsu",
 	"signInSubtitle": "زامن قائمتك وسجلك ومتابعة المشاهدة",
-	"signInSubtitleTv": "زامن قائمتك ومتابعة المشاهدة",
 	"connections": "الاتصالات",
 	"discord": "Discord",
 	"discordSubtitle": "الحضور الغني — اعرض حالتك",
@@ -135,31 +129,15 @@
 	"backupAndRestore": "النسخ الاحتياطي والاستعادة",
 	"backupAndRestoreSubtitle": "احفظ مصادرك وقائمتك وإعداداتك",
 	"providers": "المزوّدات",
-	"providersEnabledCount": "{count} مفعّلة",
-	"@providersEnabledCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"activeSource": "المصدر النشط",
 	"streamingServices": "خدمات البث",
-	"streamingServicesSubtitle": "تصفّح ما تقدّمه كل خدمة في منطقتك",
 	"streamingServicesEmpty": "لا توجد خدمات مدرجة لهذا البلد",
 	"streamingServicesMetadataNote": "للتصفّح فقط — تظل العروض تُشغَّل عبر مصادرك",
-	"pinAsHomeRow": "تثبيت كصف في الرئيسية",
 	"unpinHomeRow": "إلغاء التثبيت",
-	"pinLimitReached": "يمكنك تثبيت {count} خدمة كحد أقصى",
-	"@pinLimitReached": { "placeholders": { "count": { "type": "int" } } },
 	"streamingRegion": "منطقة البث",
 	"streamingRegionSubtitle": "كتالوج أي بلد تريد عرضه",
 	"sourceHealth": "حالة المصادر",
 	"sourceHealthSubtitle": "اختبر المصادر التي تعمل",
-	"sourceUpdates": "تحديثات المصادر",
-	"sourceUpdatesSubtitle": "أعلم عند توفر تحديثات للمصادر المثبّتة",
 	"autoUpdateExtensions": "تحديث الإضافات تلقائيًا",
-	"autoUpdateExtensionsSubtitle": "حدّث المصادر المثبّتة تلقائيًا عند تشغيل التطبيق",
 	"playback": "التشغيل",
 	"playbackSubtitle": "الجودة والتشغيل التلقائي والسرعة",
 	"reader": "القارئ",
@@ -168,31 +146,13 @@
 	"historySubtitle": "العروض التي شاهدتها",
 	"downloads": "التنزيلات",
 	"downloadsSubtitle": "أدر حلقاتك المنزّلة",
-	"downloadsSubtitleTv": "شاهد بدون اتصال",
 	"storage": "التخزين",
 	"storageSubtitle": "أدر المساحة التي يستخدمها التطبيق",
-	"torrents": "التورنت",
-	"torrentsSubtitle": "إعدادات البث والبيانات",
 	"appearance": "المظهر",
-	"appearanceSubtitle": "لون التمييز وشارات الأغلفة",
 	"searchLayout": "تخطيط البحث",
-	"searchLayoutSubtitle": "كيف تُعرض نتائج البحث عبر المصادر",
-	"searchLayoutBlurb": "كيف تُعرض نتائج البحث عبر المصادر. عمودي = شبكة لكل مصدر؛ أفقي = صف قابل للتمرير لكل مصدر.",
 	"searchLayoutVertical": "عمودي (شبكة)",
 	"searchLayoutHorizontal": "أفقي (صفوف)",
-	"batchDownloadStyle": "نمط التنزيل بالجملة",
-	"batchDownloadStyleSubtitle": "كيف تبدو لوحة اختيار الحلقات المتعددة",
-	"batchDownloadStyleBlurb": "اللوحة التي تظهر عند تنزيل موسم كامل. كلاهما ينزّل المحتوى نفسه تمامًا — الفرق في شكل أداة الاختيار فقط.",
-	"batchDownloadClassic": "كلاسيكي",
-	"batchDownloadClassicBlurb": "اللوحة الكاملة مع شبكة صور مصغّرة لكل حلقة.",
-	"batchDownloadMinimal": "مبسّط",
-	"batchDownloadMinimalBlurb": "عجلة رقمية — حدّد عدد الحلقات المطلوب تنزيلها.",
 	"notifications": "الإشعارات",
-	"notificationsSubtitle": "تنبيهات الحلقات الجديدة للعروض المتابَعة",
-	"dns": "DNS",
-	"dnsSubtitle": "تجاوز حجب مزوّدي الخدمة على مصادر CS",
-	"dnsBlurb": "‏DNS مشفّر لمصادر CloudStream — يساعد في تجاوز حجب مزوّدي الخدمة. معطّل = اتصالك المعتاد.",
-	"dnsOffTvSubtitle": "معطّل · تجاوز حجب مزوّدي الخدمة على مصادر CS",
 	"privacy": "الخصوصية",
 	"privacySubtitle": "مصادر محتوى البالغين",
 	"shareLogs": "مشاركة السجلات",
@@ -206,14 +166,6 @@
 		}
 	},
 	"about": "حول التطبيق",
-	"versionLabel": "v{version}",
-	"@versionLabel": {
-		"placeholders": {
-			"version": {
-				"type": "String"
-			}
-		}
-	},
 	"contributors": "المساهمون",
 	"website": "الموقع الإلكتروني",
 	"communityChat": "دردشة المجتمع",
@@ -222,24 +174,16 @@
 	"howItWorks": "كيف يعمل",
 	"howItWorksSubtitle": "جديد هنا؟ دليل سريع",
 	"checkForUpdates": "التحقق من التحديثات",
-	"checkForUpdatesSubtitle": "احصل على أحدث إصدار من GitHub",
 	"checkingForUpdates": "جارٍ التحقق من التحديثات…",
-	"betaUpdates": "تحديثات تجريبية",
-	"betaUpdatesSubtitle": "احصل على إصدارات ما قبل الإصدار مبكرًا — قد تكون غير مستقرة",
 	"supportTheApp": "ادعم التطبيق",
 	"buyMeACoffee": "اشترِ لي فنجان قهوة",
 	"leadDeveloper": "المطوّر الرئيسي",
-	"addCloudStreamRepository": "إضافة مستودع CloudStream",
-	"installCloudStreamSources": "تثبيت مصادر CloudStream",
 	"connectionsTvSubtitle": "‏AniList وMyAnimeList وSimkl",
 	"profile": "الملف الشخصي",
-	"changeProfile": "تغيير الملف الشخصي؟",
-	"chooseWhoIsWatching": "اختر من يشاهد.",
 	"home": "الرئيسية",
 	"myList": "My List",
 	"schedule": "جدول البث",
 	"pressBackAgainToExit": "اضغط زر الرجوع مرة أخرى للخروج",
-	"pressBackAgainToExitTv": "اضغط رجوع مرة أخرى للخروج",
 	"selectSource": "اختر المصدر",
 	"accentWallpaper": "الخلفية",
 	"accentCoral": "مرجاني",
@@ -251,31 +195,7 @@
 	"accentCyan": "سماوي",
 	"accentCrimson": "قرمزي",
 	"shaderOff": "معطّل",
-	"shaderOffDesc": "بلا تحسين",
-	"shaderSharpen": "حدّة",
-	"shaderSharpenDesc": "استعادة التفاصيل — الأفضل للمصادر النظيفة",
-	"shaderDeblur": "إزالة الضبابية",
-	"shaderDeblurDesc": "استعادة أنعم — للمصادر الضبابية أو الناعمة",
-	"shaderDenoise": "تقليل التشويش",
-	"shaderDenoiseDesc": "تنقية الحبيبات — للمصادر المضغوطة",
-	"shaderTierHigh": "‏GPU رائدة",
-	"shaderTierHighDesc": "معالجات رفع دقة أثقل + تكبير عالي الجودة — تحتاج بطاقة GPU قوية",
-	"shaderTierMid": "‏GPU متوسطة الفئة",
-	"shaderTierMidDesc": "معالجات رفع دقة خفيفة + إزالة التشريط — سلس على معظم الهواتف",
-	"playerInfoResolution": "الدقة",
 	"playerInfoSource": "المصدر",
-	"playerInfoQuality": "الجودة",
-	"playerInfoVideoCodec": "ترميز الفيديو",
-	"playerInfoAudioCodec": "ترميز الصوت",
-	"playerInfoFrameRate": "معدل الإطارات",
-	"playerInfoVideoBitrate": "معدل بت الفيديو",
-	"playerInfoBuffer": "التخزين المؤقت",
-	"playerInfoDroppedFrames": "إطارات مفقودة",
-	"playerInfoDecoder": "وحدة فك الترميز",
-	"playerInfoSpeed": "السرعة",
-	"playerInfoAudioTrack": "المسار الصوتي",
-	"playerInfoSubtitleTrack": "مسار الترجمة",
-	"playerInfoAudioBoost": "تعزيز الصوت",
 	"statusPlanToWatch": "مخطط للمشاهدة",
 	"statusWatching": "أشاهد",
 	"statusCompleted": "مكتمل",
@@ -324,7 +244,6 @@
 	"titleLanguageNative": "الأصلية",
 	"homeRowsLayout": "تحرير",
 	"homeRows": "تخصيص الرئيسية",
-	"homeRowsSubtitle": "اختر ما يظهر في الرئيسية",
 	"homeRowsFromYourLists": "من قوائمك",
 	"homeRowsDiscover": "اكتشف",
 	"homeRowsHelp": "اسحب لإعادة الترتيب. أطفئ الصف لإخفائه.",
@@ -405,15 +324,10 @@
 	"paged": "مقسّم إلى صفحات",
 	"vertical": "عمودي",
 	"tapZonesReset": "إعادة تعيين مناطق اللمس",
-	"noUPIAppFoundUPIIDCopiedPasteItInYourUPIApp": "لم يُعثر على تطبيق UPI — نُسخ معرّف UPI، الصقه في تطبيق UPI لديك",
-	"donateWithPayPal": "تبرّع عبر PayPal",
-	"payViaUPI": "ادفع عبر UPI",
-	"copyUPIID": "نسخ معرّف UPI",
 	"readingMode": "وضع القراءة",
 	"fit": "ملاءمة",
 	"background": "الخلفية",
 	"colourFilter": "مرشّح الألوان",
-	"orientationLock": "قفل الاتجاه",
 	"doublePageLandscape": "صفحتان متجاورتان (أفقي)",
 	"pairFacingPagesInALandscapeSpread": "اقتران الصفحات المتقابلة في عرض أفقي",
 	"cropBorders": "قصّ الحدود",
@@ -422,7 +336,6 @@
 	"keepScreenOn": "إبقاء الشاشة مضاءة",
 	"readerFullscreen": "ملء الشاشة",
 	"tapZones": "مناطق اللمس",
-	"whatTappingEachPartOfThePageDoes": "وظيفة اللمس على كل جزء من الصفحة",
 	"font": "الخط",
 	"addFont": "إضافة خط",
 	"couldntAddFont": "تعذّرت إضافة هذا الخط",
@@ -449,19 +362,14 @@
 	"shaderDownloadFailedCheckNetwork": "فشل تنزيل الشيدر — تحقق من الشبكة",
 	"anime4kEnhancement": "تحسين Anime4K",
 	"anime4kGPUTier": "مستوى بطاقة GPU في Anime4K",
-	"cacheCleared": "تم مسح ذاكرة التخزين المؤقت",
 	"videoBufferSize": "حجم التخزين المؤقت للفيديو",
 	"videoBufferLength": "مدة التخزين المؤقت للفيديو",
 	"playerInfoOverlay": "طبقة معلومات المشغّل",
 	"defaultQuality": "الجودة الافتراضية",
 	"videoDecoder": "وحدة فك ترميز الفيديو",
-	"videoRenderer": "عارض الفيديو",
 	"defaultAudio": "الصوت الافتراضي",
 	"defaultSpeed": "السرعة الافتراضية",
-	"doubleTapSkip": "التخطي بالنقر المزدوج",
 	"closeConfirmation": "تأكيد قبل الخروج",
-	"megaskipDuration": "مدة التخطي السريع",
-	"defaultPlayer": "المشغّل الافتراضي",
 	"defaultAudioAnimeSubDub": "الصوت الافتراضي (أنمي مترجم/مدبلج)",
 	"builtIn": "مدمج",
 	"playerControls": "عناصر تحكم المشغّل",
@@ -488,24 +396,10 @@
 	"jumpPastTheEDOnItsOwnNoTap": "تخطّي النهاية تلقائيًا دون لمس",
 	"megaskipButton": "زر التخطي السريع",
 	"aJumpForwardButtonInThePlayerAnyVideo": "زر تقديم داخل المشغّل (أي فيديو)",
-	"seekButton": "إظهار أزرار الانتقال في الفيديو",
-	"seekButtonDescription": "إظهار أزرار التقديم والرجوع في المشغّل",
 	"seekButtonDuration": "مدة الانتقال",
-	"selectSeekButtonDurationDescription": "حدّد مدة الانتقال لأزرار الانتقال",
-	"nativeTVPlayer": "مشغّل التلفاز الأصلي",
-	"softwareAudioDolbyDTS": "صوت برمجي (Dolby/DTS)",
-	"seekPreviewOnline": "معاينة الانتقال (أونلاين)",
-	"thumbnailsWhileScrubbingStreamsCostsExtraData": "صور مصغّرة أثناء التصفّح في البث — تستهلك بيانات إضافية",
-	"autoPictureInPicture": "صورة داخل صورة تلقائيًا",
-	"shrinkToAFloatingWindowWhenYouLeaveTheApp": "تصغيره إلى نافذة عائمة عند مغادرة التطبيق",
 	"showQualityLabel": "إظهار شارة الجودة",
 	"plainQualityTextEG1080pOnTheTopBarRight": "نص الجودة المجرّد (مثل 1080p) في الطرف الأيمن من الشريط العلوي",
 	"gestureControls": "التحكم بالإيماءات",
-	"swipeLeftForBrightnessRightForVolume": "اسحب لليسار للسطوع، ولليمين لمستوى الصوت",
-	"swipeToSeek": "اسحب للانتقال",
-	"dragLeftOrRightAcrossTheVideoToScrub": "اسحب يمينًا أو يسارًا فوق الفيديو للتنقل داخله",
-	"holdFor2Speed": "اضغط مطولًا لسرعة ×2",
-	"longPressTheVideoToPlayAt2WhileHeld": "اضغط مطولًا على الفيديو للتشغيل بسرعة ×2 أثناء الضغط",
 	"clearImageVideoCache": "مسح ذاكرة تخزين الصور والفيديو المؤقتة",
 	"styledSubtitlesLibass": "ترجمة منسّقة (libass)",
 	"subtitleStyle": "نمط الترجمة",
@@ -519,32 +413,20 @@
 	"pickALanguage": "اختر لغة",
 	"customColour": "لون مخصص",
 	"materialYou": "Material You",
-	"coloursFromYourWallpaper": "ألوان من خلفيتك",
 	"pureBlackBackground": "خلفية سوداء تمامًا",
 	"trueBlackForOLED": "سواد تام لأجهزة OLED",
-	"posterBadges": "شارات الأغلفة",
-	"qualityAndSubDubBadges": "شارات التقييم والجودة ومترجم/مدبلج",
 	"animateLists": "تحريك القوائم",
 	"cardsFadeInAsYouScroll": "تتلاشى البطاقات للداخل أثناء التمرير",
 	"animationStyle": "نمط الحركة",
 	"turnOffMaterialYouToPickAColourYourself": "أوقف Material You لتختار اللون بنفسك",
 	"downloadsZangetsu": "التنزيلات › Zangetsu",
-	"removableDrive": "وحدة تخزين قابلة للإزالة",
 	"chooseFolder": "اختر مجلدًا…",
 	"resetToDefault": "إعادة التعيين إلى الافتراضي",
 	"connected": "متصل",
-	"imageCacheCleared": "تم مسح ذاكرة صور التخزين المؤقت",
-	"providerCacheCleared": "تم مسح ذاكرة تخزين المزوّد المؤقتة",
 	"clearImageCache": "مسح ذاكرة الصور المؤقتة",
 	"clearProviderCache": "مسح ذاكرة المزوّد المؤقتة",
 	"showTitleE2": "عنوان العرض · الحلقة 2",
 	"pinned": "مثبَّت",
-	"exoplayerSpikeDev": "تجربة ExoPlayer (تطوير)",
-	"sp0TestSurfaceViewPlaybackSmoothness": "SP0 — اختبار سلاسة التشغيل عبر SurfaceView",
-	"pasteDiscordToken": "الصق رمز Discord",
-	"yourDiscordUserToken": "رمز مستخدم Discord الخاص بك",
-	"pasteToken": "الصق الرمز",
-	"useMobileDataForTorrents": "استخدام بيانات الجوال للتورنت",
 	"discordConnected": "تم اتصال Discord",
 	"disconnectDiscord": "قطع اتصال Discord؟",
 	"notConfigured": "غير مُهيّأ",
@@ -553,7 +435,6 @@
 	"showWhatYouReWatchingOnYourProfile": "اعرض ما تشاهده في ملفك الشخصي",
 	"signInToLinkYourAccount": "سجّل الدخول لربط حسابك",
 	"autoSync": "مزامنة تلقائية",
-	"disconnectingHereOnlySignsThisTrackerOutOnTheTVYourPhoneStaysConnected": "قطع الاتصال من هنا يُخرج هذا المتتبع من التلفاز فقط — يبقى هاتفك متصلًا.",
 	"continueWatching": "متابعة المشاهدة",
 	"continueReading": "متابعة القراءة",
 	"seeAll": "عرض الكل",
@@ -564,22 +445,15 @@
 	"deleteCategory": "حذف الفئة",
 	"yourTitlesStayOnlyTheLabelGoes": "عناوينك تبقى — التسمية وحدها هي التي تُحذف",
 	"renameCategory": "إعادة تسمية الفئة",
-	"manageTrackers": "إدارة المتتبعات",
 	"trackers": "المتتبعات",
-	"showLabel": "إظهار",
-	"couldnTLoadPullToRefresh": "تعذّر التحميل — اسحب للتحديث",
 	"noTitlesInThisList": "لا توجد عناوين في هذه القائمة",
 	"signInToBuildYourList": "سجّل الدخول لبناء قائمتك",
 	"titlesYouAddAppearHere": "العناوين التي تضيفها تظهر هنا",
-	"couldnTLoadTryAgainFromSettings": "تعذّر التحميل — أعد المحاولة من الإعدادات",
 	"search2": "بحث…",
 	"voiceSearch": "البحث الصوتي",
 	"allSources": "كل المصادر",
-	"currentSource": "المصدر الحالي",
-	"searchFailedTryAgain": "فشل البحث — أعد المحاولة",
 	"searchForSomethingToWatch": "ابحث عن شيء لمشاهدته",
 	"recentSearches": "عمليات البحث الأخيرة",
-	"clearSearchHistory": "مسح سجل البحث",
 	"checkTheSpellingOrTryADifferentTitle": "تحقق من الإملاء أو جرّب عنوانًا مختلفًا.",
 	"browseSources": "تصفح المصادر",
 	"thisSourceHasNoFilters": "لا يحتوي هذا المصدر على عوامل تصفية",
@@ -591,27 +465,17 @@
 	"anime": "أنمي",
 	"moviesSeries": "أفلام ومسلسلات",
 	"noSourcesInstalled": "لا توجد مصادر مثبّتة",
-	"fromYourResults": "· من نتائجك",
 	"any": "أي",
-	"someSourcesDonTProvideGenres": "بعض المصادر لا توفّر التصنيفات",
 	"searchInSources": "البحث في المصادر",
 	"turnAllOff": "إيقاف الكل",
 	"extensionsUpdated": "تم تحديث الإضافات",
-	"incognito": "تصفّح خفي",
 	"reconnectToSync": "أعد الاتصال للمزامنة",
-	"yourSessionExpiredTapToSignInAndSyncYourLibrary": "انتهت جلستك — اضغط لتسجيل الدخول ومزامنة مكتبتك.",
 	"solveCloudflare": "حل تحدي Cloudflare",
 	"switchSource": "تبديل المصدر",
 	"moviesTV": "أفلام وتلفاز",
-	"couldnTLoadComingSoonPullToRefresh": "تعذّر تحميل «قريبًا» — اسحب للتحديث.",
-	"streamURL": "رابط البث",
-	"exoplayerSurfaceViewSpikeSP0": "تجربة ExoPlayer مع SurfaceView (SP0)",
 	"episodes": "الحلقات",
 	"season": "الموسم",
 	"jumpToEpisode": "انتقل إلى الحلقة…",
-	"preferredLanguage": "اللغة المفضّلة…",
-	"searchOnline": "بحث عبر الإنترنت…",
-	"onlineSubtitles": "ترجمة عبر الإنترنت",
 	"audioSubs": "الصوت والترجمة",
 	"nextEpisode": "الحلقة التالية",
 	"colour": "اللون",
@@ -621,16 +485,11 @@
 	"cast": "البث",
 	"playbackStats": "إحصاءات التشغيل",
 	"sleepTimerOn": "مؤقّت النوم مُفعّل",
-	"lockControls": "قفل عناصر التحكم",
 	"chat": "الدردشة",
 	"previousEpisode": "الحلقة السابقة",
 	"nextEpisode2": "الحلقة التالية",
-	"translated": "مترجمة",
-	"thisSourceCanTBeCastTryAnotherSource": "لا يمكن بث هذا المصدر — جرّب مصدرًا آخر.",
 	"rewind10Seconds": "رجوع 10 ثوانٍ",
 	"forward10Seconds": "تقديم 10 ثوانٍ",
-	"stopCasting": "إيقاف البث",
-	"usingTheBuiltInPlayerForThisSource": "يجري استخدام المشغّل المدمج لهذا المصدر.",
 	"closeVideo": "إغلاق الفيديو؟",
 	"areYouSureYouWantToCloseTheVideo": "هل أنت متأكد من إغلاق الفيديو؟",
 	"downloadInSettings": "التنزيل في الإعدادات",
@@ -639,14 +498,8 @@
 	"endOfEpisode": "نهاية الحلقة",
 	"closeAppWhenTimerEnds": "إغلاق التطبيق عند انتهاء المؤقّت",
 	"exitTheAppToSaveBattery": "اخرج من التطبيق لتوفير البطارية",
-	"playNow": "شغّل الآن",
-	"skipRecap": "تخطَّ الملخص",
-	"unlockControls": "فتح قفل عناصر التحكم",
-	"tapToUnlock": "اضغط لفتح القفل",
 	"subtitleDelay": "تأخير الترجمة",
 	"audioDelay": "تأخير الصوت",
-	"androidPlayer": "مشغّل Android (تجريبي)",
-	"androidPlayerUnavailable": "تعذّر تشغيل مشغّل Android",
 	"audioNormalization": "تطبيع الصوت",
 	"searchSubtitlesOnline": "ابحث عن ترجمة عبر الإنترنت",
 	"loadFromFile": "تحميل من ملف…",
@@ -685,14 +538,12 @@
 	"alignment": "المحاذاة",
 	"a": "A",
 	"searchEpisodes": "ابحث في الحلقات",
-	"titleOrEpisodeNumber": "العنوان أو رقم الحلقة",
 	"failedToLoadThisTitle": "تعذّر تحميل هذا العنوان",
 	"offlineTitle": "أنت غير متصل",
 	"offlineBody": "تحقق من اتصالك وأعد المحاولة.",
 	"changeStatus": "تغيير الحالة",
 	"tracking": "التتبّع",
 	"noEpisodesAvailableFromThisSource": "لا توجد حلقات متاحة من هذا المصدر",
-	"noEpisodesMatchYourSearch": "لا توجد حلقات تطابق بحثك",
 	"everyChapterIsAlreadyDownloaded": "كل الفصول منزّلة بالفعل",
 	"downloadChapters": "تنزيل الفصول",
 	"thisWillTakeAWhileAndUseALotOfStorage": "سيستغرق هذا وقتًا طويلًا ويستهلك مساحة تخزين كبيرة",
@@ -719,11 +570,8 @@
 	"audio": "الصوت",
 	"noEpisodesMatch": "لا توجد حلقات مطابقة",
 	"selectEpisodes": "اختر الحلقات",
-	"startFrom": "ابدأ من",
-	"jumpToEpisode2": "انتقل إلى الحلقة",
 	"downloadEpisodes": "تنزيل الحلقات",
 	"noEpisodes": "لا توجد حلقات",
-	"dub2": "مدبلج",
 	"autoBestAvailable": "تلقائي · الأفضل المتاح",
 	"linksReloaded": "أُعيد تحميل الروابط",
 	"noSourcesFoundForThisEpisode": "لم يُعثر على مصادر لهذه الحلقة",
@@ -741,9 +589,6 @@
 	"createAccount": "إنشاء حساب",
 	"saveYourListAndContinueWatchingAnywhere": "احفظ قائمتك وتابع المشاهدة من أي مكان.",
 	"notSignedIn": "غير مسجّل الدخول",
-	"haveTheApp": "لديك التطبيق؟",
-	"openZangetsuOnYourNphoneAndScan": "افتح Zangetsu على\nهاتفك وامسح الرمز",
-	"noApp": "ليس لديك التطبيق؟",
 	"resetPassword": "إعادة تعيين كلمة المرور",
 	"youExampleCom": "you@example.com",
 	"sendLink": "إرسال الرابط",
@@ -755,36 +600,16 @@
 	"editName": "تعديل الاسم",
 	"yourName": "اسمك",
 	"couldnTUpdateYourName": "تعذّر تحديث اسمك",
-	"pairATV": "إقران تلفاز",
 	"addPhoto": "إضافة صورة",
 	"backUpBeforeLoggingOut": "هل تريد إنشاء نسخة احتياطية قبل تسجيل الخروج؟",
 	"logOutAnyway": "سجّل الخروج على أي حال",
 	"reconnect": "إعادة الاتصال",
-	"signInWithYourPhone": "سجّل الدخول بهاتفك",
-	"onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR": "في تطبيق Zangetsu على هاتفك، افتح\n«إقران تلفاز» وأدخل هذا الرمز — أو امسح رمز QR.",
-	"signingIn": "جارٍ تسجيل الدخول…",
-	"getANewCode": "احصل على رمز جديد",
-	"sendTrackers": "إرسال المتتبعات",
-	"chooseTrackersToSend": "اختر المتتبعات المراد إرسالها",
-	"sendToTV": "إرسال إلى التلفاز",
-	"signInToYourAccountFirstNthenPairYourTV": "سجّل الدخول إلى حسابك أولًا،\nثم أقرن تلفازك.",
-	"enterTheCodeFromYourTV": "أدخل الرمز الظاهر على تلفازك",
-	"openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt": "افتح Zangetsu على تلفازك وسجّل الدخول بهاتفك لتظهر له.",
-	"abcd2345": "ABCD 2345",
-	"thisTVWillSignIntoYourAccountYouCanSignItOutLater": "سيُسجَّل هذا التلفاز في حسابك. ويمكنك إخراجه لاحقًا.",
-	"alsoSendYourTrackersAniListMyAnimeListSimkl": "إرسال متتبعاتك أيضًا (AniList، MyAnimeList، Simkl)",
-	"yourTVIsSignedIn": "تلفازك مسجّل الدخول",
-	"itShouldSwitchToYourAccountInAMoment": "سيتحوّل إلى حسابك بعد لحظات.",
 	"backedUpToCloud": "تم إنشاء نسخة احتياطية في السحابة",
-	"couldnTSaveTheBackupFileStoragePermissionMayBeNeeded": "تعذّر حفظ ملف النسخة الاحتياطية — قد يلزم إذن التخزين.",
 	"noCloudBackupFound": "لم يُعثر على نسخة احتياطية في السحابة",
 	"thatFileIsnTAValidBackup": "هذا الملف ليس نسخة احتياطية صالحة.",
-	"pickABackup": "اختر نسخة احتياطية",
 	"couldnTReadThatBackupFile": "تعذّرت قراءة ملف النسخة الاحتياطية.",
 	"restoreComplete": "اكتملت الاستعادة",
-	"reopenZangetsuToSeeRestoredLibrarySources": "أعد فتح Zangetsu لرؤية المكتبة والمصادر المستعادة.",
 	"saveToAFile": "حفظ في ملف",
-	"saveABackupFileToYourDownloadsFolder": "احفظ ملف نسخة احتياطية في مجلد التنزيلات",
 	"backUpToCloud": "إنشاء نسخة احتياطية في السحابة",
 	"saveACopyToYourAccountNeedsSignIn": "احفظ نسخة في حسابك · يتطلب تسجيل الدخول",
 	"restoreFromAFile": "استعادة من ملف",
@@ -792,19 +617,15 @@
 	"restoreFromCloud": "استعادة من السحابة",
 	"bringBackYourLatestCloudBackup": "استعد آخر نسخة احتياطية في السحابة",
 	"episodesYouDownloadAppearHere": "الحلقات التي تنزّلها تظهر هنا",
-	"deleteAllEpisodes": "حذف كل الحلقات",
 	"deleteAllDownloads": "حذف كل التنزيلات؟",
 	"deleteAll": "حذف الكل",
-	"changeDownloadFolder": "تغيير مجلد التنزيل",
 	"savingTo": "يُحفظ في",
-	"needsAFileManagerAppOnTheTV": "يتطلب تطبيق إدارة ملفات على التلفاز",
 	"downloadLocation": "موقع التنزيل",
 	"novelChaptersYouDownloadAppearHere": "فصول الروايات التي تنزّلها تظهر هنا",
 	"stopDownloading": "إيقاف التنزيل؟",
 	"keepGoing": "متابعة",
 	"stopAll": "إيقاف الكل",
 	"searchDownloads": "ابحث في التنزيلات",
-	"deleteAllChapters": "حذف كل الفصول",
 	"deleteAllChapters2": "حذف كل الفصول؟",
 	"chapter": "الفصل",
 	"downloadSettings": "إعدادات التنزيل",
@@ -812,7 +633,6 @@
 	"connectionsPerDownload": "الاتصالات لكل تنزيل",
 	"novels": "الروايات",
 	"noDownloadsMatchYourSearch": "لا توجد تنزيلات تطابق بحثك",
-	"collapseAll": "طيّ الكل",
 	"requestedControl": "طُلب التحكم",
 	"noParticipantsYet": "لا يوجد مشاركون بعد",
 	"guest": "ضيف",
@@ -838,14 +658,12 @@
 	"youReAlreadyInAParty": "أنت بالفعل داخل جلسة",
 	"watchTogether2": "شاهد معًا",
 	"createAPartyAndInviteFriendsOrJoinAnExistingOneWithACode": "أنشئ جلسة وادعُ أصدقاءك، أو انضم إلى جلسة موجودة برمز.",
-	"aniyomiIsnTAvailableOnThisDevice": "Aniyomi غير متاح على هذا الجهاز.",
 	"installed": "مثبَّتة",
 	"repositories": "المستودعات",
 	"languages": "اللغات",
 	"addAniyomiRepo": "إضافة مستودع Aniyomi",
 	"noAniyomiSourcesInstalled": "لا توجد مصادر Aniyomi مثبّتة.",
 	"removeRepo": "إزالة المستودع؟",
-	"noAniyomiReposAddedYetNPressAddAniyomiRepoToAddOne": "لم تُضَف أي مستودعات Aniyomi بعد.\nاضغط «إضافة مستودع Aniyomi» لإضافة واحد.",
 	"addRepository": "إضافة مستودع",
 	"searchNovelSources": "ابحث في مصادر الروايات",
 	"noSourcesInstalledYet": "لا توجد مصادر مثبّتة بعد.",
@@ -881,9 +699,6 @@
 	"noInstallableSourcesFoundInThisRepo": "لم يُعثر على مصادر قابلة للتثبيت في هذا المستودع.",
 	"thisRemovesTheSourceFromYourInstalledList": "سيؤدي هذا إلى إزالة المصدر من قائمة المصادر المثبّتة لديك.",
 	"addCSRepo": "إضافة مستودع CS",
-	"cloudstreamIsnTAvailableOnThisDevice": "CloudStream غير متاح على هذا الجهاز.",
-	"checkUpdates": "التحقق من التحديثات",
-	"pasteACloudStreamRepositoryURL": "الصق رابط مستودع CloudStream.",
 	"reTest": "إعادة الاختبار",
 	"noEnabledSourcesToTest": "لا توجد مصادر مفعّلة للاختبار.",
 	"notSearched": "لم يُبحث",
@@ -895,7 +710,6 @@
 	"theProviderWillBeRemovedFromYourInstalledSources": "سيُزال المزوّد من مصادرك المثبّتة.",
 	"addMihonRepo": "إضافة مستودع Mihon",
 	"noMihonReposAddedYetNTapAddMihonRepoToAddOne": "لم تُضَف أي مستودعات Mihon بعد.\nاضغط «إضافة مستودع Mihon» لإضافة واحد.",
-	"n1Update": "تحديث واحد",
 	"noExtensionsFoundInThisRepo": "لم يُعثر على إضافات في هذا المستودع.",
 	"thisRemovesTheExtensionFromYourInstalledSources": "سيؤدي هذا إلى إزالة الإضافة من مصادرك المثبّتة.",
 	"noMihonSourcesInstalled": "لا توجد مصادر Mihon مثبّتة.",
@@ -906,56 +720,23 @@
 	"checkingForNewEpisodes": "جارٍ البحث عن حلقات جديدة…",
 	"checkNow": "تحقّق الآن",
 	"turnOff": "إيقاف",
-	"joinBetaUpdates": "الانضمام إلى التحديثات التجريبية؟",
-	"joinBeta": "انضم إلى النسخة التجريبية",
 	"whatSNew": "ما الجديد",
 	"categories": "الفئات",
-	"moviesSeries2": "أفلام/مسلسلات",
-	"longPressASourceToPinItToTheTop": "اضغط مطولًا على مصدر لتثبيته في الأعلى",
 	"searchSources": "ابحث في المصادر",
-	"justLook": "مجرد معاينة",
-	"moveProgressHere": "انقل التقدّم إلى هنا",
-	"newAniListList": "قائمة AniList جديدة",
-	"rewatchingFavourites": "إعادة المشاهدة، المفضلة، …",
-	"anilistCustomLists": "قوائم AniList المخصّصة",
-	"savedToYourAniListAccount": "حُفظ في حساب AniList الخاص بك",
-	"newList": "قائمة جديدة",
-	"createsItOnAniList": "ينشئها على AniList",
-	"yourTrackersDisagree": "متتبعاتك غير متفقة",
-	"applyingSetsThemAllToTheNumberBelow": "سيضبط التطبيق جميعها على الرقم أدناه.",
-	"wrongTitleChangeMatch": "عنوان خاطئ؟ غيّر المطابقة",
-	"searchTheCorrectTitle": "ابحث عن العنوان الصحيح…",
 	"noMatchesFound": "لم يُعثر على مطابقات",
 	"removeFromMyList": "إزالة من My List",
 	"details": "التفاصيل",
-	"noDescriptionAvailable": "لا يتوفّر وصف.",
-	"playWith": "التشغيل باستخدام…",
 	"playMirror": "تشغيل المرآة",
-	"chooseTheSourceBeforeItStarts": "اختر المصدر قبل بدء التشغيل",
 	"reloadLinks": "إعادة تحميل الروابط",
-	"fetchFreshStreamsIfPlaybackKeepsFailing": "اجلب بثودًا جديدة إذا فشل التشغيل一再ًا",
-	"alsoUpdatesYourConnectedTrackers": "يحدّث متتبعاتك المتصلة أيضًا",
-	"markThisAndAllAboveAsWatched": "ضع علامة «تمت مشاهدته» لهذه الحلقة وما فوقها",
-	"playThisEpisodeWith": "تشغيل هذه الحلقة باستخدام",
-	"builtInPlayer": "المشغّل المدمج",
-	"otherApps": "تطبيقات أخرى",
 	"seeAll2": "عرض الكل",
 	"webView": "WebView",
 	"openInBrowser": "فتح في المتصفّح",
 	"markAsRead": "وضع علامة مقروء",
 	"copyLink": "نسخ الرابط",
-	"removeTracking": "إزالة التتبّع",
-	"noTrackersConnectedNConnectOneInSettingsConnections": "لا يوجد متتبعات متصلة.\nوصّل واحدًا في الإعدادات ← الاتصالات.",
-	"syncAllAtOnce": "مزامنة الكل دفعة واحدة",
-	"addTracking": "إضافة تتبّع",
 	"addToYourList": "إضافة إلى قائمتك",
 	"removeFromList": "إزالة من القائمة",
 	"customLists": "قوائم مخصّصة",
-	"notInAny": "ليس في أيٍّ منها",
 	"status2": "الحالة",
-	"applyChanges": "تطبيق التغييرات",
-	"navigationBar": "شريط التنقل",
-	"navigationBarSubtitle": "علامات التبويب المعروضة وترتيبها",
 	"connectedCount": "{count} متصلة",
 	"@connectedCount": {
 		"placeholders": {
@@ -976,28 +757,6 @@
 			}
 		}
 	},
-	"navTabsOnBar": "على الشريط · {count}/{max}",
-	"@navTabsOnBar": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"max": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeAirsIn": "الحلقة {episode} · {when}",
-	"@episodeAirsIn": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			},
-			"when": {
-				"type": "String"
-			}
-		}
-	},
 	"duration": "المدة",
 	"score": "التقييم",
 	"popularity": "الشعبية",
@@ -1015,35 +774,8 @@
 			}
 		}
 	},
-	"navTabsSwitcher": "مبدّل الوضع",
-	"navTabsSwitcherWhy": "يأخذ المقعد الأوسط",
-	"navTabsOpensOn": "يُفتح عند بدء التشغيل",
-	"navTabsNotShown": "غير معروض",
-	"navTabsEveryTabOnBar": "كل علامات التبويب موجودة على الشريط.",
-	"searchMovesToHomeInZMode": "ينتقل البحث إلى أعلى الرئيسية في Z Mode.",
-	"navTabsHelp": "اسحب لإعادة الترتيب. تتّسع {minTabs}–{maxTabs} من علامات التبويب على الشريط، مع أخذ مبدّل الوضع المقعد الأوسط.\n\nالملف الشخصي مثبَّت لأنه المدخل الوحيد إلى الإعدادات — وإخفاؤه سيتركك دون طريق للعودة إلى هذه الشاشة. ويظهر جدول البث في وضع البث فقط؛ فليس هناك مواعيد بث تُعرض أثناء القراءة.",
-	"@navTabsHelp": {
-		"placeholders": {
-			"minTabs": {
-				"type": "int"
-			},
-			"maxTabs": {
-				"type": "int"
-			}
-		}
-	},
-	"navTabsStreamingOnly": "وضع البث فقط",
 	"navTabsRemove": "إزالة",
-	"navTabsKeepMinTabs": "أبقِ {min} من علامات التبويب على الأقل",
-	"@navTabsKeepMinTabs": {
-		"placeholders": {
-			"min": {
-				"type": "int"
-			}
-		}
-	},
 	"navTabsAdd": "إضافة",
-	"navTabsBarFull": "الشريط ممتلئ",
 	"filterShowResults": "{count, plural, zero{إظهار # نتيجة} one{إظهار # نتيجة} two{إظهار # نتيجتين} few{إظهار # نتائج} many{إظهار # نتيجة} other{إظهار # نتيجة}}",
 	"@filterShowResults": {
 		"placeholders": {
@@ -1052,23 +784,6 @@
 			}
 		}
 	},
-	"addedCloudStreamSourcesCount": "تمت الإضافة — {count} مصدر CloudStream متاح",
-	"@addedCloudStreamSourcesCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"failedToAddRepository": "تعذّرت إضافة المستودع: {error}",
-	"@failedToAddRepository": {
-		"placeholders": {
-			"error": {
-				"type": "String"
-			}
-		}
-	},
-	"repositoryUrlLabel": "رابط المستودع",
 	"noResultsFor": "لا نتائج لـ «{query}»",
 	"@noResultsFor": {
 		"placeholders": {
@@ -1078,29 +793,12 @@
 		}
 	},
 	"yourSavedTitles": "عناوينك المحفوظة",
-	"myListPlusTrackers": "My List + {count} {count, plural, zero{متتبع} one{متتبع} two{متتبعين} few{متتبعات} many{متتبعًا} other{متتبع}}",
-	"@myListPlusTrackers": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"sort": "ترتيب",
 	"shuffle": "اختر عشوائيًا",
 	"giveItAName": "امنحها اسمًا",
 	"youAlreadyHaveThatOne": "لديك واحد بهذا الاسم بالفعل",
 	"thatNameIsTaken": "هذا الاسم محجوز",
 	"notConnected": "غير متصل",
-	"connectedWithViewer": "متصل · {name}",
-	"@connectedWithViewer": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"allTypes": "كل الأنواع",
 	"nothingHereInThisFilter": "لا شيء هنا ضمن هذا التصفية",
 	"noMangaHereInThisFilter": "لا مانغا هنا ضمن هذا التصفية",
 	"noNovelsHereInThisFilter": "لا روايات هنا ضمن هذا التصفية",
@@ -1121,7 +819,6 @@
 		}
 	},
 	"openInBrowser": "فتح في المتصفّح",
-	"openInBrowserSubtitle": "اقرأ هذا الفصل على موقع المصدر نفسه",
 	"readingSettings": "إعدادات القراءة",
 	"markedAsRead": "وُضعت علامة «مقروء»",
 	"markedUnread": "أُزيلت علامة القراءة",
@@ -1141,7 +838,6 @@
 			}
 		}
 	},
-	"cachedSourceJsFiles": "ملفات .js للمصادر المخزّنة مؤقتًا",
 	"disconnectTrackerQuestion": "قطع اتصال {name}؟",
 	"@disconnectTrackerQuestion": {
 		"placeholders": {
@@ -1187,14 +883,6 @@
 	"@updateTrackerAsYouWatch": {
 		"placeholders": {
 			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"findingTitle": "جارٍ البحث عن «{title}»…",
-	"@findingTitle": {
-		"placeholders": {
-			"title": {
 				"type": "String"
 			}
 		}
@@ -1250,25 +938,6 @@
 			}
 		}
 	},
-	"downloadSeasonEpisode": "تنزيل S{season}:E{episode}",
-	"@downloadSeasonEpisode": {
-		"placeholders": {
-			"season": {
-				"type": "int"
-			},
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"downloadEpisodeLabel": "تنزيل E{episode}",
-	"@downloadEpisodeLabel": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
 	"continueLabel": "متابعة",
 	"continueEpisode": "متابعة E{episode}",
 	"@continueEpisode": {
@@ -1316,7 +985,6 @@
 			}
 		}
 	},
-	"thisSourceNeedsSpecialHeadersUsingBuiltIn": "يحتاج هذا المصدر إلى ترويسات خاصة لا يستطيع مشغّلك الخارجي إرسالها — يجري استخدام المشغّل المدمج.",
 	"timerMinutes": "{count} دقيقة",
 	"@timerMinutes": {
 		"placeholders": {
@@ -1448,40 +1116,10 @@
 	"retryDownload": "إعادة محاولة التنزيل",
 	"downloadEpisode": "تنزيل الحلقة",
 	"pauseDownload": "إيقاف التنزيل مؤقتًا",
-	"fromEpisode": "من E{episode}",
-	"@fromEpisode": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeWithTitle": "E{number}  ·  {title}",
-	"@episodeWithTitle": {
-		"placeholders": {
-			"number": {
-				"type": "int"
-			},
-			"title": {
-				"type": "String"
-			}
-		}
-	},
 	"episodeNumberShort": "E{number}",
 	"@episodeNumberShort": {
 		"placeholders": {
 			"number": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeRange": "E{first} – E{last}",
-	"@episodeRange": {
-		"placeholders": {
-			"first": {
-				"type": "int"
-			},
-			"last": {
 				"type": "int"
 			}
 		}
@@ -1497,14 +1135,6 @@
 			}
 		}
 	},
-	"searchColon": "بحث: {query}",
-	"@searchColon": {
-		"placeholders": {
-			"query": {
-				"type": "String"
-			}
-		}
-	},
 	"decoderColon": "وحدة فك الترميز · {label}",
 	"@decoderColon": {
 		"placeholders": {
@@ -1515,17 +1145,6 @@
 	},
 	"megaSkipDuration": "مدة التخطي السريع",
 	"settingsTooltip": "الإعدادات",
-	"episodeCountWithRange": "{count, plural, zero{{count} حلقة} one{{count} حلقة} two{حلقتان} few{{count} حلقات} many{{count} حلقة} other{{count} حلقة}} · {range}",
-	"@episodeCountWithRange": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"range": {
-				"type": "String"
-			}
-		}
-	},
 	"sourceTimedOut": "انتهت المهلة",
 	"blockedByTheSite": "محظور من الموقع",
 	"sourceCouldntBeReached": "تعذّر الوصول إليه",
@@ -1565,8 +1184,6 @@
 	"movieLabel": "فيلم",
 	"speakTheTitle": "انطق العنوان",
 	"signedIn": "مسجّل الدخول",
-	"syncYourListNav": "زامن قائمتك",
-	"sourceNavLabel": "المصدر",
 	"activeSourceHint": "الحالي",
 	"clearKindHistoryTitle": "مسح سجل {kind}؟",
 	"@clearKindHistoryTitle": {
@@ -1590,52 +1207,6 @@
 	"showsYouWatchWillAppearHere": "العروض التي تشاهدها تظهر هنا لتتابع من حيث توقفت.",
 	"mangaYouReadWillAppearHere": "المانغا التي تقرأها تظهر هنا لتتابع من حيث توقفت.",
 	"novelsYouReadWillAppearHere": "الروايات التي تقرأها تظهر هنا لتتابع من حيث توقفت.",
-	"episodeWatchedPct": "الحلقة {number} · تمت مشاهدة {percent}%",
-	"@episodeWatchedPct": {
-		"placeholders": {
-			"number": {
-				"type": "int"
-			},
-			"percent": {
-				"type": "int"
-			}
-		}
-	},
-	"percentWatched": "تمت مشاهدة {percent}%",
-	"@percentWatched": {
-		"placeholders": {
-			"percent": {
-				"type": "int"
-			}
-		}
-	},
-	"addSourceFromProvidersHint": "أضف مصدرًا من المزوّدات وسيظهر {content} هنا.",
-	"@addSourceFromProvidersHint": {
-		"placeholders": {
-			"content": {
-				"type": "String"
-			}
-		}
-	},
-	"continueDotEpisode": "متابعة · E{episode}",
-	"@continueDotEpisode": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"sourceNameItemCount": "{name}  ·  {count}",
-	"@sourceNameItemCount": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"sourceCountBadge": "{sourceName} {count}",
 	"@sourceCountBadge": {
 		"placeholders": {
@@ -1647,7 +1218,6 @@
 			}
 		}
 	},
-	"logOutQuestion": "تسجيل الخروج؟",
 	"contentShows": "عروض",
 	"contentManga": "مانغا",
 	"contentNovels": "روايات",
@@ -1659,9 +1229,7 @@
 	"historyNounNovelItem": "رواية",
 	"qualityAndAudio": "الجودة والصوت",
 	"sectionPlayer": "المشغّل",
-	"sectionGestures": "الإيماءات",
 	"sectionCache": "ذاكرة التخزين المؤقت",
-	"gestures": "الإيماءات",
 	"cache": "ذاكرة التخزين المؤقت",
 	"social": "الاجتماعي",
 	"appSection": "التطبيق",
@@ -1669,12 +1237,9 @@
 	"communityContributors": "المساهمون من المجتمع",
 	"accentColour": "لون التمييز",
 	"display": "الشاشة",
-	"appIcon": "أيقونة التطبيق",
 	"splashStyle": "شاشة البداية",
 	"splashStyleBlurb": "ما يُعرض أثناء بدء تشغيل التطبيق.",
 	"currentLocation": "الموقع الحالي",
-	"availableDrives": "وحدات التخزين المتاحة",
-	"dataSection": "البيانات",
 	"modeLabel": "الوضع",
 	"tapAZoneToChangeIt": "اضغط على منطقة لتغييرها",
 	"supportTitle": "الدعم",
@@ -1694,17 +1259,10 @@
 			}
 		}
 	},
-	"upiIdCopied": "نُسخ معرّف UPI",
-	"upiIndia": "UPI · الهند",
 	"askBeforeJumpingSubtitle": "فتح عنصر غير ذاك الذي توقفت عنده يعرض عليك المشاهدة دون تحريك تقدّمك",
 	"autoTrackSubtitle": "حدّث AniList وMyAnimeList وSimkl أثناء مشاهدتك. وحتى مع الإيقاف يمكنك تتبّع عنوان يدويًا",
-	"closeConfirmationAsk": "اسأل قبل مغادرة المشغّل",
-	"closeConfirmationDirect": "اخرج فورًا",
-	"closeConfirmationDoubleBack": "اضغط رجوع مرتين للخروج",
 	"autoSkipFillerSubtitle": "تخطَّ حلقات الحشو عند الانتقال إلى الحلقة التالية (للأنمي فقط)",
 	"playTrailersInHDSubtitle": "حتى 1080p عند التوفّر — ويرجع إلى الجودة القياسية عند عدمه. يستهلك بيانات أكثر",
-	"nativeTvPlayerSubtitle": "موصى به. أوقفه فقط إن كنت تفضّل المشغّل القديم",
-	"softwareAudioSubtitle": "شغّله فقط إذا كان صوت Dolby/DTS صامتًا — قد يكون غير مستقر على بعض أجهزة التلفاز",
 	"playerInfoOff": "معطّل",
 	"playerInfoFieldsCount": "{count} حقلًا (زر ⓘ)",
 	"@playerInfoFieldsCount": {
@@ -1723,9 +1281,6 @@
 		}
 	},
 	"tapToDownloadShaders": "اضغط لتنزيل ملفات الشيدر (~0.8 ميغابايت)",
-	"noOtherVideoAppsFound": "لم يُعثر على تطبيقات فيديو أخرى. ثبّت MX Player أو VLC أو mpv أو Just Player أو Next Player.",
-	"externalApp": "تطبيق خارجي",
-	"noSubsResumeSuffix": " ·  بلا ترجمة/استئناف",
 	"pickWhatShowsOverVideo": "اختر ما يظهر فوق الفيديو (يظهر مع عناصر التحكم). مثل خاصية «الإحصاءات المتقدّمة» في YouTube.",
 	"styledSubtitlesLibassSubtitlePlayback": "تنسيق .ass أصلي — خطوط ومواضع وكار يونغ ولافتات. الأفضل للأنمي. ويُطبَّق من الحلقة التالية.",
 	"subtitleStyleSubtitle": "الخط واللون والمحدّد والشفافية والحجم والموضع — مع معاينة مباشرة",
@@ -1743,16 +1298,6 @@
 	"github": "GitHub",
 	"telegram": "Telegram",
 	"accentColourBlurb": "لون التمييز المستخدم في الأزرار والرقائق وأشرطة التقدّم والعناصر المحدّدة.",
-	"appIconBlurb": "الأيقونة على شاشتك الرئيسية. يُغلق Zangetsu عند تغييرها — لأن Android يحتاج إلى تبديل مُشغّل التطبيقات.",
-	"useTheIcon": "استخدام أيقونة {label}؟",
-	"@useTheIcon": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
-	"useTheIconBody": "سيُغلق Zangetsu ليطبّق Android الأيقونة الجديدة. افتحه مجددًا من شاشتك الرئيسية بعد ذلك.\n\nإذا كان Zangetsu داخل مجلد أو على شريط التحميل، فقد تحتاج إلى إضافته من جديد.",
 	"animRise": "صعود",
 	"animRiseDesc": "يرتفع ويظهر تدريجيًا",
 	"animFade": "تلاشٍ",
@@ -1762,9 +1307,7 @@
 	"usedInVerticalMode": "يُستخدم في الوضع العمودي، حيث يكون الفصل شريطًا متصلًا واحدًا.",
 	"usedWhenPagesTurn": "يُستخدم عند تقليب الصفحات يمينًا ويسارًا. وفي وضع من اليمين إلى اليسار تتبادل منطقتا التقليب مكانهما.",
 	"openPullRequestOnGitHub": "افتح طلب سحب على GitHub وسيظهر اسمك هنا تلقائيًا.",
-	"onThisDevice": "على هذا الجهاز",
 	"newDownloadsSaveHere": "تُحفظ التنزيلات الجديدة هنا. وتبقى التنزيلات التي اكتملت في مكانها.",
-	"torrentsOffWifiBlurb": "معطّل = لا يعمل التورنت إلا على Wi-Fi (يوفّر بيانات الجوال). وبثّ التورنت يستهلك بيانات كثيرة.",
 	"everyControlIsOnABar": "كل عناصر التحكم موجودة على شريط.",
 	"nothingHereMoveControl": "لا شيء هنا — انقل عنصر تحكم إلى هنا باستخدام «نقل».",
 	"playerControlsHelp": "اسحب لإعادة الترتيب داخل الشريط. واستخدم «نقل» لإرسال عنصر تحكم إلى مكان آخر. وتظل عناصر التحكم المخفية متاحة في قائمة ⋮ المزيد داخل المشغّل.\n\n«رجوع» و«قفل» و«الإعدادات» ثابتة في الشريط العلوي، ويشارك عنوان العرض الصف نفسه — كلما زاد ما تضعه هناك، قلّت المساحة المتاحة للعنوان.",
@@ -1795,7 +1338,6 @@
 		}
 	},
 	"cloudBackupFailed": "فشل النسخ الاحتياطي في السحابة. تحقق من اتصالك — إن استمر الفشل، فقد لا يكون مخزن النسخ الاحتياطي في السحابة مُهيّأً بعد.",
-	"savedToDownloadsZangetsu": "حُفظ في التنزيلات › Zangetsu",
 	"restoreFailed": "فشلت الاستعادة: {error}",
 	"@restoreFailed": {
 		"placeholders": {
@@ -1804,8 +1346,6 @@
 			}
 		}
 	},
-	"noBackupFilesOnDevice": "لم يُعثر على ملفات نسخ احتياطية على هذا الجهاز. احفظ واحدة أولًا، أو استخدم «الاستعادة من السحابة».",
-	"backupScreenBlurb": "احفظ مصادرك وقائمتك وإعداداتك — في ملف على جهازك أو في حساب Zangetsu. والاستعادة تضيف العناصر المفقودة فقط؛ ولا تحذف ما لديك إطلاقًا.",
 	"includeInTheBackup": "تضمين في النسخة الاحتياطية",
 	"sourcesAndRepos": "المصادر والمستودعات",
 	"installedSourcesAndRepoLinks": "المصادر المثبّتة وروابط مستودعاتها",
@@ -1813,130 +1353,17 @@
 	"myListAndContinueWatching": "My List ومتابعة المشاهدة",
 	"appSettingsBundle": "إعدادات التطبيق",
 	"playerSubtitlesQualityPreferences": "المشغّل والترجمة والجودة والتفضيلات",
-	"lastCloudBackup": "آخر نسخة احتياطية في السحابة: {when}",
-	"@lastCloudBackup": {
-		"placeholders": {
-			"when": {
-				"type": "String"
-			}
-		}
-	},
 	"never": "أبدًا",
-	"restoredColon": "تمت الاستعادة: {names}.",
-	"@restoredColon": {
-		"placeholders": {
-			"names": {
-				"type": "String"
-			}
-		}
-	},
-	"couldnTReinstall": "تعذّرت إعادة التثبيت:\n{failures}",
-	"@couldnTReinstall": {
-		"placeholders": {
-			"failures": {
-				"type": "String"
-			}
-		}
-	},
-	"onLatestVersion": "أنت على أحدث إصدار{versionSuffix}.",
-	"@onLatestVersion": {
-		"placeholders": {
-			"versionSuffix": {
-				"type": "String"
-			}
-		}
-	},
-	"joinBetaUpdatesBody": "ستحصل على إصدارات ما قبل الإصدار مبكرًا. وقد تكون غير مستقرة — إن وُجد خلل في أحدها، فأوقف هذا الخيار وستعود إلى الإصدار المستقر عند التحديث التالي. ويمكنك الانسحاب في أي وقت.",
 	"betaUpdateAvailable": "يتوفر تحديث تجريبي",
 	"updateAvailable": "يتوفر تحديث",
-	"startingInstaller": "جارٍ بدء المُثبِّت…",
-	"couldnTOpenInstaller": "تعذّر فتح المُثبِّت. فعّل «تثبيت التطبيقات غير المعروفة» لـ Zangetsu في إعدادات النظام ثم أعد المحاولة.",
-	"downloadFailedCheckConnection": "فشل التنزيل — تحقق من اتصالك وأعد المحاولة.",
-	"libraryIsntSavedReconnect": "لم تُحفظ مكتبتك في السحابة بعد، لذا سيؤدي تسجيل الخروج إلى إزالتها من هذا الجهاز. هل تريد إعادة الاتصال لإنشاء نسخة احتياطية أولًا؟",
-	"sessionExpiredEnterPassword": "انتهت جلستك. أدخل كلمة المرور لإعادة الاتصال بـ {account} ومزامنة مكتبتك.",
-	"@sessionExpiredEnterPassword": {
-		"placeholders": {
-			"account": {
-				"type": "String"
-			}
-		}
-	},
 	"yourAccount": "حسابك",
 	"reconnecting": "جارٍ إعادة الاتصال…",
 	"wrongPassword": "كلمة مرور خاطئة",
-	"trackersSynced": "تمت مزامنة المتتبعات: {list}",
-	"@trackersSynced": {
-		"placeholders": {
-			"list": {
-				"type": "String"
-			}
-		}
-	},
-	"signInOnDevice": "تسجيل الدخول على {device}؟",
-	"@signInOnDevice": {
-		"placeholders": {
-			"device": {
-				"type": "String"
-			}
-		}
-	},
-	"thisTV": "هذا التلفاز",
 	"announcements": "الإعلانات",
 	"subscribedShows": "العروض المتابَعة",
 	"noNotificationsYet": "لا توجد إشعارات بعد.\nاضغط الجرس على أي عرض لتصلك تنبيهات عند صدور حلقة جديدة.",
 	"hostBadge": "مضيف",
-	"controlGivenTo": "مُنح التحكم إلى {name}",
-	"@controlGivenTo": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"youReTheHost": "أنت المضيف",
-	"couldnTCreateParty": "تعذّر إنشاء الجلسة: {error}",
-	"@couldnTCreateParty": {
-		"placeholders": {
-			"error": {
-				"type": "String"
-			}
-		}
-	},
-	"series": "مسلسل",
 	"movie": "فيلم",
-	"epWithTime": "الحلقة {episode} · {time}",
-	"@epWithTime": {
-		"placeholders": {
-			"episode": {
-				"type": "String"
-			},
-			"time": {
-				"type": "String"
-			}
-		}
-	},
-	"chooseChapterSemantic": "{title}، {subtitle}. اختر الفصل",
-	"@chooseChapterSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"subtitle": {
-				"type": "String"
-			}
-		}
-	},
-	"chapterProgress": "الفصل {current} / {total}",
-	"@chapterProgress": {
-		"placeholders": {
-			"current": {
-				"type": "int"
-			},
-			"total": {
-				"type": "int"
-			}
-		}
-	},
 	"chapterNumber": "الفصل {number}",
 	"@chapterNumber": {
 		"placeholders": {
@@ -1953,17 +1380,6 @@
 			}
 		}
 	},
-	"settingsSemantic": "{name}، الإعدادات",
-	"@settingsSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"enterTheCodeShownOnTV": "أدخل الرمز الظاهر على تلفازك.",
-	"codeNotFoundExpired": "لم يُعثر على هذا الرمز — ربما انتهت صلاحيته.",
-	"alsoSendTrackers": "إرسال متتبعاتك أيضًا (AniList، MyAnimeList، Simkl)",
 	"scrollRowsOrSearch": "مرّر الصفوف في الرئيسية، أو اضغط «بحث» في الأسفل.",
 	"openTitleAndPlay": "افتح عنوانًا واضغط «تشغيل». أما المسلسل فاختر حلقة أولًا.",
 	"switchSourceAtTop": "اضغط اسم المصدر في الأعلى وبدّل إلى مصدر آخر.",
@@ -1974,21 +1390,11 @@
 	"faqSubOrDubA": "استخدم مبدّل مترجم/مدبلج في صفحة أي عمل أنمي.",
 	"faqDownloadsQ": "أين تنزيلاتي؟",
 	"faqDownloadsA": "الإعدادات ← التنزيلات — شاهدها بدون اتصال في أي وقت.",
-	"resetPasswordBody": "أدخل بريد حسابك الإلكتروني وسنرسل لك رابطًا لتعيين كلمة مرور جديدة.",
-	"couldnTSignIn": "تعذّر تسجيل الدخول",
 	"aniyomi": "Aniyomi",
 	"mihon": "Mihon",
 	"lnreader": "LNReader",
 	"zangetsu": "Zangetsu",
 	"cloudStream": "CloudStream",
-	"installedCount": "{count} مثبَّتة",
-	"@installedCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"installedName": "تم تثبيت {name}",
 	"@installedName": {
 		"placeholders": {
@@ -2085,17 +1491,6 @@
 			}
 		}
 	},
-	"updateNameToVersion": "{name}، تحديث إلى v{version}",
-	"@updateNameToVersion": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"version": {
-				"type": "String"
-			}
-		}
-	},
 	"updateArrowVersion": "تحديث → v{version}",
 	"@updateArrowVersion": {
 		"placeholders": {
@@ -2111,9 +1506,7 @@
 	"manifestUrl": "رابط البيان",
 	"manifestUrlHint": "https://.../index.json",
 	"repoUrl": "رابط المستودع",
-	"repoUrlHint": "https://.../repo.json",
 	"customNameOptional": "اسم مخصّص (اختياري)",
-	"leaveBlankToUseRepo": "اتركه فارغًا لاستخدام اسم المستودع",
 	"alreadyInstalledSourcesStay": "تبقى المصادر المثبّتة مسبقًا من هذا المستودع مثبّتة. ",
 	"alreadyInstalledExtensionsStay": "تبقى الإضافات المثبّتة مسبقًا من هذا المستودع مثبّتة. ",
 	"updateAllCount": "تحديث الكل ({count})",
@@ -2140,215 +1533,18 @@
 	"timedOut": "انتهت المهلة",
 	"blocked": "محظور",
 	"notUsable": "غير قابل للاستخدام",
-	"openThisSource": "افتح هذا المصدر",
-	"nameRemovedFromSearch": "تمت إزالة {name} من البحث",
-	"@nameRemovedFromSearch": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"connectLabel": "اتصال {label}",
-	"@connectLabel": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
-	"scanToLogInWith": "امسح الرمز لتسجيل الدخول عبر\n{label} في متصفّحك",
-	"@scanToLogInWith": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
 	"anilist": "AniList",
-	"myAnimeList": "MyAnimeList",
 	"simkl": "Simkl",
 	"code": "الرمز",
 	"signInToBackUpToCloud": "إنشاء نسخة احتياطية في السحابة",
 	"signInToRestoreFromCloud": "استعادة من السحابة",
 	"signInToUseThis": "استخدام هذا",
 	"enabled": "مفعّل",
-	"disabled": "معطّل",
-	"sourcesCount": "{count} مصدر",
-	"@sourcesCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"removeRepoSemantic": "{name}، إزالة المستودع",
-	"@removeRepoSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"repoDisplaySemantic": "{name}، ",
-	"@repoDisplaySemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"entryInstalledSemantic": "{name}، {state}",
-	"@entryInstalledSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"state": {
-				"type": "String"
-			}
-		}
-	},
-	"repoSourcesCount": "{name}، {count} مصدر",
-	"@repoSourcesCount": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"repoRefreshSemantic": "{name}، تحديث",
-	"@repoRefreshSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"repoUpdateAllSemantic": "{name}، تحديث الكل ({count})",
-	"@repoUpdateAllSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"repoRemoveSemantic": "{name}، إزالة",
-	"@repoRemoveSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceUpdateSemantic": "{name}، تحديث",
-	"@sourceUpdateSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceUninstallSemantic": "{name}، إلغاء التثبيت",
-	"@sourceUninstallSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceInstallSemantic": "{name}، تثبيت",
-	"@sourceInstallSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceSettingsSemantic": "{name}، الإعدادات",
-	"@sourceSettingsSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceRemoveSemantic": "{name}، إزالة",
-	"@sourceRemoveSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceEnabledSemantic": "{name}، {state}",
-	"@sourceEnabledSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"state": {
-				"type": "String"
-			}
-		}
-	},
-	"titleInstalledCount": "{title}، {count} مثبَّتة",
-	"@titleInstalledCount": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"titleCheckUpdatesSemantic": "{title}، التحقق من التحديثات",
-	"@titleCheckUpdatesSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			}
-		}
-	},
-	"titleRemoveRepoSemantic": "{title}، إزالة المستودع",
-	"@titleRemoveRepoSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			}
-		}
-	},
-	"titleApplyUpdatesSemantic": "{title}، تطبيق {what}",
-	"@titleApplyUpdatesSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"what": {
-				"type": "String"
-			}
-		}
-	},
 	"oneUpdate": "تحديث واحد",
 	"nUpdates": "{count} تحديثًا",
 	"@nUpdates": {
 		"placeholders": {
 			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"percentRead": "تمت قراءة {percent}%",
-	"@percentRead": {
-		"placeholders": {
-			"percent": {
 				"type": "int"
 			}
 		}
@@ -2453,31 +1649,8 @@
 	"hue": "درجة اللون",
 	"drm": "DRM",
 	"sourceFallback": "المصدر",
-	"expandAll": "توسيع الكل",
-	"downloadedSummary": "{count} منزّلة · {size}",
-	"@downloadedSummary": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"size": {
-				"type": "String"
-			}
-		}
-	},
 	"ofTotalDownloaded": "{done} من {total}",
 	"@ofTotalDownloaded": {
-		"placeholders": {
-			"done": {
-				"type": "int"
-			},
-			"total": {
-				"type": "int"
-			}
-		}
-	},
-	"episodesDownloadedOfTotal": "{done} من {total} منزّلة",
-	"@episodesDownloadedOfTotal": {
 		"placeholders": {
 			"done": {
 				"type": "int"
@@ -2680,23 +1853,6 @@
 	"noneOfFollowedAirOnThisDay": "لا شيء من الأنمي الذي تتابعه يُعرض في هذا اليوم.",
 	"scheduleAired": "بُث",
 	"scheduleLive": "● مباشر",
-	"scheduleSoon": "قريبًا",
-	"scheduleInHours": "خلال {hours} س",
-	"@scheduleInHours": {
-		"placeholders": {
-			"hours": {
-				"type": "int"
-			}
-		}
-	},
-	"scheduleInDays": "خلال {days} يوم",
-	"@scheduleInDays": {
-		"placeholders": {
-			"days": {
-				"type": "int"
-			}
-		}
-	},
 	"scheduleCountDot": "· {count} {noun}",
 	"@scheduleCountDot": {
 		"placeholders": {
@@ -2734,19 +1890,9 @@
 			}
 		}
 	},
-	"extensionCount": "{count, plural, zero{{count} إضافة} one{{count} إضافة} two{إضافتان} few{{count} إضافات} many{{count} إضافة} other{{count} إضافة}}",
-	"@extensionCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"pasteRepoBaseUrlMihon": "الصق الرابط الأساسي للمستودع — يبحث التطبيق عن ملف الفهرس بنفسه. والرابط المباشر إلى index.pb أو index.json يعمل أيضًا.",
 	"pasteRepoBaseUrlAniyomi": "الصق الرابط الأساسي للمستودع — يضيف التطبيق «/index.min.json» تلقائيًا.",
-	"pasteRepoBaseUrlAniyomiTv": "الصق الرابط الأساسي للمستودع — يضيف التطبيق «/index.min.json» تلقائيًا.",
 	"pasteRepoIndexJsonUrl": "الصق رابط index.json للمستودع — ملف JSON الذي يسرد كل مصدر في المستودع، وليس رابط ملف .js واحدًا.",
-	"pasteRepoIndexJsonUrlShort": "الصق رابط index.json للمستودع.",
 	"pasteCloudStreamRepoUrlFull": "الصق رابط مستودع CloudStream — يحمّل التطبيق كل المصادر التي يسردها.",
 	"youCanAddRepoBackLater": "يمكنك إعادة إضافة المستودع لاحقًا.",
 	"failedToLoad": "تعذّر التحميل",
@@ -2760,14 +1906,6 @@
 	},
 	"noSourceLoaded": "لم يُحمَّل أي مصدر — قد تكون الإضافة غير متوافقة أو فشل التنزيل.",
 	"repoAdded": "تمت إضافة المستودع.",
-	"repoAddedWithSources": "تمت إضافة المستودع — {count} {count, plural, zero{مصدر} one{مصدر} two{مصدرين} few{مصادر} many{مصدرًا} other{مصدر}}",
-	"@repoAddedWithSources": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"repoAddedWithSourcesAvailable": "تمت إضافة المستودع — {count} {count, plural, zero{مصدر متاح} one{مصدر متاح} two{مصدرين متاحين} few{مصادر متاحة} many{مصدرًا متاحًا} other{مصدر متاح}}. ثبّت ما تريد منها.",
 	"@repoAddedWithSourcesAvailable": {
 		"placeholders": {
@@ -2786,43 +1924,16 @@
 		}
 	},
 	"enterManifestUrl": "أدخل رابط البيان.",
-	"approve": "موافقة",
 	"changePhoto": "تغيير الصورة",
-	"typingIsAPain": "الكتابة مرهقة؟",
 	"dontHaveAnAccount": "ليس لديك حساب؟",
 	"signUp": "إنشاء حساب",
 	"resetLinkSent": "أُرسل رابط إعادة التعيين — تحقّق من بريدك الإلكتروني (ومجلد الرسائل غير المرغوبة).",
-	"codeExpired": "انتهت صلاحية الرمز",
 	"somethingWentWrong": "حدث خطأ ما",
-	"pairingCodeTimedOut": "انتهت مهلة رمز الإقران. احصل على رمز جديد.",
-	"couldntStartPairing": "تعذّر بدء الإقران — تحقق من اتصالك.",
-	"approvalFailed": "فشلت الموافقة. أعد المحاولة.",
-	"pickAtLeastOneTracker": "اختر متتبعًا متصلًا واحدًا على الأقل.",
-	"sendFailedTryAgain": "فشل الإرسال. أعد المحاولة.",
 	"signUpFailed": "فشل إنشاء الحساب",
 	"invalidEmailOrPassword": "بريد إلكتروني أو كلمة مرور غير صالحة",
 	"authenticationFailed": "فشل المصادقة",
 	"couldNotReconnect": "تعذّرت إعادة الاتصال",
 	"couldntUpdatePhoto": "تعذّر تحديث الصورة",
-	"welcomeToApp": "مرحبًا بك في {appName}",
-	"@welcomeToApp": {
-		"placeholders": {
-			"appName": {
-				"type": "String"
-			}
-		}
-	},
-	"onboardingTvSubtitle": "لا يأتي {appName} بمصادر مدمجة — أنت تضيف مصادرك. أضف مستودعًا واختر ما تريد تثبيته، في أي وقت من الإعدادات ← المزوّدات.",
-	"@onboardingTvSubtitle": {
-		"placeholders": {
-			"appName": {
-				"type": "String"
-			}
-		}
-	},
-	"onboardingPickEcosystem": "اختر نظامًا — البث أو المانغا أو الرواية",
-	"onboardingAddRepository": "أضف مستودعًا بلصق رابطه",
-	"onboardingBrowseAndInstall": "تصفّحه وثبّت ما تريد",
 	"providersWaitingInSettings": "أضف مصدرًا الآن، أو تصفّح قليلًا أولًا — المزوّدات تنتظرك دائمًا في الإعدادات.",
 	"bufferSizeLow": "منخفض (32 ميغابايت) — أجهزة منخفضة الذاكرة / التلفاز",
 	"bufferSizeDefault": "الافتراضي (128 ميغابايت)",
@@ -2863,14 +1974,6 @@
 			}
 		}
 	},
-	"noCloudStreamReposAddedYetPress": "لم تُضَف أي مستودعات CloudStream بعد.\nاضغط {add} لإضافة واحد.",
-	"@noCloudStreamReposAddedYetPress": {
-		"placeholders": {
-			"add": {
-				"type": "String"
-			}
-		}
-	},
 	"noProvidersMatchQuery": "لا توجد مزوّدات تطابق «{query}».",
 	"@noProvidersMatchQuery": {
 		"placeholders": {
@@ -2889,14 +1992,6 @@
 	},
 	"noReposAddedYetTap": "لم تُضَف أي مستودعات بعد.\nاضغط {add} لإضافة واحد.",
 	"@noReposAddedYetTap": {
-		"placeholders": {
-			"add": {
-				"type": "String"
-			}
-		}
-	},
-	"noReposAddedYetPress": "لم تُضَف أي مستودعات بعد.\nاضغط {add} لإضافة واحد.",
-	"@noReposAddedYetPress": {
 		"placeholders": {
 			"add": {
 				"type": "String"
@@ -2924,9 +2019,6 @@
 	"decoderSoftwareCompatible": "البرمجي (الأكثر توافقًا)",
 	"decoderAuto": "تلقائي",
 	"rendererAutoRecommended": "تلقائي (موصى به)",
-	"rendererGpuStandard": "GPU — العارض القياسي",
-	"rendererGpuNextExperimental": "GPU Next — Vulkan، تجريبي",
-	"rendererMediacodecEmbed": "MediaCodec Embed — يعالج الفيديو الأسود",
 	"shaderStyleSharpenClean": "حدّة — مصادر 1080p نظيفة",
 	"shaderStyleDeblurSoft": "إزالة الضبابية — مصادر ضبابية أو ناعمة",
 	"shaderStyleDenoiseGrainy": "تقليل التشويش — مصادر حبيبية أو مضغوطة",
@@ -2935,8 +2027,6 @@
 	"closeConfirmDoubleBackLabel": "نقر مزدوج — اضغط رجوع مرتين للخروج",
 	"closeConfirmAskLabel": "تأكيد قبل الخروج — اسأل قبل المغادرة",
 	"closeConfirmExitImmediatelyLabel": "إغلاق مباشر — اخرج فورًا",
-	"zMode": "Z Mode",
-	"zModeSubtitle": "تصفّح من AniList وTMDB، وشغّل من مصادرك",
 	"metadata": "البيانات الوصفية",
 	"metadataSubtitle": "الأغلفة والعناوين والأوصاف",
 	"animeMetadata": "بيانات الأنمي الوصفية",
@@ -2944,7 +2034,6 @@
 	"videoMetadata": "بيانات الأفلام والتلفاز الوصفية",
 	"videoMetadataSubtitle": "مصدر معلومات الأفلام والمسلسلات",
 	"malLoginForLists": "سجّل الدخول إلى MyAnimeList من المتتبعات لمزامنة قوائمك",
-	"zModeExperimental": "تجريبي",
 	"modeAnime": "أنمي",
 	"modeMovieTv": "فيلم/تلفاز",
 	"sourceLabel": "المصدر: {name}",
@@ -2952,7 +2041,6 @@
 	"wrongTitle": "عنوان خاطئ؟",
 	"noSourceHasThisYet": "لا يوجد مصدر يملك هذا بعد",
   "checkedTopSources": "فحصنا أفضل مصادرك — ولم يكن أي منها يملكه",
-	"pickTheRightTitle": "اختر العنوان الصحيح",
 	"searchThisSource": "ابحث في هذا المصدر",
 	"matchSaved": "حُفظ. تمت المطابقة مع {name} الآن.",
 	"@matchSaved": {"placeholders": {"name": {"type": "String"}}},
@@ -2962,8 +2050,6 @@
 	"@searchingSourceShort": {"placeholders": {"name": {"type": "String"}}},
 	"matchResultCount": "{count, plural, zero{{count} نتيجة} one{{count} نتيجة} two{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
 	"@matchResultCount": {"placeholders": {"count": {"type": "int"}}},
-	"nothingOnSource": "لا شيء في {name}",
-	"@nothingOnSource": {"placeholders": {"name": {"type": "String"}}},
 	"sourceMayNotCarryIt": "قد لا يحتوي هذا المصدر عليه. جرّب مصدرًا آخر.",
 	"currentMatchBadge": "الحالي",
 	"scheduleAndLists": "جدول البث والقوائم",
@@ -2971,9 +2057,6 @@
 	"trackerCoversVideo": "الأفلام والمسلسلات",
 	"listKindManga": "مانغا",
 	"listKindNovel": "رواية",
-	"listKindAnimeDesc": "أشاهد، مكتمل، مخطط",
-	"listKindMangaDesc": "أقرأ، مكتمل، مخطط",
-	"listKindNovelDesc": "روايات خفيفة في هذا الحساب",
 	"sortPopularity": "الأكثر شعبية",
 	"sortScore": "الأعلى تقييمًا",
 	"sortTrending": "الرائج",
@@ -2991,7 +2074,6 @@
 	"adultCatalogueSubtitle": "اسمح لـ AniList وMyAnimeList وTMDB بإرجاع نتائج 18+",
 	"enableAdultCatalogue": "إظهار عناوين للبالغين؟",
 	"enableAdultCatalogueBody": "قد يُرجع البحث والتصفّح عناوين 18+ من مزوّد البيانات الوصفية لديك. ولا يملك Simkl هذا الإعداد ولا يتأثر به.",
-	"adultOnly": "للبالغين",
 	"yourSavedAnimeList": "قائمة الأنمي المحفوظة لديك",
 	"yourSavedMangaList": "قائمة المانغا المحفوظة لديك",
 	"yourSavedNovelList": "قائمة الروايات المحفوظة لديك",
@@ -3013,8 +2095,6 @@
 	"@exportedToFolder": {"placeholders": {"folder": {"type": "String"}}},
 	"epubExportFailed": "تعذّر حفظ ملف EPUB",
 	"export": "تصدير",
-	"keepDownloadsPrivate": "إبقاء التنزيلات خاصة",
-	"keepDownloadsPrivateSubtitle": "تبقى تنزيلات الفيديو الجديدة داخل Zangetsu بدل مجلد التنزيلات. وتُحذف عند إلغاء تثبيت Zangetsu. أما الفصول والملفات المصدَّرة فلا تتأثر.",
 	"authSignUpAlreadyRegistered": "هذا البريد الإلكتروني لديه حساب بالفعل - سجّل الدخول بدلاً من ذلك",
 	"authSignUpConfirmEmail": "تحقق من بريدك الإلكتروني للتأكيد، ثم سجّل الدخول",
 	"authLoginEmailNotConfirmed": "أكّد بريدك الإلكتروني أولاً - تحقق من صندوق الوارد، ثم سجّل الدخول",
@@ -3057,30 +2137,8 @@
 	"customPosterSurfaceLibrary": "قائمتي / المكتبة",
 	"customPosterSurfaceSearch": "نتائج البحث",
 	"customPosterSurfaceDetails": "شاشة التفاصيل (التوصيات، العلاقات)",
-	"customBuffer": "مخازن تشغيل مؤقتة مخصصة",
-	"customBufferSummaryOn": "مفعّل — قيمك الخاصة",
-	"customBufferSummaryOff": "معطّل — المخزن المؤقت الافتراضي",
-	"customBufferDescription": "تجاوز المخزن المؤقت للمشغّل. عند التعطيل، يستخدم المشغّل مخزنه المؤقت العادي.",
-	"customBufferWarning": "تغيّر هذه القيم مقدار ما يُخزَّن مؤقتًا قبل التشغيل وأثناءه. القيمة الصغيرة جدًا قد تسبب توقفًا، والكبيرة جدًا قد تستهلك ذاكرة أكثر.",
-	"customBufMin": "الحد الأدنى للمخزن المؤقت",
-	"customBufMax": "الحد الأقصى للمخزن المؤقت",
-	"customBufStart": "مخزن البدء المؤقت",
-	"customBufRebuffer": "المخزن المؤقت بعد التوقف",
-	"customBufBack": "المخزن المؤقت الخلفي",
-	"customBufMemory": "الحجم المستهدف للمخزن المؤقت",
-	"customBufNote": "ينطبق مخزن البدء والمخزن بعد التوقف على مشغّل أندرويد. يستخدم مشغّل mpv الحد الأقصى للمخزن المؤقت وحد الذاكرة.",
-	"bufferAndCache": "المخزن المؤقت وذاكرة التخزين",
-	"bufferAndCacheSummary": "الذاكرة والتخزين المؤقت وذاكرة القرص",
-	"bufferSectionMemory": "ذاكرة التخزين في الذاكرة",
-	"bufferSectionBuffer": "المخزن المؤقت",
-	"bufferSectionDisk": "ذاكرة التخزين على القرص",
-	"bufferMemoryInfo": "ذاكرة الجهاز: {gb} غيغابايت. الحد الآمن للمخزن المؤقت: {mb} ميغابايت.",
-	"bufferCacheSize": "حجم ذاكرة التخزين",
-	"bufferResetDefaults": "إعادة التعيين إلى الافتراضي",
 	"notificationDeleted": "تم حذف الإشعار",
 	"notificationsCleared": "تم مسح الإشعارات",
 	"clearAllNotificationsQuestion": "مسح كل الإشعارات؟",
-	"clearAllNotificationsMessage": "يزيل هذا كل الإشعارات من هذه القائمة نهائيًا. تبقى العروض التي اشتركت فيها.",
-	"installSourceForAlerts": "ثبّت {source} لتلقي التنبيهات",
-	"installShowSourceForAlerts": "ثبّت مصدر هذا العرض لتلقي التنبيهات"
+	"clearAllNotificationsMessage": "يزيل هذا كل الإشعارات من هذه القائمة نهائيًا. تبقى العروض التي اشتركت فيها."
 }

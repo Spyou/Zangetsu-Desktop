@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/di/injector.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/ui/animation_prefs.dart';
 import 'package:watch_app/core/ui/content_row.dart';
 
@@ -18,14 +16,12 @@ void main() {
     WidgetTester tester,
     List<int> taps,
   ) async {
-    sl.registerSingleton(const AppMode(isTv: false));
     final animations = AnimationPrefs.listAnimations;
     AnimationPrefs.listAnimations = false;
     final page = ScrollController();
     addTearDown(() {
       page.dispose();
       AnimationPrefs.listAnimations = animations;
-      sl.unregister<AppMode>();
     });
     await tester.pumpWidget(
       MaterialApp(

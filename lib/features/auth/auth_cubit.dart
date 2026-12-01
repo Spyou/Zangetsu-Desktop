@@ -426,11 +426,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// A Supabase session was established outside the normal login flow — e.g. the
-  /// TV signed itself in via device pairing (`verifyOtp`). Adopt it and emit
-  /// authenticated, exactly like a password login would.
-  Future<bool> adoptCurrentSession() => _emitFromCurrentUser();
-
   /// Re-establish a live session for the ALREADY-signed-in user by re-entering
   /// their password. Unlike [logout] + [login], this never signs out and never
   /// clears the local library — it just mints a fresh session for the same

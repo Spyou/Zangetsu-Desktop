@@ -42,9 +42,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get back => 'Geri';
 
   @override
-  String get edit => 'Düzenle';
-
-  @override
   String get delete => 'Sil';
 
   @override
@@ -58,9 +55,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pause => 'Duraklat';
-
-  @override
-  String get yes => 'Evet';
 
   @override
   String get no => 'Hayır';
@@ -171,9 +165,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hideDetails => 'Ayrıntıları gizle';
 
   @override
-  String get notNow => 'Şimdi değil';
-
-  @override
   String get change => 'Değiştir';
 
   @override
@@ -217,9 +208,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searching => 'Aranıyor';
-
-  @override
-  String get searchingEllipsis => 'aranıyor…';
 
   @override
   String get downloading => 'İndiriliyor…';
@@ -339,15 +327,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get couldNotExportLogs => 'Günlükler dışa aktarılamadı';
 
   @override
-  String get logsShareSubject => 'Zangetsu günlükleri';
-
-  @override
   String get signInSubtitle =>
       'Listeni, geçmişini ve izlemeye devam etme akışını eşitle';
-
-  @override
-  String get signInSubtitleTv =>
-      'Listeni ve izlemeye devam etme akışını eşitle';
 
   @override
   String get connections => 'Bağlantılar';
@@ -357,9 +338,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get discordSubtitle => 'Rich Presence — durumunu göster';
-
-  @override
-  String get discordActivityStatus => 'Activity status';
 
   @override
   String get discordOnlineStatus => 'Discord status';
@@ -377,43 +355,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get presenceDnd => 'Do not disturb';
 
   @override
-  String get presenceNameShows => 'Name shows';
-
-  @override
-  String get presenceDetailsShows => 'Details show';
-
-  @override
-  String get presenceStateShows => 'State shows';
-
-  @override
-  String get presenceSourceApp => 'App name';
-
-  @override
   String get presenceSourceTitle => 'Title';
-
-  @override
-  String get presenceSourceEpisode => 'Episode';
-
-  @override
-  String get presenceLargeImage => 'Large image';
-
-  @override
-  String get presenceSmallImage => 'Small image';
-
-  @override
-  String get presenceImagePoster => 'Poster';
-
-  @override
-  String get presenceImageLogo => 'App logo';
-
-  @override
-  String get presenceImageOff => 'Off';
-
-  @override
-  String get presenceShowButton => 'Open button';
-
-  @override
-  String get presenceButtonLabel => 'Button label';
 
   @override
   String get presenceButtonLabelHint => 'Open in Zangetsu';
@@ -465,19 +407,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get providers => 'Sağlayıcılar';
 
   @override
-  String providersEnabledCount(int count) {
-    return '$count etkin';
+  String providersInstalledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count installed',
+      one: '1 installed',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get activeSource => 'Etkin kaynak';
-
-  @override
   String get streamingServices => 'Yayın Hizmetleri';
-
-  @override
-  String get streamingServicesSubtitle =>
-      'Her hizmetin neleri sunduğuna göz at';
 
   @override
   String get streamingServicesEmpty => 'Bu ülke için listelenen hizmet yok';
@@ -487,15 +428,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yalnızca göz atma — diziler yine kendi kaynaklarından oynatılır';
 
   @override
-  String get pinAsHomeRow => 'Ana sayfa satırı olarak sabitle';
-
-  @override
   String get unpinHomeRow => 'Sabitlemeyi kaldır';
-
-  @override
-  String pinLimitReached(int count) {
-    return 'En fazla $count hizmet sabitleyebilirsin';
-  }
 
   @override
   String get streamingRegion => 'Yayın bölgesi';
@@ -510,18 +443,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceHealthSubtitle => 'Hangi kaynakların çalıştığını test et';
 
   @override
-  String get sourceUpdates => 'Kaynak güncellemeleri';
-
-  @override
-  String get sourceUpdatesSubtitle =>
-      'Kurulu kaynakların güncellemesi olduğunda bildir';
-
-  @override
   String get autoUpdateExtensions => 'Uzantıları otomatik güncelle';
-
-  @override
-  String get autoUpdateExtensionsSubtitle =>
-      'Kurulu kaynakları açılışta otomatik güncelle';
 
   @override
   String get playback => 'Oynatma';
@@ -548,36 +470,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get downloadsSubtitle => 'İndirdiğin bölümleri yönet';
 
   @override
-  String get downloadsSubtitleTv => 'Çevrimdışı izle';
-
-  @override
   String get storage => 'Depolama';
 
   @override
   String get storageSubtitle => 'Uygulamanın kullandığı alanı yönet';
 
   @override
-  String get torrents => 'Torrentler';
-
-  @override
-  String get torrentsSubtitle => 'Yayın ve veri ayarları';
-
-  @override
   String get appearance => 'Görünüm';
 
   @override
-  String get appearanceSubtitle => 'Vurgu rengi, afiş rozetleri';
-
-  @override
   String get searchLayout => 'Arama düzeni';
-
-  @override
-  String get searchLayoutSubtitle =>
-      'Kaynaklar arası sonuçlar nasıl gösterilsin';
-
-  @override
-  String get searchLayoutBlurb =>
-      'Kaynaklar arası sonuçların gösterimi. Dikey = her kaynak için ızgara; Yatay = her kaynak için kaydırmalı satır.';
 
   @override
   String get searchLayoutVertical => 'Dikey (ızgara)';
@@ -586,48 +488,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchLayoutHorizontal => 'Yatay (satırlar)';
 
   @override
-  String get batchDownloadStyle => 'Toplu indirme stili';
-
-  @override
-  String get batchDownloadStyleSubtitle => 'Çoklu bölüm sayfası nasıl görünsün';
-
-  @override
-  String get batchDownloadStyleBlurb =>
-      'Bir sezonun tamamını indirdiğinde açılan sayfa. İkisi de aynı şeyi indirir — yalnızca seçici farklı görünür.';
-
-  @override
-  String get batchDownloadClassic => 'Klasik';
-
-  @override
-  String get batchDownloadClassicBlurb =>
-      'Her bölüm için küçük görsel ızgarası olan tam sayfa.';
-
-  @override
-  String get batchDownloadMinimal => 'Sade';
-
-  @override
-  String get batchDownloadMinimalBlurb =>
-      'Bir sayı çarkı — kaç bölüm alınacağını seç.';
-
-  @override
   String get notifications => 'Bildirimler';
-
-  @override
-  String get notificationsSubtitle =>
-      'Takip ettiğin diziler için yeni bölüm uyarıları';
-
-  @override
-  String get dns => 'DNS';
-
-  @override
-  String get dnsSubtitle => 'CS kaynaklarında ISP engellerini aş';
-
-  @override
-  String get dnsBlurb =>
-      'CloudStream kaynakları için şifreli DNS — ISP engellerini aşmayı kolaylaştırır. Kapalı = normal bağlantın.';
-
-  @override
-  String get dnsOffTvSubtitle => 'Kapalı · CS kaynaklarında ISP engellerini aş';
 
   @override
   String get privacy => 'Gizlilik';
@@ -657,11 +518,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get about => 'Hakkında';
 
   @override
-  String versionLabel(String version) {
-    return 'v$version';
-  }
-
-  @override
   String get contributors => 'Katkıda bulunanlar';
 
   @override
@@ -686,17 +542,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checkForUpdates => 'Güncellemeleri denetle';
 
   @override
-  String get checkForUpdatesSubtitle => 'GitHub\'dan en son sürümü al';
-
-  @override
   String get checkingForUpdates => 'Güncellemeler denetleniyor…';
-
-  @override
-  String get betaUpdates => 'Beta güncellemeleri';
-
-  @override
-  String get betaUpdatesSubtitle =>
-      'Sürüm öncesi derlemeleri erkenden al — kararsız olabilir';
 
   @override
   String get supportTheApp => 'Uygulamayı destekle';
@@ -708,12 +554,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get leadDeveloper => 'Ana Geliştirici';
 
   @override
-  String get addCloudStreamRepository => 'CloudStream deposu ekle';
-
-  @override
-  String get installCloudStreamSources => 'CloudStream kaynaklarını kur';
-
-  @override
   String get connectionsTvSubtitle => 'AniList, MyAnimeList, Simkl';
 
   @override
@@ -721,9 +561,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileLock => 'Profile lock';
-
-  @override
-  String get profileLockSubtitle => 'Ask for a PIN before opening this profile';
 
   @override
   String get unlockProfile => 'Unlock profile';
@@ -746,22 +583,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pinMismatch => 'PINs do not match';
 
   @override
-  String get pinTooShort => 'Use at least 4 characters';
-
-  @override
   String get changeProfilePin => 'Change PIN';
 
   @override
   String get removeProfileLock => 'Remove lock';
-
-  @override
-  String get useFingerprint => 'Use fingerprint';
-
-  @override
-  String get changeProfile => 'Profil değiştirilsin mi?';
-
-  @override
-  String get chooseWhoIsWatching => 'Kimin izlediğini seçin.';
 
   @override
   String get home => 'Ana sayfa';
@@ -774,9 +599,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'Çıkmak için GERİ tuşuna tekrar bas';
-
-  @override
-  String get pressBackAgainToExitTv => 'Çıkmak için geri tuşuna tekrar bas';
 
   @override
   String get selectSource => 'Kaynak Seç';
@@ -812,84 +634,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shaderOff => 'Kapalı';
 
   @override
-  String get shaderOffDesc => 'Geliştirme yok';
-
-  @override
-  String get shaderSharpen => 'Keskinleştir';
-
-  @override
-  String get shaderSharpenDesc =>
-      'Detayları geri kazan — temiz kaynaklar için en iyisi';
-
-  @override
-  String get shaderDeblur => 'Bulanıklığı gider';
-
-  @override
-  String get shaderDeblurDesc =>
-      'Daha yumuşak toparlama — bulanık / yumuşak kaynaklar için';
-
-  @override
-  String get shaderDenoise => 'Gürültüyü azalt';
-
-  @override
-  String get shaderDenoiseDesc =>
-      'Grenli görüntüyü temizle — sıkıştırılmış kaynaklar için';
-
-  @override
-  String get shaderTierHigh => 'Üst düzey GPU';
-
-  @override
-  String get shaderTierHighDesc =>
-      'Ağır VL yükselticiler + yüksek kaliteli ölçekleme — güçlü GPU gerekir';
-
-  @override
-  String get shaderTierMid => 'Orta düzey GPU';
-
-  @override
-  String get shaderTierMidDesc =>
-      'Hafif yükselticiler + bant düzeltme — çoğu telefonda akıcı';
-
-  @override
-  String get playerInfoResolution => 'Çözünürlük';
-
-  @override
   String get playerInfoSource => 'Kaynak';
-
-  @override
-  String get playerInfoQuality => 'Kalite';
-
-  @override
-  String get playerInfoVideoCodec => 'Video kodeki';
-
-  @override
-  String get playerInfoAudioCodec => 'Ses kodeki';
-
-  @override
-  String get playerInfoFrameRate => ' Kare hızı';
-
-  @override
-  String get playerInfoVideoBitrate => 'Video bit hızı';
-
-  @override
-  String get playerInfoBuffer => 'Tampon';
-
-  @override
-  String get playerInfoDroppedFrames => 'Düşen kareler';
-
-  @override
-  String get playerInfoDecoder => 'Çözücü';
-
-  @override
-  String get playerInfoSpeed => 'Hız';
-
-  @override
-  String get playerInfoAudioTrack => 'Ses izi';
-
-  @override
-  String get playerInfoSubtitleTrack => 'Altyazı izi';
-
-  @override
-  String get playerInfoAudioBoost => 'Ses yükseltme';
 
   @override
   String get statusPlanToWatch => 'İzlemeyi planla';
@@ -961,9 +706,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeRows => 'Ana Sayfayı Özelleştir';
-
-  @override
-  String get homeRowsSubtitle => 'Ana sayfada ne görüneceğini seç';
 
   @override
   String get homeRowsFromYourLists => 'Listelerinden';
@@ -1140,19 +882,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tapZonesReset => 'Dokunma bölgeleri sıfırlandı';
 
   @override
-  String get noUPIAppFoundUPIIDCopiedPasteItInYourUPIApp =>
-      'UPI uygulaması bulunamadı — UPI kimliği kopyalandı, UPI uygulana yapıştır';
-
-  @override
-  String get donateWithPayPal => 'PayPal ile bağış yap';
-
-  @override
-  String get payViaUPI => 'UPI ile öde';
-
-  @override
-  String get copyUPIID => 'UPI kimliğini kopyala';
-
-  @override
   String get readingMode => 'Okuma modu';
 
   @override
@@ -1165,27 +894,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get colourFilter => 'Renk filtresi';
 
   @override
-  String get orientationLock => 'Yön kilidi';
-
-  @override
-  String get openEpisodesIn => 'Open episodes in';
-
-  @override
-  String get openingLayoutWatchPage => 'Watch page';
-
-  @override
-  String get openingLayoutFullscreen => 'Fullscreen';
-
-  @override
   String get watchServer => 'Server';
-
-  @override
-  String get watchUpNext => 'Up next';
-
-  @override
-  String watchAllEpisodes(int count) {
-    return 'All episodes ($count)';
-  }
 
   @override
   String get watchComments => 'Comments';
@@ -1236,10 +945,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tapZones => 'Dokunma bölgeleri';
-
-  @override
-  String get whatTappingEachPartOfThePageDoes =>
-      'Sayfanın her bölümüne dokununca ne olur';
 
   @override
   String get font => 'Yazı tipi';
@@ -1325,9 +1030,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get anime4kGPUTier => 'Anime4K GPU seviyesi';
 
   @override
-  String get cacheCleared => 'Önbellek temizlendi';
-
-  @override
   String get videoBufferSize => 'Video tampon boyutu';
 
   @override
@@ -1343,25 +1045,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get videoDecoder => 'Video çözücü';
 
   @override
-  String get videoRenderer => 'Video işleyici';
-
-  @override
   String get defaultAudio => 'Varsayılan ses';
 
   @override
   String get defaultSpeed => 'Varsayılan hız';
 
   @override
-  String get doubleTapSkip => 'Çift dokunuşla atla';
-
-  @override
   String get closeConfirmation => 'Kapatma onayı';
-
-  @override
-  String get megaskipDuration => 'MegaSkip süresi';
-
-  @override
-  String get defaultPlayer => 'Varsayılan oynatıcı';
 
   @override
   String get defaultAudioAnimeSubDub => 'Varsayılan ses (anime altyazı/dublaj)';
@@ -1450,57 +1140,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oynatıcıda bir ileri atlama düğmesi (her video)';
 
   @override
-  String get seekButton => 'Video atlama düğmelerini göster';
-
-  @override
-  String get seekButtonDescription =>
-      'Oynatıcıda ileri ve geri atlama düğmelerini göster';
-
-  @override
   String get seekButtonDuration => 'Atlama süresi';
-
-  @override
-  String get selectSeekButtonDurationDescription =>
-      'Atlama düğmeleri için atlama süresini seç';
-
-  @override
-  String get nativeTVPlayer => 'Yerel TV oynatıcısı';
-
-  @override
-  String get tvDecoderMode => 'TV decoder priority';
-
-  @override
-  String get tvDecoderHardwareOnly => 'Hardware only';
-
-  @override
-  String get tvDecoderHardwareFirst => 'Hardware first (software fallback)';
-
-  @override
-  String get tvDecoderSoftwareFirst => 'Software first (hardware fallback)';
-
-  @override
-  String get softwareAudioDolbyDTS => 'Yazılımsal ses (Dolby/DTS)';
-
-  @override
-  String get seekPreviewOnline => 'Atlama önizlemesi (çevrimiçi)';
-
-  @override
-  String get thumbnailsWhileScrubbingStreamsCostsExtraData =>
-      'Akışlarda kaydırırken küçük görseller — ek veri harcar';
-
-  @override
-  String get inAppMiniPlayer => 'In-app mini-player';
-
-  @override
-  String get inAppMiniPlayerSubtitle =>
-      'Keep watching while browsing Zangetsu. Pinch to resize.';
-
-  @override
-  String get autoPictureInPicture => 'Otomatik resim içinde resim';
-
-  @override
-  String get shrinkToAFloatingWindowWhenYouLeaveTheApp =>
-      'Uygulamadan çıkınca küçük yüzen pencereye dönüş';
 
   @override
   String get showQualityLabel => 'Kalite etiketini göster';
@@ -1511,24 +1151,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gestureControls => 'Hareket kontrolleri';
-
-  @override
-  String get swipeLeftForBrightnessRightForVolume =>
-      'Parlaklık için sola, ses için sağa kaydır';
-
-  @override
-  String get swipeToSeek => 'Atlamak için kaydır';
-
-  @override
-  String get dragLeftOrRightAcrossTheVideoToScrub =>
-      'Videoyu ileri geri sürükleyerek gez';
-
-  @override
-  String get holdFor2Speed => '2× hız için basılı tut';
-
-  @override
-  String get longPressTheVideoToPlayAt2WhileHeld =>
-      'Basılı tutarken videoyu 2× hızda oynatmak için uzun bas';
 
   @override
   String get clearImageVideoCache => 'Görsel ve video önbelleğini temizle';
@@ -1573,20 +1195,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get materialYou => 'Material You';
 
   @override
-  String get coloursFromYourWallpaper => 'Duvar kağıdından renkler';
-
-  @override
   String get pureBlackBackground => 'Saf siyah arka plan';
 
   @override
   String get trueBlackForOLED => 'OLED için gerçek siyah';
-
-  @override
-  String get posterBadges => 'Afiş rozetleri';
-
-  @override
-  String get qualityAndSubDubBadges =>
-      'Puan, kalite ve Altyazı/Dublaj rozetleri';
 
   @override
   String get animateLists => 'Listeleri canlandır';
@@ -1605,9 +1217,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get downloadsZangetsu => 'İndirilenler › Zangetsu';
 
   @override
-  String get removableDrive => 'Çıkarılabilir sürücü';
-
-  @override
   String get chooseFolder => 'Klasör seç…';
 
   @override
@@ -1615,12 +1224,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get connected => 'Bağlandı';
-
-  @override
-  String get imageCacheCleared => 'Görsel önbelleği temizlendi';
-
-  @override
-  String get providerCacheCleared => 'Sağlayıcı önbelleği temizlendi';
 
   @override
   String get clearImageCache => 'Görsel önbelleğini temizle';
@@ -1633,25 +1236,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pinned => 'Sabitlendi';
-
-  @override
-  String get exoplayerSpikeDev => 'ExoPlayer denemesi (geliştirici)';
-
-  @override
-  String get sp0TestSurfaceViewPlaybackSmoothness =>
-      'SP0 — SurfaceView oynatma akıcılığını test et';
-
-  @override
-  String get pasteDiscordToken => 'Discord belirtecini yapıştır';
-
-  @override
-  String get yourDiscordUserToken => 'Discord kullanıcı belirtecin';
-
-  @override
-  String get pasteToken => 'Belirteci yapıştır';
-
-  @override
-  String get useMobileDataForTorrents => 'Torrentler için mobil veri kullan';
 
   @override
   String get discordConnected => 'Discord bağlandı';
@@ -1680,11 +1264,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get autoSync => 'Otomatik eşitleme';
 
   @override
-  String
-  get disconnectingHereOnlySignsThisTrackerOutOnTheTVYourPhoneStaysConnected =>
-      'Buradan bağlantıyı kesmek bu izleyiciyi yalnızca TV\'de oturumu kapatır — telefonun bağlı kalır.';
-
-  @override
   String get continueWatching => 'İzlemeye Devam Et';
 
   @override
@@ -1698,12 +1277,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sortBy => 'Sıralama ölçütü';
-
-  @override
-  String get newEpisodeBadges => 'New episode badges';
-
-  @override
-  String get comingSoonShort => 'Soon';
 
   @override
   String get newCategory => 'Yeni kategori';
@@ -1722,16 +1295,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get renameCategory => 'Kategoriyi yeniden adlandır';
 
   @override
-  String get manageTrackers => 'İzleyicileri yönet';
-
-  @override
   String get trackers => 'İzleyiciler';
-
-  @override
-  String get showLabel => 'Göster';
-
-  @override
-  String get couldnTLoadPullToRefresh => 'Yüklenemedi — yenilemek için çek';
 
   @override
   String get noTitlesInThisList => 'Bu listede dizi yok';
@@ -1741,10 +1305,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get titlesYouAddAppearHere => 'Eklediğin diziler burada görünür';
-
-  @override
-  String get couldnTLoadTryAgainFromSettings =>
-      'Yüklenemedi — Ayarlar\'dan tekrar dene';
 
   @override
   String get search2 => 'Ara…';
@@ -1787,19 +1347,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allSources => 'Tüm kaynaklar';
 
   @override
-  String get currentSource => 'Geçerli kaynak';
-
-  @override
-  String get searchFailedTryAgain => 'Arama başarısız — tekrar dene';
-
-  @override
   String get searchForSomethingToWatch => 'İzlenecek bir şey ara';
 
   @override
   String get recentSearches => 'Son aramalar';
-
-  @override
-  String get clearSearchHistory => 'Arama geçmişini temizle';
 
   @override
   String get checkTheSpellingOrTryADifferentTitle =>
@@ -1836,13 +1387,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noSourcesInstalled => 'Kurulu kaynak yok';
 
   @override
-  String get fromYourResults => '· sonuçlarından';
-
-  @override
   String get any => 'Herhangi';
-
-  @override
-  String get someSourcesDonTProvideGenres => 'bazı kaynaklar tür sağlamıyor';
 
   @override
   String get searchInSources => 'Kaynaklarda ara';
@@ -1854,14 +1399,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get extensionsUpdated => 'Uzantılar güncellendi';
 
   @override
-  String get incognito => 'Gizli';
-
-  @override
   String get reconnectToSync => 'Eşitlemek için yeniden bağlan';
-
-  @override
-  String get yourSessionExpiredTapToSignInAndSyncYourLibrary =>
-      'Oturumun sona erdi — oturum açıp kitaplığını eşitlemek için dokun.';
 
   @override
   String get solveCloudflare => 'Cloudflare\'ı çöz';
@@ -1873,17 +1411,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get moviesTV => 'Filmler ve TV';
 
   @override
-  String get couldnTLoadComingSoonPullToRefresh =>
-      'Yaklaşanlar yüklenemedi — yenilemek için çek.';
-
-  @override
-  String get streamURL => 'Akış URL\'si';
-
-  @override
-  String get exoplayerSurfaceViewSpikeSP0 =>
-      'ExoPlayer SurfaceView denemesi (SP0)';
-
-  @override
   String get episodes => 'Bölümler';
 
   @override
@@ -1891,15 +1418,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get jumpToEpisode => 'Bölüme atla…';
-
-  @override
-  String get preferredLanguage => 'Tercih edilen dil…';
-
-  @override
-  String get searchOnline => 'Çevrimiçi ara…';
-
-  @override
-  String get onlineSubtitles => 'Çevrimiçi altyazılar';
 
   @override
   String get audioSubs => 'Ses ve Altyazılar';
@@ -1932,9 +1450,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sleepTimerOn => 'Uyku zamanlayıcı açık';
 
   @override
-  String get lockControls => 'Kontrolleri kilitle';
-
-  @override
   String get chat => 'Sohbet';
 
   @override
@@ -1944,24 +1459,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nextEpisode2 => 'Sonraki bölüm';
 
   @override
-  String get translated => 'Çevrildi';
-
-  @override
-  String get thisSourceCanTBeCastTryAnotherSource =>
-      'Bu kaynak yayınlanamıyor — başka bir kaynak dene.';
-
-  @override
   String get rewind10Seconds => '10 saniye geri sar';
 
   @override
   String get forward10Seconds => '10 saniye ileri sar';
-
-  @override
-  String get stopCasting => 'Yayını durdur';
-
-  @override
-  String get usingTheBuiltInPlayerForThisSource =>
-      'Bu kaynak için yerleşik oynatıcı kullanılıyor.';
 
   @override
   String get closeVideo => 'Video kapatılsın mı?';
@@ -1990,28 +1491,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get exitTheAppToSaveBattery => 'Pili korumak için uygulamadan çık';
 
   @override
-  String get playNow => 'Şimdi oynat';
-
-  @override
-  String get skipRecap => 'Özeti atla';
-
-  @override
-  String get unlockControls => 'Kontrollerin kilidini aç';
-
-  @override
-  String get tapToUnlock => 'Kilit açmak için dokun';
-
-  @override
   String get subtitleDelay => 'Altyazı gecikmesi';
 
   @override
   String get audioDelay => 'Ses gecikmesi';
-
-  @override
-  String get androidPlayer => 'Android Oynatıcı (Deneysel)';
-
-  @override
-  String get androidPlayerUnavailable => 'Android Oynatıcı başlatılamadı';
 
   @override
   String get audioNormalization => 'Ses normalleştirme';
@@ -2129,9 +1612,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchEpisodes => 'Bölümlerde ara';
 
   @override
-  String get titleOrEpisodeNumber => 'Başlık veya bölüm numarası';
-
-  @override
   String get failedToLoadThisTitle => 'Bu başlık yüklenemedi';
 
   @override
@@ -2151,9 +1631,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get episodesNotYetAired => 'Episodes not yet aired — check back later';
-
-  @override
-  String get noEpisodesMatchYourSearch => 'Aramana uyan bölüm yok';
 
   @override
   String get everyChapterIsAlreadyDownloaded => 'Her bölüm zaten indirilmiş';
@@ -2238,19 +1715,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get selectEpisodes => 'Bölüm seç';
 
   @override
-  String get startFrom => 'Buradan başla';
-
-  @override
-  String get jumpToEpisode2 => 'Bölüme atla';
-
-  @override
   String get downloadEpisodes => 'Bölümleri indir';
 
   @override
   String get noEpisodes => 'Bölüm yok';
-
-  @override
-  String get dub2 => 'dublaj';
 
   @override
   String get autoBestAvailable => 'Otomatik · en iyisi';
@@ -2308,16 +1776,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notSignedIn => 'Oturum açık değil';
 
   @override
-  String get haveTheApp => 'Uygulamayı indirdin mi?';
-
-  @override
-  String get openZangetsuOnYourNphoneAndScan =>
-      'Telefonunda Zangetsu\'yu aç ve tara';
-
-  @override
-  String get noApp => 'Uygulama yok mu?';
-
-  @override
   String get resetPassword => 'Şifreyi sıfırla';
 
   @override
@@ -2351,9 +1809,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get couldnTUpdateYourName => 'Adın güncellenemedi';
 
   @override
-  String get pairATV => 'TV\'yi eşle';
-
-  @override
   String get addPhoto => 'Fotoğraf ekle';
 
   @override
@@ -2366,63 +1821,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reconnect => 'Yeniden bağlan';
 
   @override
-  String get signInWithYourPhone => 'Telefonunla oturum aç';
-
-  @override
-  String
-  get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR =>
-      'Telefonundaki Zangetsu uygulamasında \"TV\'yi eşle\" ekranını aç ve bu kodu gir — ya da QR kodunu tara.';
-
-  @override
-  String get signingIn => 'Oturum açılıyor…';
-
-  @override
-  String get getANewCode => 'Yeni kod al';
-
-  @override
-  String get sendTrackers => 'İzleyicileri gönder';
-
-  @override
-  String get chooseTrackersToSend => 'Gönderilecek izleyicileri seç';
-
-  @override
-  String get sendToTV => 'TV\'ye gönder';
-
-  @override
-  String get signInToYourAccountFirstNthenPairYourTV =>
-      'Önce hesabına oturum aç,\nsonra TV\'ni eşle.';
-
-  @override
-  String get enterTheCodeFromYourTV => 'TV\'ndeki kodu gir';
-
-  @override
-  String get openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt =>
-      'TV\'nde Zangetsu\'yu aç ve görünmesi için telefonunla oturum aç.';
-
-  @override
-  String get abcd2345 => 'ABCD 2345';
-
-  @override
-  String get thisTVWillSignIntoYourAccountYouCanSignItOutLater =>
-      'Bu TV hesabına oturum açacak. Daha sonra oturumu kapatabilirsin.';
-
-  @override
-  String get alsoSendYourTrackersAniListMyAnimeListSimkl =>
-      'İzleyicilerini de gönder (AniList, MyAnimeList, Simkl)';
-
-  @override
-  String get yourTVIsSignedIn => 'TV\'n oturum açtı';
-
-  @override
-  String get itShouldSwitchToYourAccountInAMoment =>
-      'Kısa süre içinde hesabına geçecek.';
-
-  @override
   String get backedUpToCloud => 'Buluta yedeklendi';
-
-  @override
-  String get couldnTSaveTheBackupFileStoragePermissionMayBeNeeded =>
-      'Yedek dosyası kaydedilemedi — depolama izni gerekebilir.';
 
   @override
   String get noCloudBackupFound => 'Bulut yedeği bulunamadı';
@@ -2431,24 +1830,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get thatFileIsnTAValidBackup => 'Bu dosya geçerli bir yedek değil.';
 
   @override
-  String get pickABackup => 'Bir yedek seç';
-
-  @override
   String get couldnTReadThatBackupFile => 'Bu yedek dosyası okunamadı.';
 
   @override
   String get restoreComplete => 'Geri yükleme tamamlandı';
 
   @override
-  String get reopenZangetsuToSeeRestoredLibrarySources =>
-      'Geri yüklenen kitaplığı ve kaynakları görmek için Zangetsu\'yu yeniden aç.';
-
-  @override
   String get saveToAFile => 'Bir dosyaya kaydet';
-
-  @override
-  String get saveABackupFileToYourDownloadsFolder =>
-      'Yedek dosyasını İndirilenler klasörüne kaydet';
 
   @override
   String get backUpToCloud => 'Buluta yedekle';
@@ -2476,23 +1864,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'İndirdiğin bölümler burada görünür';
 
   @override
-  String get deleteAllEpisodes => 'Tüm bölümleri sil';
-
-  @override
   String get deleteAllDownloads => 'Tüm indirilenler silinsin mi?';
 
   @override
   String get deleteAll => 'Tümünü sil';
 
   @override
-  String get changeDownloadFolder => 'İndirme klasörünü değiştir';
-
-  @override
   String get savingTo => 'Şuraya kaydediliyor';
-
-  @override
-  String get needsAFileManagerAppOnTheTV =>
-      'TV\'de bir dosya yöneticisi uygulaması gerekir';
 
   @override
   String get downloadLocation => 'İndirme konumu';
@@ -2514,9 +1892,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchDownloads => 'İndirilenlerde ara';
 
   @override
-  String get deleteAllChapters => 'Tüm bölümleri sil';
-
-  @override
   String get deleteAllChapters2 => 'Tüm bölümler silinsin mi?';
 
   @override
@@ -2536,9 +1911,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noDownloadsMatchYourSearch => 'Aramana uyan indirme yok';
-
-  @override
-  String get collapseAll => 'Tümünü daralt';
 
   @override
   String get requestedControl => 'Kontrol istedi';
@@ -2619,10 +1991,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir parti oluştur ve arkadaşlarını davet et, ya da bir kodla var olan bir partiye katıl.';
 
   @override
-  String get aniyomiIsnTAvailableOnThisDevice =>
-      'Aniyomi bu cihazda kullanılamıyor.';
-
-  @override
   String get installed => 'Kuruldu';
 
   @override
@@ -2639,10 +2007,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get removeRepo => 'Depo kaldırılsın mı?';
-
-  @override
-  String get noAniyomiReposAddedYetNPressAddAniyomiRepoToAddOne =>
-      'Henüz Aniyomi deposu eklenmedi.\nEklemek için \"Aniyomi deposu ekle\"ye bas.';
 
   @override
   String get addRepository => 'Depo ekle';
@@ -2737,17 +2101,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addCSRepo => 'CS deposu ekle';
 
   @override
-  String get cloudstreamIsnTAvailableOnThisDevice =>
-      'CloudStream bu cihazda kullanılamıyor.';
-
-  @override
-  String get checkUpdates => 'Güncellemeleri denetle';
-
-  @override
-  String get pasteACloudStreamRepositoryURL =>
-      'Bir CloudStream depo URL\'si yapıştır.';
-
-  @override
   String get reTest => 'Yeniden test et';
 
   @override
@@ -2784,9 +2137,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Henüz Mihon deposu eklenmedi.\nEklemek için \"Mihon deposu ekle\"ye dokun.';
 
   @override
-  String get n1Update => '1 güncelleme';
-
-  @override
   String get noExtensionsFoundInThisRepo => 'Bu depoda uzantı bulunamadı.';
 
   @override
@@ -2819,63 +2169,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get turnOff => 'Kapat';
 
   @override
-  String get joinBetaUpdates => 'Beta güncellemelerine katılınsın mı?';
-
-  @override
-  String get joinBeta => 'Beta\'ya katıl';
-
-  @override
   String get whatSNew => 'Yenilikler';
 
   @override
   String get categories => 'Kategoriler';
 
   @override
-  String get moviesSeries2 => 'Film/Dizi';
-
-  @override
-  String get longPressASourceToPinItToTheTop =>
-      'Bir kaynağı üste sabitlemek için uzun bas';
-
-  @override
   String get searchSources => 'Kaynaklarda ara';
-
-  @override
-  String get justLook => 'Sadece göz at';
-
-  @override
-  String get moveProgressHere => 'İlerlemeyi buraya taşı';
-
-  @override
-  String get newAniListList => 'Yeni AniList listesi';
-
-  @override
-  String get rewatchingFavourites => 'Tekrar izleme, Favoriler, …';
-
-  @override
-  String get anilistCustomLists => 'AniList özel listeleri';
-
-  @override
-  String get savedToYourAniListAccount => 'AniList hesabına kaydedildi';
-
-  @override
-  String get newList => 'Yeni liste';
-
-  @override
-  String get createsItOnAniList => 'AniList\'de oluşturur';
-
-  @override
-  String get yourTrackersDisagree => 'İzleyicilerin anlaşmıyor';
-
-  @override
-  String get applyingSetsThemAllToTheNumberBelow =>
-      'Uygulamak hepsini aşağıdaki sayıya ayarlar.';
-
-  @override
-  String get wrongTitleChangeMatch => 'Yanlış başlık mı? Eşleşmeyi değiştir';
-
-  @override
-  String get searchTheCorrectTitle => 'Doğru başlığı ara…';
 
   @override
   String get noMatchesFound => 'Eşleşme bulunamadı';
@@ -2885,12 +2185,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get details => 'Ayrıntılar';
-
-  @override
-  String get noDescriptionAvailable => 'Açıklama yok.';
-
-  @override
-  String get playWith => 'Şununla oynat…';
 
   @override
   String get playMirror => 'Aynayı oynat';
@@ -2903,34 +2197,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Her bölüm oynattığında bağlantı listesini göster';
 
   @override
-  String get chooseTheSourceBeforeItStarts => 'Başlamadan önce kaynağı seç';
-
-  @override
   String get reloadLinks => 'Bağlantıları yenile';
-
-  @override
-  String get fetchFreshStreamsIfPlaybackKeepsFailing =>
-      'Oynatma sürekli başarısız olursa yeni akışlar getir';
-
-  @override
-  String get alsoUpdatesYourConnectedTrackers =>
-      'Bağlı izleyicilerini de günceller';
-
-  @override
-  String get markThisAndAllAboveAsWatched =>
-      'Bunu ve üsttekilerin tümünü izlendi işaretle';
-
-  @override
-  String get playThisEpisodeWith => 'Bu bölümü şununla oynat';
-
-  @override
-  String get builtInPlayer => 'Yerleşik oynatıcı';
-
-  @override
-  String get mpvPlayer => 'mpv';
-
-  @override
-  String get otherApps => 'Diğer uygulamalar';
 
   @override
   String get seeAll2 => 'Tümünü Gör';
@@ -2946,19 +2213,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get copyLink => 'Bağlantıyı kopyala';
-
-  @override
-  String get removeTracking => 'İzlemeyi kaldır';
-
-  @override
-  String get noTrackersConnectedNConnectOneInSettingsConnections =>
-      'Bağlı izleyici yok.\nAyarlar → Bağlantılar\'dan birine bağlan.';
-
-  @override
-  String get syncAllAtOnce => 'Hepsini bir kerede eşitle';
-
-  @override
-  String get addTracking => 'İzlemeye ekle';
 
   @override
   String get addToYourList => 'Listene ekle';
@@ -2979,37 +2233,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get newSeries => 'New series';
 
   @override
-  String get deleteSeries => 'Delete series';
-
-  @override
-  String get deleteSeriesConfirm =>
-      'Delete this series? Your titles stay on My List.';
-
-  @override
-  String get notInAny => 'Hiçbirinde değil';
-
-  @override
   String get status2 => 'DURUM';
 
   @override
-  String get applyChanges => 'Değişiklikleri uygula';
-
-  @override
-  String get navigationBar => 'Gezinme çubuğu';
-
-  @override
-  String get navigationBarSubtitle =>
-      'Hangi sekmeler görünsün ve sıralaması ne olsun';
-
-  @override
-  String get navDockBehavior => 'Dock behavior';
-
-  @override
   String get keepDockExpanded => 'Keep dock expanded';
-
-  @override
-  String get keepDockExpandedSubtitle =>
-      'Keep the labels visible while scrolling';
 
   @override
   String connectedCount(int count) {
@@ -3023,16 +2250,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String syncLibraryPushed(int history, int list) {
     return '$history geçmiş ve $list liste öğesi hesabına eşitlendi.';
-  }
-
-  @override
-  String navTabsOnBar(int count, int max) {
-    return 'Çubukta · $count/$max';
-  }
-
-  @override
-  String episodeAirsIn(int episode, String when) {
-    return 'B $episode · $when içinde';
   }
 
   @override
@@ -3077,45 +2294,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get navTabsSwitcher => 'Mod değiştirici';
-
-  @override
-  String get navTabsSwitcherWhy => 'Ortadaki yeri alır';
-
-  @override
-  String get navTabsOpensOn => 'Açılışta açılır';
-
-  @override
-  String get navTabsNotShown => 'Gösterilmez';
-
-  @override
-  String get navTabsEveryTabOnBar => 'Her sekme çubukta.';
-
-  @override
-  String get searchMovesToHomeInZMode =>
-      'Z Mode\'da arama, Ana sayfanın en üstüne taşınır.';
-
-  @override
-  String navTabsHelp(int minTabs, int maxTabs) {
-    return 'Sıralamak için sürükle. Çubuğa $minTabs–$maxTabs sekme sığar; mod değiştirici ortadaki yeri alır.\n\nProfil sabitlenir, çünkü Ayarlar\'a giden tek yol odur — gizlersen bu ekrana dönecek yol kalmaz. Yayın akışı yalnızca Yayın modunda görünür; okurken gösterilecek bir yayın akışı yoktur.';
-  }
-
-  @override
-  String get navTabsStreamingOnly => 'Yalnızca Yayın';
-
-  @override
   String get navTabsRemove => 'Çıkar';
 
   @override
-  String navTabsKeepMinTabs(int min) {
-    return 'En az $min sekme kalsın';
-  }
-
-  @override
   String get navTabsAdd => 'Ekle';
-
-  @override
-  String get navTabsBarFull => 'Çubuk dolu';
 
   @override
   String filterShowResults(int count) {
@@ -3129,36 +2311,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String addedCloudStreamSourcesCount(int count) {
-    return 'Eklendi — $count CloudStream kaynağı kullanılabilir';
-  }
-
-  @override
-  String failedToAddRepository(String error) {
-    return 'Depo eklenemedi: $error';
-  }
-
-  @override
-  String get repositoryUrlLabel => 'Depo URL\'si';
-
-  @override
   String noResultsFor(String query) {
     return '\"$query\" için sonuç yok';
   }
 
   @override
   String get yourSavedTitles => 'Kaydettiğin diziler';
-
-  @override
-  String myListPlusTrackers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'İzleyici',
-      one: 'İzleyici',
-    );
-    return 'My List + $count $_temp0';
-  }
 
   @override
   String get sort => 'Sırala';
@@ -3177,14 +2335,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notConnected => 'Bağlı değil';
-
-  @override
-  String connectedWithViewer(String name) {
-    return 'Bağlandı · $name';
-  }
-
-  @override
-  String get allTypes => 'Tüm türler';
 
   @override
   String get nothingHereInThisFilter => 'Bu filtrede hiçbir şey yok';
@@ -3208,12 +2358,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get overview => 'Overview';
 
   @override
-  String get director => 'Director';
-
-  @override
-  String get writer => 'Writer';
-
-  @override
   String get characters => 'Karakterler';
 
   @override
@@ -3234,9 +2378,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get openInBrowserSubtitle => 'Bu bölümü kaynağın kendi sitesinde oku';
-
-  @override
   String get readingSettings => 'Okuma ayarları';
 
   @override
@@ -3254,9 +2395,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String downloadChaptersQuestion(int count) {
     return '$count bölüm indirilsin mi?';
   }
-
-  @override
-  String get cachedSourceJsFiles => 'Önbelleğe alınmış kaynak .js dosyaları';
 
   @override
   String disconnectTrackerQuestion(String name) {
@@ -3289,11 +2427,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String updateTrackerAsYouWatch(String name) {
     return 'İzledikçe $name hesabını güncelle';
-  }
-
-  @override
-  String findingTitle(String title) {
-    return '\"$title\" aranıyor…';
   }
 
   @override
@@ -3336,16 +2469,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String downloadSeasonEpisode(int season, int episode) {
-    return 'S$season:E$episode indir';
-  }
-
-  @override
-  String downloadEpisodeLabel(int episode) {
-    return 'E$episode indir';
-  }
-
-  @override
   String get continueLabel => 'Devam et';
 
   @override
@@ -3372,10 +2495,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notifyOnNewEpisodes => 'Yeni bölümlerde haber ver';
-
-  @override
-  String get allowNotificationsForAlerts =>
-      'Allow notifications in Android settings to receive alerts.';
 
   @override
   String get syncStatusScoreProgress => 'Durum, puan ve ilerlemeyi eşitle';
@@ -3406,10 +2525,6 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get thisSourceNeedsSpecialHeadersUsingBuiltIn =>
-      'Bu kaynak, harici oynatıcının gönderemeyeceği özel başlıklar istiyor — yerleşik oynatıcı kullanılıyor.';
 
   @override
   String timerMinutes(int count) {
@@ -3580,33 +2695,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pauseDownload => 'İndirmeyi duraklat';
 
   @override
-  String fromEpisode(int episode) {
-    return 'E$episode bölümünden';
-  }
-
-  @override
-  String episodeWithTitle(int number, String title) {
-    return 'E$number  ·  $title';
-  }
-
-  @override
   String episodeNumberShort(int number) {
     return 'E$number';
   }
 
   @override
-  String episodeRange(int first, int last) {
-    return 'E$first – E$last';
-  }
-
-  @override
   String episodeSemanticWithTitle(int number, String title) {
     return 'Bölüm $number, $title';
-  }
-
-  @override
-  String searchColon(String query) {
-    return 'Arama: $query';
   }
 
   @override
@@ -3619,17 +2714,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsTooltip => 'Ayarlar';
-
-  @override
-  String episodeCountWithRange(int count, String range) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bölüm',
-      one: '1 bölüm',
-    );
-    return '$_temp0 · $range';
-  }
 
   @override
   String get sourceTimedOut => 'Zaman aşımı';
@@ -3693,12 +2777,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signedIn => 'Oturum açıldı';
 
   @override
-  String get syncYourListNav => 'Listeni eşitle';
-
-  @override
-  String get sourceNavLabel => 'KAYNAK';
-
-  @override
   String get activeSourceHint => 'geçerli';
 
   @override
@@ -3724,37 +2802,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Okuduğun romanlar burada görünür, kaldığın yerden devam edebilesin.';
 
   @override
-  String episodeWatchedPct(int number, int percent) {
-    return 'Bölüm $number · % $percent izlendi';
-  }
-
-  @override
-  String percentWatched(int percent) {
-    return '% $percent izlendi';
-  }
-
-  @override
-  String addSourceFromProvidersHint(String content) {
-    return 'Sağlayıcılardan bir kaynak ekle, $content burada görünür.';
-  }
-
-  @override
-  String continueDotEpisode(int episode) {
-    return 'Devam et · E$episode';
-  }
-
-  @override
-  String sourceNameItemCount(String name, int count) {
-    return '$name  ·  $count';
-  }
-
-  @override
   String sourceCountBadge(String sourceName, int count) {
     return '$sourceName $count';
   }
-
-  @override
-  String get logOutQuestion => 'Çıkılsın mı?';
 
   @override
   String get contentShows => 'diziler';
@@ -3790,13 +2840,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sectionPlayer => 'Oynatıcı';
 
   @override
-  String get sectionGestures => 'Hareketler';
-
-  @override
   String get sectionCache => 'Önbellek';
-
-  @override
-  String get gestures => 'Hareketler';
 
   @override
   String get cache => 'Önbellek';
@@ -3820,9 +2864,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get display => 'Ekran';
 
   @override
-  String get appIcon => 'Uygulama simgesi';
-
-  @override
   String get splashStyle => 'Açılış';
 
   @override
@@ -3830,12 +2871,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get currentLocation => 'Geçerli konum';
-
-  @override
-  String get availableDrives => 'Kullanılabilir sürücüler';
-
-  @override
-  String get dataSection => 'Veri';
 
   @override
   String get modeLabel => 'Mod';
@@ -3857,12 +2892,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get upiIdCopied => 'UPI kimliği kopyalandı';
-
-  @override
-  String get upiIndia => 'UPI · Hindistan';
-
-  @override
   String get askBeforeJumpingSubtitle =>
       'Kaldığın yer dışında bir şey açmak, ilerlemeni bozmadan önce bakmayı teklif eder';
 
@@ -3871,30 +2900,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'İzledikçe AniList, MyAnimeList ve Simkl güncellenir. Kapalıyken bir diziyi elle de izleyebilirsin';
 
   @override
-  String get closeConfirmationAsk => 'Oynatıcıdan çıkmadan önce sor';
-
-  @override
-  String get closeConfirmationDirect => 'Hemen çık';
-
-  @override
-  String get closeConfirmationDoubleBack =>
-      'Çıkmak için geri tuşuna iki kez bas';
-
-  @override
   String get autoSkipFillerSubtitle =>
       'Sonraki bölüme geçerken filler\'ı atla (yalnızca anime)';
 
   @override
   String get playTrailersInHDSubtitle =>
       'Mümkün olduğunda 1080p\'ye kadar — yoksa standarta düşer. Daha fazla veri kullanır';
-
-  @override
-  String get nativeTvPlayerSubtitle =>
-      'Önerilir. Yalnızca eski oynatıcıyı tercih ediyorsan kapat';
-
-  @override
-  String get softwareAudioSubtitle =>
-      'Yalnızca Dolby/DTS sesi yoksa aç — bazı TV\'lerde kararsız olabilir';
 
   @override
   String get playerInfoOff => 'Kapalı';
@@ -3911,16 +2922,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tapToDownloadShaders => 'İndirmek için dokun (~0.8 MB)';
-
-  @override
-  String get noOtherVideoAppsFound =>
-      'Başka video uygulaması bulunamadı. MX Player, VLC, mpv, Just Player veya Next Player kur.';
-
-  @override
-  String get externalApp => 'Harici uygulama';
-
-  @override
-  String get noSubsResumeSuffix => ' ·  altyazı/kaldığı yer yok';
 
   @override
   String get pickWhatShowsOverVideo =>
@@ -3987,19 +2988,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Düğmelerde, etiketlerde, ilerlemede ve seçili öğelerde kullanılan vurgu rengi.';
 
   @override
-  String get appIconBlurb =>
-      'Ana ekranındaki simge. Simgeyi değiştirince Zangetsu kapanır — Android başlatıcı girdisini değiştirmeli.';
-
-  @override
-  String useTheIcon(String label) {
-    return '$label simgesi kullanılsın mı?';
-  }
-
-  @override
-  String get useTheIconBody =>
-      'Android yeni simgeyi uygulayabilsin diye Zangetsu kapanacak. Sonra ana ekranından yeniden aç.\n\nZangetsu bir klasörde ya da uygulama çubuğundaysa yeniden eklemen gerekebilir.';
-
-  @override
   String get animRise => 'Yüksel';
 
   @override
@@ -4030,15 +3018,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'GitHub\'da bir pull request aç, adın burada otomatik görünür.';
 
   @override
-  String get onThisDevice => 'Bu cihazda';
-
-  @override
   String get newDownloadsSaveHere =>
       'Yeni indirmeler buraya kaydedilir. Zaten tamamlanmış indirmeler yerinde kalır.';
-
-  @override
-  String get torrentsOffWifiBlurb =>
-      'Kapalı = torrentler yalnızca Wi-Fi\'de çalışır (mobil veriden tasarruf). Torrent yayınlamak çok veri harcar.';
 
   @override
   String get everyControlIsOnABar => 'Her kontrol bir çubukta.';
@@ -4077,21 +3058,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bulut yedeği başarısız. Çevrimiçi olduğunu denetle — hâlâ başarısızsa bulut yedeği deposu henüz kurulmamış olabilir.';
 
   @override
-  String get savedToDownloadsZangetsu =>
-      'İndirilenler › Zangetsu\'ya kaydedildi';
-
-  @override
   String restoreFailed(String error) {
     return 'Geri yükleme başarısız: $error';
   }
-
-  @override
-  String get noBackupFilesOnDevice =>
-      'Bu cihazda yedek dosyası bulunamadı. Önce bir tane kaydet ya da \"Buluttan geri yükle\"\'yi kullan.';
-
-  @override
-  String get backupScreenBlurb =>
-      'Kaynaklarını, listeni ve ayarlarını kaydet — cihazındaki bir dosyaya ya da Zangetsu hesabına. Geri yükleme yalnızca geri ekler; elinde olanları asla silmez.';
 
   @override
   String get includeInTheBackup => 'Yedeğe dahil et';
@@ -4124,57 +3093,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oynatıcı, altyazılar, kalite ve tercihler';
 
   @override
-  String lastCloudBackup(String when) {
-    return 'Son bulut yedeği: $when';
-  }
-
-  @override
   String get never => 'hiç';
-
-  @override
-  String restoredColon(String names) {
-    return 'Geri yüklendi: $names.';
-  }
-
-  @override
-  String couldnTReinstall(String failures) {
-    return 'Yeniden kurulamadı:\n$failures';
-  }
-
-  @override
-  String onLatestVersion(String versionSuffix) {
-    return 'En son sürümdesin$versionSuffix.';
-  }
-
-  @override
-  String get joinBetaUpdatesBody =>
-      'Sürüm öncesi derlemeleri erkenden alırsın. Kararsız olabilirler — biri takılırsa bunu kapat, bir sonraki güncellemede kararlı sürüme dönersin. İstediğin zaman ayrılabilirsin.';
 
   @override
   String get betaUpdateAvailable => 'Beta güncellemesi var';
 
   @override
   String get updateAvailable => 'Güncelleme var';
-
-  @override
-  String get startingInstaller => 'Kurulum sihirbazı başlatılıyor…';
-
-  @override
-  String get couldnTOpenInstaller =>
-      'Kurulum sihirbazı açılamadı. Sistem ayarlarında Zangetsu için \"Bilinmeyen uygulamaları yükle\"yi etkinleştir, sonra tekrar dene.';
-
-  @override
-  String get downloadFailedCheckConnection =>
-      'İndirme başarısız — bağlantını denetle ve tekrar dene.';
-
-  @override
-  String get libraryIsntSavedReconnect =>
-      'Kitaplığın henüz buluta kaydedilmedi, bu yüzden çıkınca bu cihazdan silinecek. Önce yedeklemek için yeniden bağlanılsın mı?';
-
-  @override
-  String sessionExpiredEnterPassword(String account) {
-    return 'Oturumun sona erdi. $account hesabına yeniden bağlanıp kitaplığını eşitlemek için şifreni gir.';
-  }
 
   @override
   String get yourAccount => 'hesabına';
@@ -4184,19 +3109,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get wrongPassword => 'Yanlış şifre';
-
-  @override
-  String trackersSynced(String list) {
-    return 'İzleyiciler eşitlendi: $list';
-  }
-
-  @override
-  String signInOnDevice(String device) {
-    return '$device üzerinde oturum açılsın mı?';
-  }
-
-  @override
-  String get thisTV => 'bu TV';
 
   @override
   String get announcements => 'Duyurular';
@@ -4212,38 +3124,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hostBadge => 'EV SAHİBİ';
 
   @override
-  String controlGivenTo(String name) {
-    return 'Kontrol $name kişisine verildi';
-  }
-
-  @override
-  String get youReTheHost => 'Ev sahibisin';
-
-  @override
-  String couldnTCreateParty(String error) {
-    return 'Parti oluşturulamadı: $error';
-  }
-
-  @override
-  String get series => 'Diziler';
-
-  @override
   String get movie => 'Film';
-
-  @override
-  String epWithTime(String episode, String time) {
-    return 'B $episode · $time';
-  }
-
-  @override
-  String chooseChapterSemantic(String title, String subtitle) {
-    return '$title, $subtitle. Bölüm seç';
-  }
-
-  @override
-  String chapterProgress(int current, int total) {
-    return 'Bölüm $current / $total';
-  }
 
   @override
   String chapterNumber(int number) {
@@ -4254,22 +3135,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String activeSourceColon(String name) {
     return 'Etkin kaynak: $name';
   }
-
-  @override
-  String settingsSemantic(String name) {
-    return '$name, ayarlar';
-  }
-
-  @override
-  String get enterTheCodeShownOnTV => 'TV\'nde gösterilen kodu gir.';
-
-  @override
-  String get codeNotFoundExpired =>
-      'Bu kod bulunamadı — süresi dolmuş olabilir.';
-
-  @override
-  String get alsoSendTrackers =>
-      'İzleyicilerini de gönder (AniList, MyAnimeList, Simkl)';
 
   @override
   String get scrollRowsOrSearch =>
@@ -4309,13 +3174,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ayarlar → İndirilenler — istediğin zaman çevrimdışı izle.';
 
   @override
-  String get resetPasswordBody =>
-      'Hesabının e-postasını gir, yeni bir şifre belirlemek için bağlantı gönderelim.';
-
-  @override
-  String get couldnTSignIn => 'Oturum açılamadı';
-
-  @override
   String get aniyomi => 'Aniyomi';
 
   @override
@@ -4329,11 +3187,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cloudStream => 'CloudStream';
-
-  @override
-  String installedCount(int count) {
-    return '$count kurulu';
-  }
 
   @override
   String installedName(String name) {
@@ -4396,11 +3249,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String updateNameToVersion(String name, String version) {
-    return '$name, v$version sürümüne güncelle';
-  }
-
-  @override
   String updateArrowVersion(String version) {
     return 'Güncelle → v$version';
   }
@@ -4427,16 +3275,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get repoUrl => 'Depo URL\'si';
 
   @override
-  String get repoUrlHint => 'https://.../repo.json';
-
-  @override
   String get repoUrlOrShortcodeHint => 'Depo URL\'si veya kısa kod';
 
   @override
   String get customNameOptional => 'Özel ad (isteğe bağlı)';
-
-  @override
-  String get leaveBlankToUseRepo => 'Depoyu kullanmak için boş bırak';
 
   @override
   String get alreadyInstalledSourcesStay =>
@@ -4472,28 +3314,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notUsable => 'Kullanılamıyor';
 
   @override
-  String get openThisSource => 'Bu kaynağı aç';
-
-  @override
-  String nameRemovedFromSearch(String name) {
-    return '$name aramadan çıkarıldı';
-  }
-
-  @override
-  String connectLabel(String label) {
-    return '$label bağla';
-  }
-
-  @override
-  String scanToLogInWith(String label) {
-    return 'Tarayıcında $label ile oturum açmak için\ntara';
-  }
-
-  @override
   String get anilist => 'AniList';
-
-  @override
-  String get myAnimeList => 'MyAnimeList';
 
   @override
   String get simkl => 'Simkl';
@@ -4514,109 +3335,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enabled => 'Açık';
 
   @override
-  String get disabled => 'Kapalı';
-
-  @override
-  String sourcesCount(int count) {
-    return '$count kaynak';
-  }
-
-  @override
-  String removeRepoSemantic(String name) {
-    return '$name, depoyu kaldır';
-  }
-
-  @override
-  String repoDisplaySemantic(String name) {
-    return '$name, ';
-  }
-
-  @override
-  String entryInstalledSemantic(String name, String state) {
-    return '$name, $state';
-  }
-
-  @override
-  String repoSourcesCount(String name, int count) {
-    return '$name, $count kaynak';
-  }
-
-  @override
-  String repoRefreshSemantic(String name) {
-    return '$name, yenile';
-  }
-
-  @override
-  String repoUpdateAllSemantic(String name, int count) {
-    return '$name, tümünü güncelle ($count)';
-  }
-
-  @override
-  String repoRemoveSemantic(String name) {
-    return '$name, çıkar';
-  }
-
-  @override
-  String sourceUpdateSemantic(String name) {
-    return '$name, güncelle';
-  }
-
-  @override
-  String sourceUninstallSemantic(String name) {
-    return '$name, kaldır';
-  }
-
-  @override
-  String sourceInstallSemantic(String name) {
-    return '$name, kur';
-  }
-
-  @override
-  String sourceSettingsSemantic(String name) {
-    return '$name, ayarlar';
-  }
-
-  @override
-  String sourceRemoveSemantic(String name) {
-    return '$name, çıkar';
-  }
-
-  @override
-  String sourceEnabledSemantic(String name, String state) {
-    return '$name, $state';
-  }
-
-  @override
-  String titleInstalledCount(String title, int count) {
-    return '$title, $count kurulu';
-  }
-
-  @override
-  String titleCheckUpdatesSemantic(String title) {
-    return '$title, güncellemeleri denetle';
-  }
-
-  @override
-  String titleRemoveRepoSemantic(String title) {
-    return '$title, depoyu kaldır';
-  }
-
-  @override
-  String titleApplyUpdatesSemantic(String title, String what) {
-    return '$title, $what uygula';
-  }
-
-  @override
   String get oneUpdate => '1 güncelleme';
 
   @override
   String nUpdates(int count) {
     return '$count güncelleme';
-  }
-
-  @override
-  String percentRead(int percent) {
-    return '% $percent okundu';
   }
 
   @override
@@ -4763,21 +3486,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceFallback => 'Kaynak';
 
   @override
-  String get expandAll => 'Tümünü genişlet';
-
-  @override
-  String downloadedSummary(int count, String size) {
-    return '$count indirildi · $size';
-  }
-
-  @override
   String ofTotalDownloaded(int done, int total) {
     return '$done / $total';
-  }
-
-  @override
-  String episodesDownloadedOfTotal(int done, int total) {
-    return '$total bölümden $done tanesi indirildi';
   }
 
   @override
@@ -4993,19 +3703,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduleLive => '● CANLI';
 
   @override
-  String get scheduleSoon => 'Yakında';
-
-  @override
-  String scheduleInHours(int hours) {
-    return '$hours saat içinde';
-  }
-
-  @override
-  String scheduleInDays(int days) {
-    return '$days gün içinde';
-  }
-
-  @override
   String scheduleCountDot(int count, String noun) {
     return '· $count $noun';
   }
@@ -5032,17 +3729,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String extensionCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count eklenti',
-      one: '1 eklenti',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get pasteRepoBaseUrlMihon =>
       'Deponun temel URL\'sini yapıştır — uygulama dizin dosyasını kendisi bulur. Doğrudan index.pb ya da index.json bağlantısı da olur.';
 
@@ -5051,16 +3737,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Deponun temel URL\'sini yapıştır — uygulama \"/index.min.json\" dosyasını otomatik olarak ekler.';
 
   @override
-  String get pasteRepoBaseUrlAniyomiTv =>
-      'Depo temel URL\'sini yapıştır — uygulama \"/index.min.json\" dosyasını otomatik olarak ekler.';
-
-  @override
   String get pasteRepoIndexJsonUrl =>
       'Deponun index.json URL\'sini yapıştır — depodaki her kaynağı listeleyen JSON dosyası, tek bir sağlayıcı .js URL\'si değil.';
-
-  @override
-  String get pasteRepoIndexJsonUrlShort =>
-      'Deponun index.json URL\'sini yapıştır.';
 
   @override
   String get pasteCloudStreamRepoUrlFull =>
@@ -5085,17 +3763,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get repoAdded => 'Depo eklendi.';
 
   @override
-  String repoAddedWithSources(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'kaynak',
-      one: 'kaynak',
-    );
-    return 'Depo eklendi — $count $_temp0';
-  }
-
-  @override
   String repoAddedWithSourcesAvailable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5118,13 +3785,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enterManifestUrl => 'Bir manifest URL\'si gir.';
 
   @override
-  String get approve => 'Onayla';
-
-  @override
   String get changePhoto => 'Fotoğrafı değiştir';
-
-  @override
-  String get typingIsAPain => 'Yazmak zor mu?';
 
   @override
   String get dontHaveAnAccount => 'Hesabın yok mu?';
@@ -5137,26 +3798,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sıfırlama bağlantısı gönderildi — e-postana (ve spam) bak.';
 
   @override
-  String get codeExpired => 'Kodun süresi doldu';
-
-  @override
   String get somethingWentWrong => 'Bir şeyler ters gitti';
-
-  @override
-  String get pairingCodeTimedOut => 'Eşleme kodunun süresi doldu. Yenisini al.';
-
-  @override
-  String get couldntStartPairing =>
-      'Eşleme başlatılamadı — bağlantını denetle.';
-
-  @override
-  String get approvalFailed => 'Onay başarısız. Tekrar dene.';
-
-  @override
-  String get pickAtLeastOneTracker => 'En az bir bağlı izleyici seç.';
-
-  @override
-  String get sendFailedTryAgain => 'Gönderme başarısız. Tekrar dene.';
 
   @override
   String get signUpFailed => 'Kayıt başarısız';
@@ -5172,26 +3814,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get couldntUpdatePhoto => 'Fotoğraf güncellenemedi';
-
-  @override
-  String welcomeToApp(String appName) {
-    return '$appName uygulamasına hoş geldin';
-  }
-
-  @override
-  String onboardingTvSubtitle(String appName) {
-    return '$appName hiç kaynakla gelmez — kendi kaynaklarını ekle. İstediğin zaman Ayarlar → Sağlayıcılar\'dan bir depo ekleyip ne kuracağına karar ver.';
-  }
-
-  @override
-  String get onboardingPickEcosystem =>
-      'Bir ekosistem seç — Yayın, Manga veya Roman';
-
-  @override
-  String get onboardingAddRepository => 'Depoyu URL\'sini yapıştırarak ekle';
-
-  @override
-  String get onboardingBrowseAndInstall => 'İçinde gez ve istediğini kur';
 
   @override
   String get providersWaitingInSettings =>
@@ -5251,11 +3873,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String noCloudStreamReposAddedYetPress(String add) {
-    return 'Henüz CloudStream deposu eklenmedi.\nDepo eklemek için $add öğesine bas.';
-  }
-
-  @override
   String noProvidersMatchQuery(String query) {
     return '\"$query\" ile eşleşen sağlayıcı yok.';
   }
@@ -5268,11 +3885,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String noReposAddedYetTap(String add) {
     return 'Henüz depo eklenmedi.\nDepo eklemek için $add öğesine dokun.';
-  }
-
-  @override
-  String noReposAddedYetPress(String add) {
-    return 'Henüz depo eklenmedi.\nDepo eklemek için $add öğesine bas.';
   }
 
   @override
@@ -5324,16 +3936,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rendererAutoRecommended => 'Otomatik (önerilir)';
 
   @override
-  String get rendererGpuStandard => 'GPU — standart işleyici';
-
-  @override
-  String get rendererGpuNextExperimental => 'GPU Next — Vulkan, deneysel';
-
-  @override
-  String get rendererMediacodecEmbed =>
-      'MediaCodec Embed — siyah videoyu düzeltir';
-
-  @override
   String get shaderStyleSharpenClean => 'Keskinleştir — temiz 1080p kaynaklar';
 
   @override
@@ -5361,13 +3963,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get closeConfirmExitImmediatelyLabel => 'Doğrudan kapat — hemen çık';
 
   @override
-  String get zMode => 'Z Mode';
-
-  @override
-  String get zModeSubtitle =>
-      'AniList ve TMDB\'de göz at, kendi kaynaklarından oynat';
-
-  @override
   String get metadata => 'Meta veri';
 
   @override
@@ -5390,9 +3985,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Listelerini eşitlemek için İzleyiciler\'den MyAnimeList\'e giriş yap';
 
   @override
-  String get zModeExperimental => 'Deneysel';
-
-  @override
   String get modeAnime => 'Anime';
 
   @override
@@ -5412,9 +4004,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get checkedTopSources =>
       'En çok kullandığın kaynaklar denetlendi — hiçbirinde yoktu';
-
-  @override
-  String get pickTheRightTitle => 'Doğru başlığı seç';
 
   @override
   String get searchThisSource => 'Bu kaynakta ara';
@@ -5447,11 +4036,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String nothingOnSource(String name) {
-    return '$name üzerinde hiçbir şey yok';
-  }
-
-  @override
   String get sourceMayNotCarryIt =>
       'Bu kaynak taşıyor olmayabilir. Başka bir kaynak dene.';
 
@@ -5472,15 +4056,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get listKindNovel => 'Roman';
-
-  @override
-  String get listKindAnimeDesc => 'İzleniyor, tamamlandı, planlanıyor';
-
-  @override
-  String get listKindMangaDesc => 'Okunuyor, tamamlandı, planlanıyor';
-
-  @override
-  String get listKindNovelDesc => 'Bu hesaptaki hafif romanlar';
 
   @override
   String get sortPopularity => 'Popüler';
@@ -5533,9 +4108,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get enableAdultCatalogueBody =>
       'Arama ve göz atma, meta veri sağlayıcından 18+ başlıklar döndürebilir. Simkl\'da böyle bir ayar yoktur ve etkilenmez.';
-
-  @override
-  String get adultOnly => 'Yetişkin';
 
   @override
   String get yourSavedAnimeList => 'Kaydettiğin anime listesi';
@@ -5598,13 +4170,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get export => 'Dışa aktar';
-
-  @override
-  String get keepDownloadsPrivate => 'İndirilenleri gizli tut';
-
-  @override
-  String get keepDownloadsPrivateSubtitle =>
-      'Yeni video indirmeleri İndirilenler klasörü yerine Zangetsu içinde kalır. Zangetsu\'yu kaldırdığında silinirler. Kitap bölümleri ve dışa aktarmalar etkilenmez.';
 
   @override
   String get mangaPageTranslationTitle => 'Translate page';
@@ -5757,24 +4322,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mangaTranslationNoLanguageMatch => 'No matching languages';
 
   @override
-  String get mangaTranslationAppearance => 'Manga translation appearance';
-
-  @override
-  String get mangaTranslationAppearanceSubtitle =>
-      'Text size, text colour and background';
-
-  @override
-  String get mangaTranslationBackgroundColour => 'Background colour';
-
-  @override
   String get mangaTranslationBackgroundOpacity => 'Background opacity';
-
-  @override
-  String get mangaTranslationPreview => 'Translation preview';
-
-  @override
-  String get mangaTranslationAppearanceFitNote =>
-      'Long text may scale down to stay inside its detected area and avoid overlap.';
 
   @override
   String get mangaTranslationShowOriginal => 'Show original page';
@@ -5783,58 +4331,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mangaTranslationShowTranslations => 'Show translations';
 
   @override
-  String get androidPlayerCache => 'Android player cache';
-
-  @override
-  String get androidPlayerCacheSummary => 'Optional memory and storage caching';
-
-  @override
-  String get androidPlayerCacheNote =>
-      'Normal buffering is automatic; extra cache is separate. Applies to direct video streams in the experimental Android player. HLS/DASH keep their current buffering. Changes apply when you open the player again.';
-
-  @override
-  String get androidNativeCache =>
-      'Android Player Native Memory (Experimental)';
-
-  @override
-  String get androidNativeCacheDescription =>
-      'Keep playback buffers in native memory instead of the Java heap, so large files can buffer further without memory pressure. Use more RAM.';
-
-  @override
-  String get androidNativeCacheUnavailable =>
-      'Native memory caching is unavailable on this device.';
-
-  @override
-  String get androidDiskCache => 'VOD Disk Cache';
-
-  @override
-  String get androidDiskCacheDescription =>
-      'Save the current progressive stream to disk. Seek-back stays instant past the memory buffer and short network drops keep playing. HLS and DASH are not cached.';
-
-  @override
-  String get androidCacheClear => 'Clear playback cache';
-
-  @override
-  String get androidCacheClearBusy =>
-      'Close the Android player before clearing its playback cache.';
-
-  @override
-  String get androidCacheUnavailable =>
-      'Could not read the playback cache. Try opening this page again.';
-
-  @override
-  String get autoPlayerFallback => 'Auto-switch player';
-
-  @override
-  String get autoPlayerFallbackDescription =>
-      'Experimental · Retry failed playback';
-
-  @override
   String get ambientPlayer => 'Ambient player screen';
-
-  @override
-  String get ambientPlayerDescription =>
-      'Tinted glow behind the portrait player, matched to the video';
 
   @override
   String get portraitVideoEdgeToEdge => 'Edge-to-edge portrait video';
@@ -5893,72 +4390,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get customPosterSurfaceDetails =>
       'Ayrıntı ekranı (Öneriler, İlişkiler)';
-
-  @override
-  String get customBuffer => 'Özel Oynatma Arabellekleri';
-
-  @override
-  String get customBufferSummaryOn => 'Açık — kendi değerlerin';
-
-  @override
-  String get customBufferSummaryOff => 'Kapalı — varsayılan arabellek';
-
-  @override
-  String get customBufferDescription =>
-      'Oynatıcı arabelleğini geçersiz kıl. Kapalıyken oynatıcı normal arabelleğini kullanır.';
-
-  @override
-  String get customBufferWarning =>
-      'Bu değerler, oynatmadan önce ve oynatma sırasında ne kadar arabelleğe alındığını değiştirir. Çok küçük bir değer takılmalara, çok büyük bir değer daha fazla bellek kullanımına yol açabilir.';
-
-  @override
-  String get customBufMin => 'En Az Arabellek';
-
-  @override
-  String get customBufMax => 'En Çok Arabellek';
-
-  @override
-  String get customBufStart => 'Başlangıç Arabelleği';
-
-  @override
-  String get customBufRebuffer => 'Takılma Sonrası Arabellek';
-
-  @override
-  String get customBufBack => 'Geri Arabellek';
-
-  @override
-  String get customBufMemory => 'Hedef Arabellek Boyutu';
-
-  @override
-  String get customBufNote =>
-      'Başlangıç arabelleği ve takılma sonrası arabellek Android oynatıcısı için geçerlidir. mpv oynatıcısı en çok arabelleği ve bellek sınırını kullanır.';
-
-  @override
-  String get bufferAndCache => 'Arabellek ve önbellek';
-
-  @override
-  String get bufferAndCacheSummary =>
-      'Bellek, arabelleğe alma ve disk önbelleği';
-
-  @override
-  String get bufferSectionMemory => 'Bellek önbelleği';
-
-  @override
-  String get bufferSectionBuffer => 'Arabellek';
-
-  @override
-  String get bufferSectionDisk => 'Disk önbelleği';
-
-  @override
-  String bufferMemoryInfo(String gb, String mb) {
-    return 'Cihaz belleği: $gb GB. Güvenli arabellek sınırı: $mb MB.';
-  }
-
-  @override
-  String get bufferCacheSize => 'Önbellek Boyutu';
-
-  @override
-  String get bufferResetDefaults => 'Varsayılanlara sıfırla';
 
   @override
   String get noChaptersAvailableFromThisSource =>
@@ -6224,15 +4655,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get clearAllNotificationsMessage =>
       'Bu, bu listedeki tüm bildirimleri kalıcı olarak kaldırır. Abone olduğun diziler kalır.';
-
-  @override
-  String installSourceForAlerts(String source) {
-    return 'Uyarı almak için $source yükle';
-  }
-
-  @override
-  String get installShowSourceForAlerts =>
-      'Uyarı almak için bu dizinin kaynağını yükle';
 
   @override
   String get catalogue => 'Catalogue';
@@ -6755,9 +5177,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get filterChapters => 'Filter chapters';
-
-  @override
   String noChaptersMatchQuery(String query) {
     return 'No chapters match \"$query\"';
   }
@@ -6821,11 +5240,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shareViaWindows => 'Share via Windows';
-
-  @override
-  String sourceDoesntHaveTitle(String source) {
-    return '$source doesn\'t have this title';
-  }
 
   @override
   String get deleteDownloadQuestion => 'Delete download?';
@@ -7159,11 +5573,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String plusNMore(int count) {
     return '+$count more';
-  }
-
-  @override
-  String refreshWithKeys(String keys) {
-    return 'Refresh ($keys)';
   }
 
   @override
@@ -8095,12 +6504,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get keyboardSection => 'Keyboard';
 
   @override
-  String get collapseSidebar => 'Collapse sidebar';
-
-  @override
-  String get expandSidebar => 'Expand sidebar';
-
-  @override
   String get syncingListProgress => 'Syncing your list and progress…';
 
   @override
@@ -8317,12 +6720,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openTheShowPage => 'Open the show page';
 
   @override
-  String get fullPlayer => 'Full player';
-
-  @override
-  String get fullPlayerDoubleClick => 'Full player · double-click';
-
-  @override
   String get theatreMode => 'Theatre mode';
 
   @override
@@ -8371,9 +6768,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get windowsUpdatesSubtitle =>
       'Opens the latest Windows build changes on GitHub';
-
-  @override
-  String get playerOpensIn => 'Player opens in';
 
   @override
   String get playDownloadedCopyIfFails =>
@@ -8448,11 +6842,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get desktopEcosystemLabel => 'Ecosystem';
 
   @override
-  String desktopOpenEcosystemManager(Object ecosystem) {
-    return 'Open $ecosystem manager';
-  }
-
-  @override
   String desktopOpenEcosystemManagerMenu(Object ecosystem) {
     return 'Open $ecosystem manager…';
   }
@@ -8468,9 +6857,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get desktopAllEcosystemsMenu => 'All ecosystems…';
 
   @override
-  String get desktopSearchThisRepository => 'Search this repository';
-
-  @override
   String get desktopSearchTitlesInSources => 'Search titles in these sources';
 
   @override
@@ -8482,9 +6868,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String desktopPopularOn(Object source) {
     return 'Popular on $source';
   }
-
-  @override
-  String get desktopCouldntLoadRepository => 'Couldn\'t load this repository.';
 
   @override
   String get playerHardwareDecodeRetrying =>
@@ -8653,4 +7036,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String zSrcInstalledOfTotal(int installed, int total) {
     return '$total kaynaktan $installed tanesi yüklü';
   }
+
+  @override
+  String get listIdleAutoMoveTitle => 'Move idle titles automatically';
+
+  @override
+  String get listIdleAutoMoveSubtitle =>
+      'Watching or Reading titles with no progress move to Paused, then to Dropped. Trackers are updated too, with Undo.';
+
+  @override
+  String get listIdleGroup => 'My List';
+
+  @override
+  String get listIdlePauseAfter => 'Move to Paused after';
+
+  @override
+  String get listIdleDropAfter => 'Move to Dropped after';
+
+  @override
+  String get listIdlePauseUnit => 'days without progress';
+
+  @override
+  String get listIdleDropUnit => 'more days in Paused';
 }

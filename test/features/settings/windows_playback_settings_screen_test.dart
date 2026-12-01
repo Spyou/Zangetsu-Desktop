@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/playback/playback_prefs.dart';
 import 'package:watch_app/core/ui/desktop_settings_surface.dart';
 import 'package:watch_app/core/ui/subtitle_language_picker.dart';
@@ -34,9 +33,7 @@ void main() {
     Hive.init(tmp.path);
     // In-memory box: writes complete inside the fake-async test zone.
     await Hive.openBox(PlaybackPrefs.boxName, bytes: Uint8List(0));
-    GetIt.instance
-      ..registerSingleton<AppMode>(AppMode(isTv: false))
-      ..registerSingleton<PlaybackPrefs>(PlaybackPrefs());
+    GetIt.instance.registerSingleton<PlaybackPrefs>(PlaybackPrefs());
   });
 
   tearDown(() async {

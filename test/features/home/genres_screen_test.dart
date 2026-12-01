@@ -54,7 +54,7 @@ class _FakeMetaRepo implements MetadataRepository {
 
 /// Counts pushes so navigation can be asserted WITHOUT pumping, which matters:
 /// letting the route build would drag in the whole SearchScreen dependency
-/// graph (AppMode, SearchPrefs, …) and the test would be about GetIt setup
+/// graph (SearchPrefs, …) and the test would be about GetIt setup
 /// rather than about the guard.
 class _Pushes extends NavigatorObserver {
   int count = 0;

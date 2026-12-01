@@ -507,6 +507,17 @@ class DesktopCloudStream {
     return hash.toRadixString(16);
   }
 
+  /// Whether a plugin's internal name is safe to use as part of its file
+  /// name. Letters, digits, `_`, `.` and `-` are allowed, and so are spaces
+  /// inside the name: some repos name plugins with spaces (NivinCNC's
+  /// "CNC Verse"), and Windows file names allow them. Path separators, `..`
+  /// and a leading or trailing space or dot (which Windows strips from file
+  /// names) are still refused.
+  @visibleForTesting
+  static bool isSafePluginName(String name) =>
+      RegExp(r'^[a-zA-Z0-9_.-]([a-zA-Z0-9_. -]*[a-zA-Z0-9_-])?$').hasMatch(name) &&
+      !name.contains('..');
+
   /// Serializes storage mutations while allowing work after a failed mutation.
   Future<T> _serial<T>(Future<T> Function() action) {
     final result = _mutation.then((_) => action());
@@ -522,7 +533,7 @@ class DesktopCloudStream {
   Future<List<dynamic>> _install(Map<String, dynamic> args) async {
     final engine = await _ready();
     final name = '${args['internalName']}';
-    if (!RegExp(r'^[a-zA-Z0-9_.-]+$').hasMatch(name)) {
+    if (!isSafePluginName(name)) {
       throw const FormatException('Invalid extension filename.');
     }
     final repo = '${args['repoUrl'] ?? ''}';

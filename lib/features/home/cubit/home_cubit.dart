@@ -421,7 +421,7 @@ class HomeCubit extends Cubit<HomeState> {
     Tracker? tracker,
   ) {
     // Windows is never in TV mode.
-    final rowSections = providerRowSections(sections, isTv: false);
+    final rowSections = providerRowSections(sections);
     final withTrackerRows = kind != null;
     final layoutKey = _layoutKey;
     final withRail = streamingRailForLayout(layoutKey);

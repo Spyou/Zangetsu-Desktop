@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/anilist/anilist_service.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_reveal.dart';
 import 'package:watch_app/core/download/download_prefs.dart';
 import 'package:watch_app/core/logging/app_logger.dart';
@@ -40,7 +39,7 @@ class _SignedOutAuthCubit extends AuthCubit {
   }
 }
 
-// ── Minimal stubs (mirrors settings_screen_tv_test.dart / AppMode wiring) ────
+// ── Minimal stubs ────
 
 class _StubSearchPrefs extends SearchPrefs {
   @override
@@ -201,7 +200,6 @@ void main() {
     final sl = GetIt.instance;
     sl.registerSingleton<NavPrefs>(NavPrefs());
     sl
-      ..registerSingleton<AppMode>(AppMode(isTv: false))
       ..registerSingleton<SearchPrefs>(_StubSearchPrefs())
       ..registerSingleton<ProviderRegistry>(_StubProviderRegistry())
       ..registerSingleton<AniListService>(_StubAniList())
@@ -257,12 +255,6 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
-
-  test('Android Player uses its shipping label', () {
-    final l10n = lookupAppLocalizations(const Locale('en'));
-
-    expect(l10n.androidPlayer, 'Android Player');
-  });
 
   group('sync library partial failure message', () {
     test('names what synced, what failed and how to retry', () {

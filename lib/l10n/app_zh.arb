@@ -11,13 +11,11 @@
 	"done": "完成",
 	"next": "下一步",
 	"back": "返回",
-	"edit": "编辑",
 	"delete": "删除",
 	"share": "分享",
 	"copy": "复制",
 	"play": "播放",
 	"pause": "暂停",
-	"yes": "是",
 	"no": "不",
 	"all": "全部",
 	"none": "无",
@@ -52,7 +50,6 @@
 	"tryAgain": "再试一次",
 	"showDetails": "显示详情",
 	"hideDetails": "隐藏详情",
-	"notNow": "暂不",
 	"change": "更改",
 	"go": "前往",
 	"read": "阅读",
@@ -67,7 +64,6 @@
 	"selected": "已选",
 	"loading": "加载中…",
 	"searching": "搜索中",
-	"searchingEllipsis": "搜索中…",
 	"downloading": "下载中…",
 	"updating": "更新中…",
 	"testing": "测试中…",
@@ -117,9 +113,7 @@
 	"settingsSectionAdvancedSummary": "DNS、隐私、日志",
 	"settingsSectionAboutSummary": "更新、支持、版本",
 	"couldNotExportLogs": "无法导出日志",
-	"logsShareSubject": "Zangetsu 日志",
 	"signInSubtitle": "同步列表、历史和继续观看",
-	"signInSubtitleTv": "同步列表和继续观看",
 	"connections": "关联账号",
 	"discord": "不和谐",
 	"discordSubtitle": "Rich Presence — 显示正在观看",
@@ -134,21 +128,9 @@
 	"backupAndRestore": "备份与还原",
 	"backupAndRestoreSubtitle": "保存来源、列表和设置",
 	"providers": "扩展",
-	"providersEnabledCount": "已启用 {count} 个",
-	"@providersEnabledCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"activeSource": "当前来源",
 	"sourceHealth": "来源状态",
 	"sourceHealthSubtitle": "测试哪些来源可用",
-	"sourceUpdates": "来源更新",
-	"sourceUpdatesSubtitle": "已安装来源有更新时通知",
 	"autoUpdateExtensions": "自动更新扩展",
-	"autoUpdateExtensionsSubtitle": "启动时自动更新已安装来源",
 	"playback": "播放",
 	"playbackSubtitle": "画质、自动播放、速度",
 	"reader": "阅读器",
@@ -157,44 +139,18 @@
 	"historySubtitle": "看过的作品",
 	"downloads": "下载",
 	"downloadsSubtitle": "管理已下载的剧集",
-	"downloadsSubtitleTv": "离线观看",
 	"storage": "存储",
 	"storageSubtitle": "管理应用占用空间",
-	"torrents": "种子",
-	"torrentsSubtitle": "串流与流量设置",
 	"appearance": "外观",
-	"appearanceSubtitle": "强调色、海报角标",
 	"searchLayout": "搜索布局",
-	"searchLayoutSubtitle": "跨来源结果的展示方式",
-	"searchLayoutBlurb": "跨来源结果的展示方式。纵向＝每个来源一个网格；横向＝每个来源一行可滚动列表。",
 	"searchLayoutVertical": "纵向（网格）",
 	"searchLayoutHorizontal": "横向（行）",
-	"batchDownloadStyle": "批量下载样式",
-	"batchDownloadStyleSubtitle": "多集下载面板的外观",
-	"batchDownloadStyleBlurb": "下载整季时显示的面板。下载内容完全相同，只是选择界面不同。",
-	"batchDownloadClassic": "经典",
-	"batchDownloadClassicBlurb": "带每集缩略图网格的完整面板。",
-	"batchDownloadMinimal": "最小",
-	"batchDownloadMinimalBlurb": "用数字滚轮选择要下载的集数。",
 	"notifications": "通知",
-	"notificationsSubtitle": "已订阅作品的新剧集提醒",
-	"dns": "DNS",
-	"dnsSubtitle": "绕过 CS 来源的 ISP 封锁",
-	"dnsBlurb": "用于 CloudStream 来源的加密 DNS，有助于绕过 ISP 封锁。关＝使用普通连接。",
-	"dnsOffTvSubtitle": "关 · 绕过 CS 来源的 ISP 封锁",
 	"privacy": "隐私",
 	"privacySubtitle": "NSFW 来源",
 	"shareLogs": "分享日志",
 	"shareLogsSubtitle": "发送诊断日志以协助排查问题",
 	"about": "关于",
-	"versionLabel": "v{version}",
-	"@versionLabel": {
-		"placeholders": {
-			"version": {
-				"type": "String"
-			}
-		}
-	},
 	"contributors": "贡献者",
 	"website": "网站",
 	"communityChat": "社区聊天",
@@ -203,24 +159,16 @@
 	"howItWorks": "使用方法",
 	"howItWorksSubtitle": "新用户快速指南",
 	"checkForUpdates": "检查更新",
-	"checkForUpdatesSubtitle": "从 GitHub 获取最新版本",
 	"checkingForUpdates": "正在检查更新…",
-	"betaUpdates": "测试版更新",
-	"betaUpdatesSubtitle": "提前获取预发布版本 — 可能不稳定",
 	"supportTheApp": "支持应用",
 	"buyMeACoffee": "请我喝杯咖啡",
 	"leadDeveloper": "首席开发者",
-	"addCloudStreamRepository": "添加 CloudStream 仓库",
-	"installCloudStreamSources": "安装 CloudStream 来源",
 	"connectionsTvSubtitle": "AniList、MyAnimeList、Simkl",
 	"profile": "个人资料",
-	"changeProfile": "切换个人资料？",
-	"chooseWhoIsWatching": "选择观看者。",
 	"home": "首页",
 	"myList": "我的列表",
 	"schedule": "日程",
 	"pressBackAgainToExit": "再按一次返回键退出",
-	"pressBackAgainToExitTv": "再按一次返回退出",
 	"selectSource": "选择来源",
 	"accentWallpaper": "壁纸",
 	"accentCoral": "珊瑚",
@@ -232,31 +180,7 @@
 	"accentCyan": "青色",
 	"accentCrimson": "深红",
 	"shaderOff": "关",
-	"shaderOffDesc": "不增强",
-	"shaderSharpen": "锐化",
-	"shaderSharpenDesc": "恢复细节 — 适合清晰片源",
-	"shaderDeblur": "去模糊",
-	"shaderDeblurDesc": "柔和还原 — 适合模糊片源",
-	"shaderDenoise": "降噪",
-	"shaderDenoiseDesc": "去除噪点 — 适合压缩片源",
-	"shaderTierHigh": "高端 GPU",
-	"shaderTierHighDesc": "较重的 VL 超分 + HQ 缩放 — 需要强劲 GPU",
-	"shaderTierMid": "中端 GPU",
-	"shaderTierMidDesc": "轻度超分 + 去色带 — 多数手机可流畅运行",
-	"playerInfoResolution": "分辨率",
 	"playerInfoSource": "来源",
-	"playerInfoQuality": "画质",
-	"playerInfoVideoCodec": "视频编码",
-	"playerInfoAudioCodec": "音频编码",
-	"playerInfoFrameRate": "帧率",
-	"playerInfoVideoBitrate": "视频比特率",
-	"playerInfoBuffer": "缓冲",
-	"playerInfoDroppedFrames": "丢帧",
-	"playerInfoDecoder": "解码器",
-	"playerInfoSpeed": "速度",
-	"playerInfoAudioTrack": "音轨",
-	"playerInfoSubtitleTrack": "字幕轨",
-	"playerInfoAudioBoost": "音频增强",
 	"statusPlanToWatch": "计划观看",
 	"statusWatching": "正在观看",
 	"statusCompleted": "已看完",
@@ -305,7 +229,6 @@
 	"titleLanguageNative": "原文",
 	"homeRowsLayout": "正在编辑",
 	"homeRows": "自定义主页",
-	"homeRowsSubtitle": "选择主页上显示的内容",
 	"homeRowsFromYourLists": "来自你的列表",
 	"homeRowsDiscover": "发现",
 	"homeRowsHelp": "拖动可重新排序。关闭开关即可隐藏该行。",
@@ -386,15 +309,10 @@
 	"paged": "分页",
 	"vertical": "垂直的",
 	"tapZonesReset": "已重置点按区域",
-	"noUPIAppFoundUPIIDCopiedPasteItInYourUPIApp": "未找到 UPI 应用 — 已复制 UPI ID，请粘贴到你的 UPI 应用中",
-	"donateWithPayPal": "通过 PayPal 捐赠",
-	"payViaUPI": "通过 UPI 支付",
-	"copyUPIID": "复制 UPI ID",
 	"readingMode": "阅读模式",
 	"fit": "适应",
 	"background": "背景",
 	"colourFilter": "颜色滤镜",
-	"orientationLock": "锁定方向",
 	"doublePageLandscape": "双页（横屏）",
 	"pairFacingPagesInALandscapeSpread": "横屏时将相对页配对成跨页",
 	"cropBorders": "裁剪边距",
@@ -402,7 +320,6 @@
 	"preloadPages": "预加载页面",
 	"keepScreenOn": "保持屏幕常亮",
 	"tapZones": "点按区域",
-	"whatTappingEachPartOfThePageDoes": "点击页面各区域时的作用",
 	"font": "字体",
 	"addFont": "添加字体",
 	"couldntAddFont": "无法添加该字体",
@@ -429,19 +346,14 @@
 	"shaderDownloadFailedCheckNetwork": "着色器下载失败 — 请检查网络",
 	"anime4kEnhancement": "Anime4K 增强",
 	"anime4kGPUTier": "Anime4K GPU 档位",
-	"cacheCleared": "已清除缓存",
 	"videoBufferSize": "视频缓冲大小",
 	"videoBufferLength": "视频缓冲时长",
 	"playerInfoOverlay": "播放器信息浮层",
 	"defaultQuality": "默认画质",
 	"videoDecoder": "视频解码器",
-	"videoRenderer": "视频渲染器",
 	"defaultAudio": "默认音轨",
 	"defaultSpeed": "默认速度",
-	"doubleTapSkip": "双击跳转",
 	"closeConfirmation": "关闭确认",
-	"megaskipDuration": "MegaSkip 时长",
-	"defaultPlayer": "默认播放器",
 	"defaultAudioAnimeSubDub": "默认音轨（动画字幕/配音）",
 	"builtIn": "内置",
 	"playerControls": "播放器控件",
@@ -468,24 +380,10 @@
 	"jumpPastTheEDOnItsOwnNoTap": "自动跳过 ED，无需点按",
 	"megaskipButton": "MegaSkip 按钮",
 	"aJumpForwardButtonInThePlayerAnyVideo": "播放器中的快进按钮（任意视频）",
-	"seekButton": "显示视频快进快退按钮",
-	"seekButtonDescription": "在播放器中显示快进和快退按钮",
 	"seekButtonDuration": "快进时长",
-	"selectSeekButtonDurationDescription": "选择快进按钮的跳转时长",
-	"nativeTVPlayer": "系统电视播放器",
-	"softwareAudioDolbyDTS": "软件音频（Dolby/DTS）",
-	"seekPreviewOnline": "进度预览（在线）",
-	"thumbnailsWhileScrubbingStreamsCostsExtraData": "拖动进度时显示缩略图 — 会多用流量",
-	"autoPictureInPicture": "自动画中画",
-	"shrinkToAFloatingWindowWhenYouLeaveTheApp": "离开应用时缩小为浮动窗口",
 	"showQualityLabel": "显示画质标签",
 	"plainQualityTextEG1080pOnTheTopBarRight": "顶栏右侧显示画质文字（如 1080p）",
 	"gestureControls": "手势控制",
-	"swipeLeftForBrightnessRightForVolume": "左侧滑动调亮度，右侧调音量",
-	"swipeToSeek": "滑动快进/快退",
-	"dragLeftOrRightAcrossTheVideoToScrub": "在画面上左右拖动以调整进度",
-	"holdFor2Speed": "长按 2× 倍速",
-	"longPressTheVideoToPlayAt2WhileHeld": "长按画面时以 2× 播放",
 	"clearImageVideoCache": "清除图片和视频缓存",
 	"styledSubtitlesLibass": "样式字幕（libass）",
 	"subtitleStyle": "字幕样式",
@@ -499,32 +397,20 @@
 	"pickALanguage": "选择语言",
 	"customColour": "自定义颜色",
 	"materialYou": "材料你",
-	"coloursFromYourWallpaper": "取自壁纸的颜色",
 	"pureBlackBackground": "纯黑背景",
 	"trueBlackForOLED": "OLED 真黑",
-	"posterBadges": "海报角标",
-	"qualityAndSubDubBadges": "画质与字幕/配音角标",
 	"animateLists": "列表动画",
 	"cardsFadeInAsYouScroll": "滚动时卡片淡入",
 	"animationStyle": "动画风格",
 	"turnOffMaterialYouToPickAColourYourself": "关闭 Material You 后可自选颜色",
 	"downloadsZangetsu": "下载 › 斩月",
-	"removableDrive": "可移动存储",
 	"chooseFolder": "选择文件夹…",
 	"resetToDefault": "恢复默认",
 	"connected": "已连接",
-	"imageCacheCleared": "已清除图片缓存",
-	"providerCacheCleared": "已清除扩展缓存",
 	"clearImageCache": "清除图片缓存",
 	"clearProviderCache": "清除扩展缓存",
 	"showTitleE2": "显示标题 · E2",
 	"pinned": "已固定",
-	"exoplayerSpikeDev": "ExoPlayer 试验（开发）",
-	"sp0TestSurfaceViewPlaybackSmoothness": "SP0 — 测试 SurfaceView 播放流畅度",
-	"pasteDiscordToken": "粘贴 Discord 令牌",
-	"yourDiscordUserToken": "你的 Discord 用户令牌",
-	"pasteToken": "粘贴令牌",
-	"useMobileDataForTorrents": "使用移动数据下载种子",
 	"discordConnected": "已连接 Discord",
 	"disconnectDiscord": "要断开 Discord 吗？",
 	"notConfigured": "未配置",
@@ -533,7 +419,6 @@
 	"showWhatYouReWatchingOnYourProfile": "在个人资料中显示正在观看的内容",
 	"signInToLinkYourAccount": "登录以关联账号",
 	"autoSync": "自动同步",
-	"disconnectingHereOnlySignsThisTrackerOutOnTheTVYourPhoneStaysConnected": "此处断开只会退出电视上的追番账号 — 手机仍保持连接。",
 	"continueWatching": "继续观看",
 	"continueReading": "继续阅读",
 	"seeAll": "查看全部",
@@ -544,22 +429,15 @@
 	"deleteCategory": "删除分类",
 	"yourTitlesStayOnlyTheLabelGoes": "作品会保留 — 只去掉分类名",
 	"renameCategory": "重命名分类",
-	"manageTrackers": "管理追番",
 	"trackers": "追踪器",
-	"showLabel": "作品",
-	"couldnTLoadPullToRefresh": "无法加载 — 下拉刷新",
 	"noTitlesInThisList": "此列表中没有作品",
 	"signInToBuildYourList": "登录以建立列表",
 	"titlesYouAddAppearHere": "你添加的作品会出现在这里",
-	"couldnTLoadTryAgainFromSettings": "无法加载 — 请到设置中重试",
 	"search2": "搜索…",
 	"voiceSearch": "语音搜索",
 	"allSources": "全部来源",
-	"currentSource": "当前来源",
-	"searchFailedTryAgain": "搜索失败 — 请重试",
 	"searchForSomethingToWatch": "搜索想看的内容",
 	"recentSearches": "最近搜索",
-	"clearSearchHistory": "清除搜索历史",
 	"checkTheSpellingOrTryADifferentTitle": "请检查拼写，或换个标题试试。",
 	"browseSources": "浏览来源",
 	"thisSourceHasNoFilters": "此来源没有筛选",
@@ -571,27 +449,17 @@
 	"anime": "日本动画片",
 	"moviesSeries": "电影与剧集",
 	"noSourcesInstalled": "尚未安装来源",
-	"fromYourResults": "· 来自搜索结果",
 	"any": "不限",
-	"someSourcesDonTProvideGenres": "部分来源不提供类型",
 	"searchInSources": "在来源中搜索",
 	"turnAllOff": "全部关闭",
 	"extensionsUpdated": "扩展已更新",
-	"incognito": "隐身",
 	"reconnectToSync": "重新连接以同步",
-	"yourSessionExpiredTapToSignInAndSyncYourLibrary": "登录已过期 — 点按以登录并同步资料库。",
 	"solveCloudflare": "通过 Cloudflare 验证",
 	"switchSource": "切换来源",
 	"moviesTV": "电影与电视",
-	"couldnTLoadComingSoonPullToRefresh": "无法加载即将上线 — 请下拉刷新。",
-	"streamURL": "串流网址",
-	"exoplayerSurfaceViewSpikeSP0": "ExoPlayer SurfaceView 试验（SP0）",
 	"episodes": "剧集",
 	"season": "季",
 	"jumpToEpisode": "跳转到集数…",
-	"preferredLanguage": "首选语言…",
-	"searchOnline": "在线搜索…",
-	"onlineSubtitles": "在线字幕",
 	"audioSubs": "音轨与字幕",
 	"nextEpisode": "下一集",
 	"colour": "颜色",
@@ -601,16 +469,11 @@
 	"cast": "投屏",
 	"playbackStats": "播放统计",
 	"sleepTimerOn": "睡眠定时已开",
-	"lockControls": "锁定控件",
 	"chat": "聊天",
 	"previousEpisode": "上一集",
 	"nextEpisode2": "下一集",
-	"translated": "已翻译",
-	"thisSourceCanTBeCastTryAnotherSource": "此来源无法投屏 — 请换一个来源。",
 	"rewind10Seconds": "后退 10 秒",
 	"forward10Seconds": "前进 10 秒",
-	"stopCasting": "停止投屏",
-	"usingTheBuiltInPlayerForThisSource": "此来源将使用内置播放器。",
 	"closeVideo": "要关闭视频吗？",
 	"areYouSureYouWantToCloseTheVideo": "确定要关闭视频吗？",
 	"downloadInSettings": "在设置中下载",
@@ -619,10 +482,6 @@
 	"endOfEpisode": "本集结束",
 	"closeAppWhenTimerEnds": "计时结束时关闭应用",
 	"exitTheAppToSaveBattery": "退出应用以节省电量",
-	"playNow": "立即播放",
-	"skipRecap": "跳过前情",
-	"unlockControls": "解锁控件",
-	"tapToUnlock": "点按解锁",
 	"subtitleDelay": "字幕延迟",
 	"audioDelay": "音频延迟",
 	"audioNormalization": "音频响度均衡",
@@ -663,12 +522,10 @@
 	"alignment": "对齐",
 	"a": "A",
 	"searchEpisodes": "搜索剧集",
-	"titleOrEpisodeNumber": "标题或集数",
 	"failedToLoadThisTitle": "无法加载这部作品",
 	"changeStatus": "更改状态",
 	"tracking": "追踪",
 	"noEpisodesAvailableFromThisSource": "此来源没有可用剧集",
-	"noEpisodesMatchYourSearch": "没有符合搜索的剧集",
 	"everyChapterIsAlreadyDownloaded": "所有章节均已下载",
 	"downloadChapters": "下载章节",
 	"thisWillTakeAWhileAndUseALotOfStorage": "这需要较长时间并占用大量存储",
@@ -695,11 +552,8 @@
 	"audio": "声音的",
 	"noEpisodesMatch": "没有匹配的剧集",
 	"selectEpisodes": "选择剧集",
-	"startFrom": "起始于",
-	"jumpToEpisode2": "跳转到集数",
 	"downloadEpisodes": "下载剧集",
 	"noEpisodes": "没有剧集",
-	"dub2": "配音",
 	"autoBestAvailable": "自动 · 最佳可用",
 	"linksReloaded": "已重新加载链接",
 	"noSourcesFoundForThisEpisode": "未找到此集的来源",
@@ -716,9 +570,6 @@
 	"createAccount": "创建账号",
 	"saveYourListAndContinueWatchingAnywhere": "保存列表，随时随地继续观看。",
 	"notSignedIn": "未登录",
-	"haveTheApp": "已有应用？",
-	"openZangetsuOnYourNphoneAndScan": "在手机上打开 Zangetsu\\n并扫描",
-	"noApp": "没有应用？",
 	"resetPassword": "重置密码",
 	"youExampleCom": "you@example.com",
 	"sendLink": "发送链接",
@@ -730,36 +581,16 @@
 	"editName": "编辑名称",
 	"yourName": "你的名称",
 	"couldnTUpdateYourName": "无法更新名称",
-	"pairATV": "配对电视",
 	"addPhoto": "添加照片",
 	"backUpBeforeLoggingOut": "退出登录前要备份吗？",
 	"logOutAnyway": "仍然退出",
 	"reconnect": "重新连接",
-	"signInWithYourPhone": "用手机登录",
-	"onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR": "在手机上的 Zangetsu 中打开「配对电视」，\\n输入此代码或扫描二维码。",
-	"signingIn": "正在登录…",
-	"getANewCode": "获取新代码",
-	"sendTrackers": "发送追番账号",
-	"chooseTrackersToSend": "选择要发送的追番",
-	"sendToTV": "发送到电视",
-	"signInToYourAccountFirstNthenPairYourTV": "请先登录账号，\\n然后再配对电视。",
-	"enterTheCodeFromYourTV": "输入电视上的代码",
-	"openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt": "在电视上打开 Zangetsu，并用手机登录即可看到。",
-	"abcd2345": "ABCD 2345",
-	"thisTVWillSignIntoYourAccountYouCanSignItOutLater": "这台电视将登录你的账号。之后可以再退出。",
-	"alsoSendYourTrackersAniListMyAnimeListSimkl": "同时发送追番账号（AniList、MyAnimeList、Simkl）",
-	"yourTVIsSignedIn": "电视已登录",
-	"itShouldSwitchToYourAccountInAMoment": "稍后就会切换到你的账号。",
 	"backedUpToCloud": "已备份到云端",
-	"couldnTSaveTheBackupFileStoragePermissionMayBeNeeded": "无法保存备份文件 — 可能需要存储权限。",
 	"noCloudBackupFound": "未找到云端备份",
 	"thatFileIsnTAValidBackup": "该文件不是有效的备份。",
-	"pickABackup": "选择备份",
 	"couldnTReadThatBackupFile": "无法读取该备份文件。",
 	"restoreComplete": "还原完成",
-	"reopenZangetsuToSeeRestoredLibrarySources": "重新打开 Zangetsu 即可看到还原的资料库和来源。",
 	"saveToAFile": "保存到文件",
-	"saveABackupFileToYourDownloadsFolder": "将备份文件保存到下载文件夹",
 	"backUpToCloud": "备份到云端",
 	"saveACopyToYourAccountNeedsSignIn": "保存副本到账号 · 需要登录",
 	"restoreFromAFile": "从文件还原",
@@ -767,19 +598,15 @@
 	"restoreFromCloud": "从云端还原",
 	"bringBackYourLatestCloudBackup": "恢复最新的云端备份",
 	"episodesYouDownloadAppearHere": "下载的剧集会出现在这里",
-	"deleteAllEpisodes": "删除全部剧集",
 	"deleteAllDownloads": "要删除全部下载吗？",
 	"deleteAll": "全部删除",
-	"changeDownloadFolder": "更改下载文件夹",
 	"savingTo": "保存到",
-	"needsAFileManagerAppOnTheTV": "电视上需要文件管理应用",
 	"downloadLocation": "下载位置",
 	"novelChaptersYouDownloadAppearHere": "下载的小说章节会出现在这里",
 	"stopDownloading": "要停止下载吗？",
 	"keepGoing": "继续",
 	"stopAll": "全部停止",
 	"searchDownloads": "搜索下载",
-	"deleteAllChapters": "删除全部章节",
 	"deleteAllChapters2": "要删除全部章节吗？",
 	"chapter": "章节",
 	"downloadSettings": "下载设置",
@@ -787,7 +614,6 @@
 	"connectionsPerDownload": "每个下载的连接数",
 	"novels": "小说",
 	"noDownloadsMatchYourSearch": "没有符合搜索的下载",
-	"collapseAll": "全部折叠",
 	"requestedControl": "已请求控制",
 	"noParticipantsYet": "还没有参与者",
 	"guest": "访客",
@@ -813,14 +639,12 @@
 	"youReAlreadyInAParty": "你已在一个房间中",
 	"watchTogether2": "一起看",
 	"createAPartyAndInviteFriendsOrJoinAnExistingOneWithACode": "创建房间并邀请好友，或用代码加入已有房间。",
-	"aniyomiIsnTAvailableOnThisDevice": "此设备不支持 Aniyomi。",
 	"installed": "已安装",
 	"repositories": "仓库",
 	"languages": "语言",
 	"addAniyomiRepo": "添加 Aniyomi 仓库",
 	"noAniyomiSourcesInstalled": "尚未安装 Aniyomi 来源。",
 	"removeRepo": "要移除仓库吗？",
-	"noAniyomiReposAddedYetNPressAddAniyomiRepoToAddOne": "尚未添加 Aniyomi 仓库。\\n请按「添加 Aniyomi 仓库」来添加。",
 	"addRepository": "添加仓库",
 	"searchNovelSources": "搜索小说来源",
 	"noSourcesInstalledYet": "尚未安装来源。",
@@ -856,9 +680,6 @@
 	"noInstallableSourcesFoundInThisRepo": "此仓库中没有可安装的来源。",
 	"thisRemovesTheSourceFromYourInstalledList": "这将从来源安装列表中移除该来源。",
 	"addCSRepo": "添加 CS 仓库",
-	"cloudstreamIsnTAvailableOnThisDevice": "此设备不支持 CloudStream。",
-	"checkUpdates": "检查更新",
-	"pasteACloudStreamRepositoryURL": "粘贴 CloudStream 仓库网址。",
 	"reTest": "重新测试",
 	"noEnabledSourcesToTest": "没有已启用来测试的来源。",
 	"notSearched": "未搜索",
@@ -870,7 +691,6 @@
 	"theProviderWillBeRemovedFromYourInstalledSources": "该扩展将从已安装来源中移除。",
 	"addMihonRepo": "添加 Mihon 仓库",
 	"noMihonReposAddedYetNTapAddMihonRepoToAddOne": "尚未添加 Mihon 仓库。\\n点按「添加 Mihon 仓库」来添加。",
-	"n1Update": "1 个更新",
 	"noExtensionsFoundInThisRepo": "此仓库中没有扩展。",
 	"thisRemovesTheExtensionFromYourInstalledSources": "这将从已安装来源中移除此扩展。",
 	"noMihonSourcesInstalled": "尚未安装 Mihon 来源。",
@@ -881,55 +701,22 @@
 	"checkingForNewEpisodes": "正在检查新剧集…",
 	"checkNow": "立即检查",
 	"turnOff": "关闭",
-	"joinBetaUpdates": "要加入测试版更新吗？",
-	"joinBeta": "加入测试版",
 	"whatSNew": "新功能",
 	"categories": "分类",
-	"moviesSeries2": "电影/剧集",
-	"longPressASourceToPinItToTheTop": "长按来源可将其固定到顶部",
 	"searchSources": "搜索来源",
-	"justLook": "先看看",
-	"moveProgressHere": "将进度移到这里",
-	"newAniListList": "新建 AniList 列表",
-	"rewatchingFavourites": "重看、收藏、…",
-	"anilistCustomLists": "AniList 自定义列表",
-	"savedToYourAniListAccount": "已保存到你的 AniList 账号",
-	"newList": "新建列表",
-	"createsItOnAniList": "会在 AniList 上创建",
-	"yourTrackersDisagree": "各追番记录不一致",
-	"applyingSetsThemAllToTheNumberBelow": "应用后会把它们全部设为下面的数字。",
-	"wrongTitleChangeMatch": "标题不对？  更改匹配",
-	"searchTheCorrectTitle": "搜索正确的标题…",
 	"noMatchesFound": "未找到匹配项",
 	"removeFromMyList": "从我的列表移除",
 	"details": "细节",
-	"noDescriptionAvailable": "暂无简介。",
-	"playWith": "用此播放…",
 	"playMirror": "播放镜像",
-	"chooseTheSourceBeforeItStarts": "开始前选择来源",
 	"reloadLinks": "重新加载链接",
-	"fetchFreshStreamsIfPlaybackKeepsFailing": "播放一直失败时获取新的串流",
-	"alsoUpdatesYourConnectedTrackers": "同时更新已关联的追番",
-	"markThisAndAllAboveAsWatched": "将此项及上方全部标为已看",
-	"playThisEpisodeWith": "用此播放本集",
-	"builtInPlayer": "内置播放器",
-	"otherApps": "其他应用",
 	"seeAll2": "查看全部",
 	"webView": "WebView",
 	"openInBrowser": "在浏览器中打开",
 	"copyLink": "复制链接",
-	"removeTracking": "取消追番",
-	"noTrackersConnectedNConnectOneInSettingsConnections": "尚未关联追番。\\n请到设置 → 关联账号 中连接。",
-	"syncAllAtOnce": "一次性全部同步",
-	"addTracking": "添加追番",
 	"addToYourList": "加入列表",
 	"removeFromList": "从列表移除",
 	"customLists": "自定义列表",
-	"notInAny": "未加入任何",
 	"status2": "地位",
-	"applyChanges": "应用更改",
-	"navigationBar": "导航栏",
-	"navigationBarSubtitle": "显示哪些标签及顺序",
 	"connectedCount": "已连接 {count} 个",
 	"@connectedCount": {
 		"placeholders": {
@@ -950,42 +737,8 @@
 			}
 		}
 	},
-	"navTabsOnBar": "在酒吧 · {count}/{max}",
-	"@navTabsOnBar": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"max": {
-				"type": "int"
-			}
-		}
-	},
-	"navTabsNotShown": "未显示",
-	"navTabsEveryTabOnBar": "所有标签页都在工具栏上。",
-	"navTabsHelp": "拖动即可重新排序。工具栏最多可容纳 {minTabs}–{maxTabs} 个标签页。\n\n个人资料页面已置顶，因为它是进入“设置”的唯一入口——隐藏它将导致无法返回此屏幕。节目表仅在流媒体模式下显示；阅读时不会显示播出时间表。",
-	"@navTabsHelp": {
-		"placeholders": {
-			"minTabs": {
-				"type": "int"
-			},
-			"maxTabs": {
-				"type": "int"
-			}
-		}
-	},
-	"navTabsStreamingOnly": "仅限流媒体播放",
 	"navTabsRemove": "消除",
-	"navTabsKeepMinTabs": "至少保留 {min} 个标签页",
-	"@navTabsKeepMinTabs": {
-		"placeholders": {
-			"min": {
-				"type": "int"
-			}
-		}
-	},
 	"navTabsAdd": "添加",
-	"navTabsBarFull": "酒吧客满了",
 	"filterShowResults": "{count, plural, one{Show # result} other{Show # results}}",
 	"@filterShowResults": {
 		"placeholders": {
@@ -994,23 +747,6 @@
 			}
 		}
 	},
-	"addedCloudStreamSourcesCount": "已添加 — {count} 个 CloudStream 源可用",
-	"@addedCloudStreamSourcesCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"failedToAddRepository": "添加仓库失败： {error}",
-	"@failedToAddRepository": {
-		"placeholders": {
-			"error": {
-				"type": "String"
-			}
-		}
-	},
-	"repositoryUrlLabel": "存储库 URL",
 	"noResultsFor": "没有找到“{query}”的结果",
 	"@noResultsFor": {
 		"placeholders": {
@@ -1020,29 +756,12 @@
 		}
 	},
 	"yourSavedTitles": "您保存的标题",
-	"myListPlusTrackers": "我的列表 + {count} {count, plural, one{tracker} other{trackers}}",
-	"@myListPlusTrackers": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"sort": "种类",
 	"shuffle": "随机选择",
 	"giveItAName": "给它起个名字",
 	"youAlreadyHaveThatOne": "你已经有那个了。",
 	"thatNameIsTaken": "这个名字已被占用",
 	"notConnected": "未连接",
-	"connectedWithViewer": "已连接 · {name}",
-	"@connectedWithViewer": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"allTypes": "所有类型",
 	"nothingHereInThisFilter": "此筛选器中没有任何内容",
 	"noMangaHereInThisFilter": "此筛选条件中不包含漫画。",
 	"noNovelsHereInThisFilter": "此筛选条件中没有小说",
@@ -1070,7 +789,6 @@
 			}
 		}
 	},
-	"cachedSourceJsFiles": "缓存的源 .js 文件",
 	"disconnectTrackerQuestion": "断开连接 {name}？",
 	"@disconnectTrackerQuestion": {
 		"placeholders": {
@@ -1116,14 +834,6 @@
 	"@updateTrackerAsYouWatch": {
 		"placeholders": {
 			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"findingTitle": "找到“{title}”…",
-	"@findingTitle": {
-		"placeholders": {
-			"title": {
 				"type": "String"
 			}
 		}
@@ -1179,25 +889,6 @@
 			}
 		}
 	},
-	"downloadSeasonEpisode": "下载 S{season}:E{episode}",
-	"@downloadSeasonEpisode": {
-		"placeholders": {
-			"season": {
-				"type": "int"
-			},
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"downloadEpisodeLabel": "下载 E{episode}",
-	"@downloadEpisodeLabel": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
 	"continueLabel": "继续",
 	"continueEpisode": "继续 E{episode}",
 	"@continueEpisode": {
@@ -1245,7 +936,6 @@
 			}
 		}
 	},
-	"thisSourceNeedsSpecialHeadersUsingBuiltIn": "使用内置播放器时，此源需要外部播放器无法发送的特殊标头。",
 	"timerMinutes": "{count} minutes",
 	"@timerMinutes": {
 		"placeholders": {
@@ -1377,40 +1067,10 @@
 	"retryDownload": "重试下载",
 	"downloadEpisode": "下载剧集",
 	"pauseDownload": "暂停下载",
-	"fromEpisode": "来自 E{episode}",
-	"@fromEpisode": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeWithTitle": "E{number} · {title}",
-	"@episodeWithTitle": {
-		"placeholders": {
-			"number": {
-				"type": "int"
-			},
-			"title": {
-				"type": "String"
-			}
-		}
-	},
 	"episodeNumberShort": "E{number}",
 	"@episodeNumberShort": {
 		"placeholders": {
 			"number": {
-				"type": "int"
-			}
-		}
-	},
-	"episodeRange": "E{first} – E{last}",
-	"@episodeRange": {
-		"placeholders": {
-			"first": {
-				"type": "int"
-			},
-			"last": {
 				"type": "int"
 			}
 		}
@@ -1426,14 +1086,6 @@
 			}
 		}
 	},
-	"searchColon": "搜索： {query}",
-	"@searchColon": {
-		"placeholders": {
-			"query": {
-				"type": "String"
-			}
-		}
-	},
 	"decoderColon": "解码器 · {label}",
 	"@decoderColon": {
 		"placeholders": {
@@ -1444,17 +1096,6 @@
 	},
 	"megaSkipDuration": "MegaSkip 时长",
 	"settingsTooltip": "设置",
-	"episodeCountWithRange": "{count, plural, one{1 episode} other{{count} episodes}} · {range}",
-	"@episodeCountWithRange": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"range": {
-				"type": "String"
-			}
-		}
-	},
 	"sourceTimedOut": "超时",
 	"blockedByTheSite": "已被网站屏蔽",
 	"sourceCouldntBeReached": "无法联系到",
@@ -1494,8 +1135,6 @@
 	"movieLabel": "电影",
 	"speakTheTitle": "说出标题",
 	"signedIn": "登录",
-	"syncYourListNav": "同步您的列表",
-	"sourceNavLabel": "来源",
 	"activeSourceHint": "当前的",
 	"clearKindHistoryTitle": "清除 {kind} 历史记录？",
 	"@clearKindHistoryTitle": {
@@ -1519,52 +1158,6 @@
 	"showsYouWatchWillAppearHere": "您观看的节目将显示在此处，以便您可以从上次中断的地方继续观看。",
 	"mangaYouReadWillAppearHere": "你读过的漫画会出现在这里，方便你从上次中断的地方继续阅读。",
 	"novelsYouReadWillAppearHere": "你读过的小说会出现在这里，方便你下次继续阅读。",
-	"episodeWatchedPct": "Episode {number} · {percent}% watched",
-	"@episodeWatchedPct": {
-		"placeholders": {
-			"number": {
-				"type": "int"
-			},
-			"percent": {
-				"type": "int"
-			}
-		}
-	},
-	"percentWatched": "{percent}% 观看",
-	"@percentWatched": {
-		"placeholders": {
-			"percent": {
-				"type": "int"
-			}
-		}
-	},
-	"addSourceFromProvidersHint": "从提供商处添加来源，您的 {content} 将显示在此处。",
-	"@addSourceFromProvidersHint": {
-		"placeholders": {
-			"content": {
-				"type": "String"
-			}
-		}
-	},
-	"continueDotEpisode": "继续 · E{episode}",
-	"@continueDotEpisode": {
-		"placeholders": {
-			"episode": {
-				"type": "int"
-			}
-		}
-	},
-	"sourceNameItemCount": "{name} · {count}",
-	"@sourceNameItemCount": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"sourceCountBadge": "{sourceName} {count}",
 	"@sourceCountBadge": {
 		"placeholders": {
@@ -1576,7 +1169,6 @@
 			}
 		}
 	},
-	"logOutQuestion": "退出登录？",
 	"contentShows": "演出",
 	"contentManga": "漫画",
 	"contentNovels": "小说",
@@ -1588,9 +1180,7 @@
 	"historyNounNovelItem": "小说",
 	"qualityAndAudio": "音质与音频",
 	"sectionPlayer": "玩家",
-	"sectionGestures": "手势",
 	"sectionCache": "缓存",
-	"gestures": "手势",
 	"cache": "缓存",
 	"social": "社会的",
 	"appSection": "应用程序",
@@ -1598,10 +1188,7 @@
 	"communityContributors": "社区贡献者",
 	"accentColour": "强调色",
 	"display": "展示",
-	"appIcon": "应用程序图标",
 	"currentLocation": "当前位置",
-	"availableDrives": "可用驱动器",
-	"dataSection": "数据",
 	"modeLabel": "模式",
 	"tapAZoneToChangeIt": "点击区域即可更改",
 	"supportTitle": "支持",
@@ -1621,17 +1208,10 @@
 			}
 		}
 	},
-	"upiIdCopied": "UPI ID 已复制",
-	"upiIndia": "UPI · 印度",
 	"askBeforeJumpingSubtitle": "打开与上次离开位置不同的页面，可以在不中断进度的情况下查看其他内容。",
 	"autoTrackSubtitle": "观看动画时，请同时更新 AniList、MyAnimeList 和 Simkl。即使关闭此功能，您仍然可以手动追踪动画。",
-	"closeConfirmationAsk": "离开玩家前请询问。",
-	"closeConfirmationDirect": "立即离开",
-	"closeConfirmationDoubleBack": "按两次返回键退出",
 	"autoSkipFillerSubtitle": "跳过填充剧情直接进入下一集（仅限动画）",
 	"playTrailersInHDSubtitle": "最高支持 1080p 分辨率（如有），否则回退到标清。消耗更多流量",
-	"nativeTvPlayerSubtitle": "推荐。仅当您更喜欢旧版播放器时才可关闭。",
-	"softwareAudioSubtitle": "仅当杜比/DTS音频无声时才开启——在某些电视上可能不稳定。",
 	"playerInfoOff": "离开",
 	"playerInfoFieldsCount": "{count} 个字段（ⓘ 按钮）",
 	"@playerInfoFieldsCount": {
@@ -1650,9 +1230,6 @@
 		}
 	},
 	"tapToDownloadShaders": "点击下载着色器（约0.8 MB）",
-	"noOtherVideoAppsFound": "未找到其他视频应用。请安装 MX Player、VLC、mpv、Just Player 或 Next Player。",
-	"externalApp": "外部应用程序",
-	"noSubsResumeSuffix": "· 无字幕/简历",
 	"pickWhatShowsOverVideo": "选择视频上方显示的内容（与控制按钮一起显示）。类似于 YouTube 的“极客统计”。",
 	"styledSubtitlesLibassSubtitlePlayback": "真正的 .ass 风格化——字体、位置、卡拉OK、标志。最适合动漫。从下一集开始生效。",
 	"subtitleStyleSubtitle": "字体、颜色、轮廓、不透明度、大小、位置——实时预览",
@@ -1670,16 +1247,6 @@
 	"github": "GitHub",
 	"telegram": "电报",
 	"accentColourBlurb": "用于按钮、芯片、进度和选定项目的突出显示颜色。",
-	"appIconBlurb": "主屏幕上的图标。更改图标时，Zangetsu 会关闭——Android 需要切换启动器条目。",
-	"useTheIcon": "使用 {label} 图标？",
-	"@useTheIcon": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
-	"useTheIconBody": "斩月应用将会关闭，以便 Android 应用新的图标。之后请从主屏幕重新打开它。\n\n如果您已将斩月应用添加到文件夹或 Dock 栏中，则可能需要重新添加。",
 	"animRise": "上升",
 	"animRiseDesc": "升起并逐渐淡入",
 	"animFade": "褪色",
@@ -1689,9 +1256,7 @@
 	"usedInVerticalMode": "用于竖屏模式，其中章节是一条连续的条带。",
 	"usedWhenPagesTurn": "用于页面左右翻页。在从右到左的模式下，两个翻页区域会互换。",
 	"openPullRequestOnGitHub": "在 GitHub 上提交 pull request，你的名字就会自动显示在这里。",
-	"onThisDevice": "在这个设备上",
 	"newDownloadsSaveHere": "新下载的文件会保存到这里。已完成的下载文件会保留在原来的位置。",
-	"torrentsOffWifiBlurb": "关闭后，BT下载将仅在Wi-Fi网络下运行（节省流量）。在线下载BT会消耗大量流量。",
 	"everyControlIsOnABar": "所有控制项都在一个工具栏上。",
 	"nothingHereMoveControl": "这里什么都没有——使用 Move 移动控件。",
 	"playerControlsHelp": "拖动即可在工具栏内重新排序。使用“移动”按钮可将控件移至其他位置。隐藏的控件仍然可在播放器内的“更多”菜单中找到。\n\n“返回”、“锁定”和“设置”按钮固定在顶部工具栏中，节目标题也位于该行——顶部工具栏的内容越多，节目标题的可用空间就越少。",
@@ -1722,7 +1287,6 @@
 		}
 	},
 	"cloudBackupFailed": "云备份失败。请检查您的网络连接是否正常——如果备份持续失败，则可能是云备份存储尚未设置完成。",
-	"savedToDownloadsZangetsu": "已保存至下载 › 斩月",
 	"restoreFailed": "恢复失败： {error}",
 	"@restoreFailed": {
 		"placeholders": {
@@ -1731,8 +1295,6 @@
 			}
 		}
 	},
-	"noBackupFilesOnDevice": "此设备上未找到备份文件。请先保存备份，或使用“从云端恢复”。",
-	"backupScreenBlurb": "将您的资源、列表和设置保存到设备上的文件或您的Zangetsu帐户。恢复操作只会添加新内容，绝不会删除您已有的内容。",
 	"includeInTheBackup": "包含在备份中",
 	"sourcesAndRepos": "来源与存储库",
 	"installedSourcesAndRepoLinks": "已安装的源及其仓库链接",
@@ -1740,130 +1302,17 @@
 	"myListAndContinueWatching": "我的列表和继续观看",
 	"appSettingsBundle": "应用程序设置",
 	"playerSubtitlesQualityPreferences": "播放器、字幕、质量和偏好设置",
-	"lastCloudBackup": "上次云备份： {when}",
-	"@lastCloudBackup": {
-		"placeholders": {
-			"when": {
-				"type": "String"
-			}
-		}
-	},
 	"never": "绝不",
-	"restoredColon": "已恢复： {names}。",
-	"@restoredColon": {
-		"placeholders": {
-			"names": {
-				"type": "String"
-			}
-		}
-	},
-	"couldnTReinstall": "无法重新安装：\n{failures}",
-	"@couldnTReinstall": {
-		"placeholders": {
-			"failures": {
-				"type": "String"
-			}
-		}
-	},
-	"onLatestVersion": "您使用的是最新版本{versionSuffix}。",
-	"@onLatestVersion": {
-		"placeholders": {
-			"versionSuffix": {
-				"type": "String"
-			}
-		}
-	},
-	"joinBetaUpdatesBody": "您将提前获得预发布版本。这些版本可能不稳定——如果某个版本出现问题，只需关闭此功能，下次更新时您将自动切换回稳定版。您可以随时退出。",
 	"betaUpdateAvailable": "Beta 版更新已发布",
 	"updateAvailable": "有可用更新",
-	"startingInstaller": "正在启动安装程序……",
-	"couldnTOpenInstaller": "安装程序无法打开。请在系统设置中为 Zangetsu 启用“安装未知应用”，然后重试。",
-	"downloadFailedCheckConnection": "下载失败——请检查您的网络连接并重试。",
-	"libraryIsntSavedReconnect": "您的图书馆尚未保存到云端，因此退出登录会将其从此设备中删除。是否需要先重新连接进行备份？",
-	"sessionExpiredEnterPassword": "您的会话已过期。请输入密码重新连接 {account} 并同步您的媒体库。",
-	"@sessionExpiredEnterPassword": {
-		"placeholders": {
-			"account": {
-				"type": "String"
-			}
-		}
-	},
 	"yourAccount": "您的帐户",
 	"reconnecting": "正在重新连接...",
 	"wrongPassword": "密码错误",
-	"trackersSynced": "已同步的追踪器： {list}",
-	"@trackersSynced": {
-		"placeholders": {
-			"list": {
-				"type": "String"
-			}
-		}
-	},
-	"signInOnDevice": "登录 {device}？",
-	"@signInOnDevice": {
-		"placeholders": {
-			"device": {
-				"type": "String"
-			}
-		}
-	},
-	"thisTV": "这台电视",
 	"announcements": "公告",
 	"subscribedShows": "订阅节目",
 	"noNotificationsYet": "暂无通知。\n\n点击节目旁边的铃铛图标，即可在新剧集上线时收到提醒。",
 	"hostBadge": "主持人",
-	"controlGivenTo": "控制权交给 {name}",
-	"@controlGivenTo": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"youReTheHost": "你是主持人",
-	"couldnTCreateParty": "无法创建政党： {error}",
-	"@couldnTCreateParty": {
-		"placeholders": {
-			"error": {
-				"type": "String"
-			}
-		}
-	},
-	"series": "系列",
 	"movie": "电影",
-	"epWithTime": "Ep {episode} · {time}",
-	"@epWithTime": {
-		"placeholders": {
-			"episode": {
-				"type": "String"
-			},
-			"time": {
-				"type": "String"
-			}
-		}
-	},
-	"chooseChapterSemantic": "{title}， {subtitle}。选择章节",
-	"@chooseChapterSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"subtitle": {
-				"type": "String"
-			}
-		}
-	},
-	"chapterProgress": "第 {current} / {total}章",
-	"@chapterProgress": {
-		"placeholders": {
-			"current": {
-				"type": "int"
-			},
-			"total": {
-				"type": "int"
-			}
-		}
-	},
 	"chapterNumber": "第 {number}章",
 	"@chapterNumber": {
 		"placeholders": {
@@ -1880,17 +1329,6 @@
 			}
 		}
 	},
-	"settingsSemantic": "{name}，设置",
-	"@settingsSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"enterTheCodeShownOnTV": "输入电视屏幕上显示的代码。",
-	"codeNotFoundExpired": "未找到该代码——它可能已过期。",
-	"alsoSendTrackers": "也请发送您的追踪器（AniList、MyAnimeList、Simkl）",
 	"scrollRowsOrSearch": "在“首页”页面滚动浏览，或点击底部的“搜索”。",
 	"openTitleAndPlay": "打开影片并点击播放。如果是剧集，请先选择一集。",
 	"switchSourceAtTop": "点击顶部的来源名称，切换到其他来源。",
@@ -1901,21 +1339,11 @@
 	"faqSubOrDubA": "在动漫标题上使用字幕/配音切换功能。",
 	"faqDownloadsQ": "我的下载文件在哪里？",
 	"faqDownloadsA": "设置 → 下载 — 随时离线观看。",
-	"resetPasswordBody": "请输入您的账户邮箱，我们将发送一个链接供您设置新密码。",
-	"couldnTSignIn": "无法登录",
 	"aniyomi": "阿尼约米",
 	"mihon": "米洪",
 	"lnreader": "LNReader",
 	"zangetsu": "斩月",
 	"cloudStream": "云流",
-	"installedCount": "已安装{count} ",
-	"@installedCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"installedName": "已安装 {name}",
 	"@installedName": {
 		"placeholders": {
@@ -2012,17 +1440,6 @@
 			}
 		}
 	},
-	"updateNameToVersion": "{name}，更新至 v{version}",
-	"@updateNameToVersion": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"version": {
-				"type": "String"
-			}
-		}
-	},
 	"updateArrowVersion": "更新 → v{version}",
 	"@updateArrowVersion": {
 		"placeholders": {
@@ -2038,9 +1455,7 @@
 	"manifestUrl": "清单网址",
 	"manifestUrlHint": "https://.../index.json",
 	"repoUrl": "仓库网址",
-	"repoUrlHint": "https://.../repo.json",
 	"customNameOptional": "自定义名称（可选）",
-	"leaveBlankToUseRepo": "留空则使用仓库",
 	"alreadyInstalledSourcesStay": "此仓库中已安装的源代码将保持安装状态。",
 	"alreadyInstalledExtensionsStay": "从该仓库已安装的扩展程序将保持安装状态。",
 	"updateAllCount": "更新所有（{count}）",
@@ -2067,215 +1482,18 @@
 	"timedOut": "超时",
 	"blocked": "已阻止",
 	"notUsable": "无法使用",
-	"openThisSource": "打开此源代码",
-	"nameRemovedFromSearch": "从搜索中移除{name} ",
-	"@nameRemovedFromSearch": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"connectLabel": "连接 {label}",
-	"@connectLabel": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
-	"scanToLogInWith": "在浏览器中扫描\n{label} 登录",
-	"@scanToLogInWith": {
-		"placeholders": {
-			"label": {
-				"type": "String"
-			}
-		}
-	},
 	"anilist": "动画列表",
-	"myAnimeList": "我的动漫列表",
 	"simkl": "西姆克尔",
 	"code": "代码",
 	"signInToBackUpToCloud": "恢复到云端",
 	"signInToRestoreFromCloud": "从云端恢复",
 	"signInToUseThis": "使用此",
 	"enabled": "已启用",
-	"disabled": "已禁用",
-	"sourcesCount": "{count} 个来源",
-	"@sourcesCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"removeRepoSemantic": "{name}，移除仓库",
-	"@removeRepoSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"repoDisplaySemantic": "{name}，",
-	"@repoDisplaySemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"entryInstalledSemantic": "{name}， {state}",
-	"@entryInstalledSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"state": {
-				"type": "String"
-			}
-		}
-	},
-	"repoSourcesCount": "{name}， {count} 个来源",
-	"@repoSourcesCount": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"repoRefreshSemantic": "{name}，刷新",
-	"@repoRefreshSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"repoUpdateAllSemantic": "{name}，更新所有（{count}）",
-	"@repoUpdateAllSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"repoRemoveSemantic": "{name}，移除",
-	"@repoRemoveSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceUpdateSemantic": "{name}，更新",
-	"@sourceUpdateSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceUninstallSemantic": "{name}，卸载",
-	"@sourceUninstallSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceInstallSemantic": "{name}，安装",
-	"@sourceInstallSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceSettingsSemantic": "{name}，设置",
-	"@sourceSettingsSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceRemoveSemantic": "{name}，移除",
-	"@sourceRemoveSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			}
-		}
-	},
-	"sourceEnabledSemantic": "{name}， {state}",
-	"@sourceEnabledSemantic": {
-		"placeholders": {
-			"name": {
-				"type": "String"
-			},
-			"state": {
-				"type": "String"
-			}
-		}
-	},
-	"titleInstalledCount": "已安装{title}、 {count} ",
-	"@titleInstalledCount": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"titleCheckUpdatesSemantic": "{title}，检查更新",
-	"@titleCheckUpdatesSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			}
-		}
-	},
-	"titleRemoveRepoSemantic": "{title}，移除仓库",
-	"@titleRemoveRepoSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			}
-		}
-	},
-	"titleApplyUpdatesSemantic": "{title}，应用 {what}",
-	"@titleApplyUpdatesSemantic": {
-		"placeholders": {
-			"title": {
-				"type": "String"
-			},
-			"what": {
-				"type": "String"
-			}
-		}
-	},
 	"oneUpdate": "1 次更新",
 	"nUpdates": "{count} 更新",
 	"@nUpdates": {
 		"placeholders": {
 			"count": {
-				"type": "int"
-			}
-		}
-	},
-	"percentRead": "{percent}% 读取",
-	"@percentRead": {
-		"placeholders": {
-			"percent": {
 				"type": "int"
 			}
 		}
@@ -2380,31 +1598,8 @@
 	"hue": "色调",
 	"drm": "数字版权管理",
 	"sourceFallback": "来源",
-	"expandAll": "展开全部",
-	"downloadedSummary": "{count} downloaded · {size}",
-	"@downloadedSummary": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			},
-			"size": {
-				"type": "String"
-			}
-		}
-	},
 	"ofTotalDownloaded": "{done} （共 {total}个）",
 	"@ofTotalDownloaded": {
-		"placeholders": {
-			"done": {
-				"type": "int"
-			},
-			"total": {
-				"type": "int"
-			}
-		}
-	},
-	"episodesDownloadedOfTotal": "已下载{done} / {total} ",
-	"@episodesDownloadedOfTotal": {
 		"placeholders": {
 			"done": {
 				"type": "int"
@@ -2608,23 +1803,6 @@
 	"noneOfFollowedAirOnThisDay": "你追的动画今天都没有播出。",
 	"scheduleAired": "已播出",
 	"scheduleLive": "● 直播",
-	"scheduleSoon": "很快",
-	"scheduleInHours": "在 {hours}小时",
-	"@scheduleInHours": {
-		"placeholders": {
-			"hours": {
-				"type": "int"
-			}
-		}
-	},
-	"scheduleInDays": "在 {days}d",
-	"@scheduleInDays": {
-		"placeholders": {
-			"days": {
-				"type": "int"
-			}
-		}
-	},
 	"scheduleCountDot": "· {count} {noun}",
 	"@scheduleCountDot": {
 		"placeholders": {
@@ -2662,19 +1840,9 @@
 			}
 		}
 	},
-	"extensionCount": "{count, plural, one{1 extension} other{{count} extensions}}",
-	"@extensionCount": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"pasteRepoBaseUrlMihon": "粘贴仓库的根 URL——应用会自动找到索引文件。直接提供 index.pb 或 index.json 的链接也可以。",
 	"pasteRepoBaseUrlAniyomi": "粘贴仓库的基本 URL — 应用程序会自动附加“/index.min.json”。",
-	"pasteRepoBaseUrlAniyomiTv": "粘贴仓库基本 URL — 应用程序会自动附加“/index.min.json”。",
 	"pasteRepoIndexJsonUrl": "粘贴仓库的 index.json URL——该 JSON 文件列出了仓库中的每个源，而不是单个 provider.js URL。",
-	"pasteRepoIndexJsonUrlShort": "粘贴仓库的 index.json URL。",
 	"pasteCloudStreamRepoUrlFull": "粘贴 CloudStream 存储库 URL — 该应用程序会加载它列出的每个源。",
 	"youCanAddRepoBackLater": "您可以稍后再添加该仓库。",
 	"failedToLoad": "加载失败",
@@ -2688,14 +1856,6 @@
 	},
 	"noSourceLoaded": "未加载源——扩展程序可能不兼容或下载失败。",
 	"repoAdded": "仓库已添加。",
-	"repoAddedWithSources": "仓库已添加 — {count} {count, plural, one{source} other{sources}}",
-	"@repoAddedWithSources": {
-		"placeholders": {
-			"count": {
-				"type": "int"
-			}
-		}
-	},
 	"upToDate": "最新",
 	"updatedNSources": "已更新 {count} 个来源",
 	"@updatedNSources": {
@@ -2706,43 +1866,16 @@
 		}
 	},
 	"enterManifestUrl": "请输入清单文件的URL。",
-	"approve": "批准",
 	"changePhoto": "更换照片",
-	"typingIsAPain": "打字很麻烦吗？",
 	"dontHaveAnAccount": "沒有帳戶？",
 	"signUp": "报名",
 	"resetLinkSent": "重置链接已发送——请检查您的电子邮件（包括垃圾邮件）。",
-	"codeExpired": "代码已过期",
 	"somethingWentWrong": "出了些问题",
-	"pairingCodeTimedOut": "配对码已过期，请重新获取。",
-	"couldntStartPairing": "无法开始配对——请检查您的连接。",
-	"approvalFailed": "审批失败，请重试。",
-	"pickAtLeastOneTracker": "至少选择一个已连接的追踪器。",
-	"sendFailedTryAgain": "发送失败，请重试。",
 	"signUpFailed": "注册失败",
 	"invalidEmailOrPassword": "无效的电子邮件或密码",
 	"authenticationFailed": "身份验证失败",
 	"couldNotReconnect": "无法重新连接",
 	"couldntUpdatePhoto": "无法更新照片",
-	"welcomeToApp": "欢迎来到 {appName}",
-	"@welcomeToApp": {
-		"placeholders": {
-			"appName": {
-				"type": "String"
-			}
-		}
-	},
-	"onboardingTvSubtitle": "{appName} 没有内置任何资源——你需要自行添加。你可以随时在“设置”→“提供程序”中添加资源库并选择要安装的内容。",
-	"@onboardingTvSubtitle": {
-		"placeholders": {
-			"appName": {
-				"type": "String"
-			}
-		}
-	},
-	"onboardingPickEcosystem": "选择一个生态系统——流媒体、漫画或小说",
-	"onboardingAddRepository": "粘贴仓库 URL 即可添加仓库",
-	"onboardingBrowseAndInstall": "浏览并安装你想要的软件。",
 	"providersWaitingInSettings": "立即添加来源，或者先四处看看——“提供商”始终在“设置”中等待着您。",
 	"bufferSizeLow": "低（32 MB）— 低内存/电视",
 	"bufferSizeDefault": "默认（128 MB）",
@@ -2791,14 +1924,6 @@
 			}
 		}
 	},
-	"noCloudStreamReposAddedYetPress": "尚未添加任何 CloudStream 存储库。\n\n按 {add} 添加一个。",
-	"@noCloudStreamReposAddedYetPress": {
-		"placeholders": {
-			"add": {
-				"type": "String"
-			}
-		}
-	},
 	"noProvidersMatchQuery": "没有提供商与“{query}”匹配。",
 	"@noProvidersMatchQuery": {
 		"placeholders": {
@@ -2817,14 +1942,6 @@
 	},
 	"noReposAddedYetTap": "尚未添加任何仓库。\n\n点击 {add} 添加一个。",
 	"@noReposAddedYetTap": {
-		"placeholders": {
-			"add": {
-				"type": "String"
-			}
-		}
-	},
-	"noReposAddedYetPress": "尚未添加任何仓库。\n\n按 {add} 添加一个。",
-	"@noReposAddedYetPress": {
 		"placeholders": {
 			"add": {
 				"type": "String"
@@ -2852,9 +1969,6 @@
 	"decoderSoftwareCompatible": "软件（兼容性最强）",
 	"decoderAuto": "汽车",
 	"rendererAutoRecommended": "自动（推荐）",
-	"rendererGpuStandard": "GPU——标准渲染器",
-	"rendererGpuNextExperimental": "GPU Next——Vulkan，实验性",
-	"rendererMediacodecEmbed": "MediaCodec 嵌入 — 修复黑屏视频",
 	"shaderStyleSharpenClean": "锐化——清晰的 1080p 源",
 	"shaderStyleDeblurSoft": "消除模糊——模糊/柔和源",
 	"shaderStyleDenoiseGrainy": "降噪——颗粒感/压缩感",
@@ -2905,30 +2019,8 @@
 	"customPosterSurfaceLibrary": "我的列表 / 媒体库",
 	"customPosterSurfaceSearch": "搜索结果",
 	"customPosterSurfaceDetails": "详情页（推荐、关联作品）",
-	"customBuffer": "自定义播放缓冲",
-	"customBufferSummaryOn": "开启——使用你的设置",
-	"customBufferSummaryOff": "关闭——默认缓冲",
-	"customBufferDescription": "覆盖播放器的缓冲设置。关闭时，播放器使用其默认缓冲。",
-	"customBufferWarning": "这些数值会改变播放前和播放中的缓冲量。数值过小可能导致卡顿，过大可能占用更多内存。",
-	"customBufMin": "最小缓冲",
-	"customBufMax": "最大缓冲",
-	"customBufStart": "起播缓冲",
-	"customBufRebuffer": "卡顿后缓冲",
-	"customBufBack": "回退缓冲",
-	"customBufMemory": "目标缓冲大小",
-	"customBufNote": "起播缓冲和卡顿后缓冲适用于 Android 播放器。mpv 播放器使用最大缓冲和内存上限。",
-	"bufferAndCache": "缓冲与缓存",
-	"bufferAndCacheSummary": "内存、缓冲和磁盘缓存",
-	"bufferSectionMemory": "内存缓存",
-	"bufferSectionBuffer": "缓冲",
-	"bufferSectionDisk": "磁盘缓存",
-	"bufferMemoryInfo": "设备内存：{gb} GB。安全缓冲上限：{mb} MB。",
-	"bufferCacheSize": "缓存大小",
-	"bufferResetDefaults": "恢复默认值",
 	"notificationDeleted": "已删除通知",
 	"notificationsCleared": "已清除通知",
 	"clearAllNotificationsQuestion": "清除所有通知？",
-	"clearAllNotificationsMessage": "这会将此列表中的所有通知永久移除。你订阅的节目会保留。",
-	"installSourceForAlerts": "安装 {source} 以接收提醒",
-	"installShowSourceForAlerts": "安装此节目的来源以接收提醒"
+	"clearAllNotificationsMessage": "这会将此列表中的所有通知永久移除。你订阅的节目会保留。"
 }

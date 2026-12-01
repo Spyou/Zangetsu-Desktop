@@ -4,7 +4,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/features/sources/desktop_sources_manager.dart';
 import 'package:watch_app/features/sources/providers_hub_screen.dart';
@@ -42,7 +41,6 @@ void main() {
   testWidgets('Windows: Settings > Sources opens the Providers hub', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     expectHub(await buildSourcesScreen(tester));
     debugDefaultTargetPlatformOverride = null;

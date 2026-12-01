@@ -87,12 +87,9 @@ bool trackerRowsForKind(ZKind? browseKind) => browseKind != null;
 /// The phone drops the first section unless the provider repeats it as a row
 /// (Aniyomi/Mihon always show Popular, Z Mode always keeps Trending below the
 /// banner); a single-section source keeps its only section so there's still
-/// something to browse. TV never drops: every section is a rail.
-List<HomeSection> providerRowSections(
-  List<HomeSection> sections, {
-  required bool isTv,
-}) {
-  if (isTv || sections.length <= 1) return sections;
+/// something to browse.
+List<HomeSection> providerRowSections(List<HomeSection> sections) {
+  if (sections.length <= 1) return sections;
   final firstId = sections.first.more?.sourceId ?? '';
   final firstRepeatsAsRow =
       firstId == 'stremio' ||

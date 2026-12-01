@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/ui/readable_title_logo.dart';
+
 Map<String, String>? playbackArtworkHeaders(
   String? artwork,
   String? cover,
@@ -85,18 +87,22 @@ class PlaybackLoadingTitle extends StatelessWidget {
     final logoBox = SizedBox(
       width: math.min(320, size.width - 48),
       height: math.min(180, size.height * 0.4),
-      child: CachedNetworkImage(
-        key: ValueKey(logoUrl),
-        imageUrl: logoUrl,
-        fit: BoxFit.contain,
-        memCacheWidth: 720,
-        fadeInDuration: Duration.zero,
-        fadeOutDuration: Duration.zero,
-        // Slot stays empty while it loads: no title text flashing first.
-        placeholder: (_, _) => const SizedBox.shrink(),
-        errorWidget: (_, _, _) => Center(child: textOrSpinner),
-        imageBuilder: (_, provider) => motion(
-          Image(image: provider, fit: BoxFit.contain, semanticLabel: title),
+      // A dark logo is drawn white so it reads on the black loading screen.
+      child: ReadableTitleLogo(
+        url: logoUrl,
+        child: CachedNetworkImage(
+          key: ValueKey(logoUrl),
+          imageUrl: logoUrl,
+          fit: BoxFit.contain,
+          memCacheWidth: 720,
+          fadeInDuration: Duration.zero,
+          fadeOutDuration: Duration.zero,
+          // Slot stays empty while it loads: no title text flashing first.
+          placeholder: (_, _) => const SizedBox.shrink(),
+          errorWidget: (_, _, _) => Center(child: textOrSpinner),
+          imageBuilder: (_, provider) => motion(
+            Image(image: provider, fit: BoxFit.contain, semanticLabel: title),
+          ),
         ),
       ),
     );

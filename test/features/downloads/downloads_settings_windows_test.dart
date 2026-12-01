@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/download/chapter_download.dart';
 import 'package:watch_app/core/download/chapter_download_store.dart';
 import 'package:watch_app/core/download/chapter_downloader.dart';
@@ -67,7 +66,6 @@ void main() {
     await Hive.openBox<Map>(ResumeStore.boxName);
     manager = _Manager();
     GetIt.instance
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
       ..registerSingleton<DownloadManager>(manager)
       ..registerSingleton<DownloadPrefs>(DownloadPrefs())
       ..registerSingleton<ChapterDownloadStore>(ChapterDownloadStore())

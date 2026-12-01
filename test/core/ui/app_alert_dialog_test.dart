@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
-import 'package:watch_app/core/tv/tv_alert_dialog.dart';
-import 'package:watch_app/core/tv/tv_focusable.dart';
+import 'package:watch_app/core/ui/app_alert_dialog.dart';
+import 'package:watch_app/core/ui/desktop_focusable.dart';
 
-/// TvAlertDialog backs app dialogs on Windows; its actions draw their own
-/// outline instead of the TvFocusable shading.
+/// AppAlertDialog backs app dialogs on Windows; its actions draw their own
+/// outline instead of the DesktopFocusable shading.
 void main() {
   setUp(() {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: true));
   });
 
   tearDown(sl.reset);
 
   testWidgets(
-    'dialog actions draw their own outline and skip TvFocusable shading',
+    'dialog actions draw their own outline and skip DesktopFocusable shading',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 720));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -26,13 +24,13 @@ void main() {
             builder: (context) => Scaffold(
               body: TextButton(
                 onPressed: () {
-                  showTvAlertDialog<void>(
+                  showAppAlertDialog<void>(
                     context,
                     title: 'Restore complete',
                     body: const Text('Library restored'),
                     actions: const [
-                      TvAlertAction(label: 'Cancel', onTap: _noop),
-                      TvAlertAction(
+                      AppAlertAction(label: 'Cancel', onTap: _noop),
+                      AppAlertAction(
                         label: 'OK',
                         primary: true,
                         autofocus: true,
@@ -51,12 +49,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final actions = tester
-          .widgetList<TvFocusable>(find.byType(TvFocusable))
+          .widgetList<DesktopFocusable>(find.byType(DesktopFocusable))
           .where((w) => w.semanticLabel == 'Cancel' || w.semanticLabel == 'OK')
           .toList();
       expect(actions, hasLength(2));
       for (final action in actions) {
-        expect(action.variant, TvFocusVariant.none);
+        expect(action.variant, DesktopFocusVariant.none);
       }
     },
   );

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/stremio/stremio_manager.dart';
 import 'package:watch_app/core/stremio/stremio_provider.dart';
 import 'package:watch_app/core/stremio/stremio_home_cache.dart';
@@ -176,7 +175,6 @@ HomeSection _catalogueRow(String id, {String? title}) => HomeSection(
 void main() {
   setUp(() async {
     await sl.reset();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
   tearDown(() => sl.reset());
 

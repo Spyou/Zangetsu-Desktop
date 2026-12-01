@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'backdrop_focus.dart';
 import 'mobile_hero_art.dart';
 import 'poster_palette.dart';
+import 'readable_title_logo.dart';
 
 import '../di/injector.dart';
 import 'native_cover_provider.dart';
@@ -102,7 +103,7 @@ class FeaturedHero extends StatefulWidget {
 
   /// Optional button decorator for TV D-pad focus.  When supplied, each hero
   /// action button (Play, My List, Info) is passed through this builder so TV
-  /// callers can inject [TvFocusable] focus around the buttons without altering
+  /// callers can inject [DesktopFocusable] focus around the buttons without altering
   /// phone behaviour in any way.
   ///
   /// [autofocus] is true only for the primary Play button.
@@ -393,17 +394,22 @@ class _FeaturedHeroState extends State<FeaturedHero> {
                   child: _logoUrl != null
                       ? ConstrainedBox(
                           constraints: const BoxConstraints(maxHeight: 96),
-                          child: CachedNetworkImage(
-                            imageUrl: logoUrl!,
-                            fit: BoxFit.contain,
-                            memCacheWidth: memW,
-                            fadeInDuration: const Duration(milliseconds: 250),
-                            // If the logo image itself fails, fall back to text.
-                            errorWidget: (_, _, _) => _titleText(),
-                            errorListener:
-                                widget.item.sourceId == stremioSourceId
-                                ? (_) => _loadLogo(failedUrl: logoUrl)
-                                : null,
+                          // A dark logo is drawn white so it reads on the art.
+                          child: ReadableTitleLogo(
+                            url: logoUrl!,
+                            child: CachedNetworkImage(
+                              imageUrl: logoUrl,
+                              fit: BoxFit.contain,
+                              memCacheWidth: memW,
+                              fadeInDuration: const Duration(milliseconds: 250),
+                              // If the logo image itself fails, fall back to
+                              // text.
+                              errorWidget: (_, _, _) => _titleText(),
+                              errorListener:
+                                  widget.item.sourceId == stremioSourceId
+                                  ? (_) => _loadLogo(failedUrl: logoUrl)
+                                  : null,
+                            ),
                           ),
                         )
                       : _titleText(),
@@ -415,7 +421,7 @@ class _FeaturedHeroState extends State<FeaturedHero> {
                 // Single action row — Play + inline My List (info is on the
                 // title tap / long-press), so the overlay stays compact.
                 // Each button is passed through [_wrap] so TV callers can
-                // inject TvFocusable focus without changing phone behaviour.
+                // inject DesktopFocusable focus without changing phone behaviour.
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,

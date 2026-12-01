@@ -4,8 +4,8 @@ import 'package:watch_app/core/playback/playback_prefs.dart';
 /// The exact expression `resolveVideoOutput` replaced in PlayerController.
 /// Kept here so the "auto changes nothing" claim is checked against the old
 /// code rather than against a restatement of the new code.
-String? legacyVideoOutput({required bool isTv, required String shaderStyle}) =>
-    (!isTv && shaderStyle != 'off') ? 'gpu-next' : null;
+String? legacyVideoOutput({required String shaderStyle}) =>
+    shaderStyle != 'off' ? 'gpu-next' : null;
 
 void main() {
   const shaderStyles = ['off', 'a', 'b', 'c'];
@@ -17,7 +17,6 @@ void main() {
         for (final style in shaderStyles) {
           expect(
             resolveVideoOutput(
-              isTv: false,
               isWindows: true,
               choice: vo,
               shaderStyle: style,
@@ -30,25 +29,23 @@ void main() {
   );
 
   group('auto is byte-identical to the old hardcoded behaviour', () {
-    test('every isTv x shaderStyle combination matches the old expression', () {
-      for (final isTv in [true, false]) {
-        for (final style in shaderStyles) {
-          expect(
-            resolveVideoOutput(isTv: isTv, choice: 'auto', shaderStyle: style),
-            legacyVideoOutput(isTv: isTv, shaderStyle: style),
-            reason: 'auto diverged for isTv=$isTv shaderStyle=$style',
-          );
-        }
+    test('every shaderStyle matches the old expression', () {
+      for (final style in shaderStyles) {
+        expect(
+          resolveVideoOutput(choice: 'auto', shaderStyle: style),
+          legacyVideoOutput(shaderStyle: style),
+          reason: 'auto diverged for shaderStyle=$style',
+        );
       }
     });
 
     test('spelled out: Anime4K off → null, on → gpu-next', () {
       expect(
-        resolveVideoOutput(isTv: false, choice: 'auto', shaderStyle: 'off'),
+        resolveVideoOutput(choice: 'auto', shaderStyle: 'off'),
         isNull,
       );
       expect(
-        resolveVideoOutput(isTv: false, choice: 'auto', shaderStyle: 'a'),
+        resolveVideoOutput(choice: 'auto', shaderStyle: 'a'),
         'gpu-next',
       );
     });
@@ -58,7 +55,7 @@ void main() {
     test('are passed through to mpv', () {
       for (final vo in ['gpu', 'gpu-next', 'mediacodec_embed']) {
         expect(
-          resolveVideoOutput(isTv: false, choice: vo, shaderStyle: 'off'),
+          resolveVideoOutput(choice: vo, shaderStyle: 'off'),
           vo,
         );
       }
@@ -70,26 +67,11 @@ void main() {
       // gpu-next just because Anime4K happened to be on.
       expect(
         resolveVideoOutput(
-          isTv: false,
           choice: 'mediacodec_embed',
           shaderStyle: 'a',
         ),
         'mediacodec_embed',
       );
-    });
-  });
-
-  group('TV', () {
-    test('never gets an mpv renderer, whatever is picked', () {
-      for (final vo in ['auto', 'gpu', 'gpu-next', 'mediacodec_embed']) {
-        for (final style in shaderStyles) {
-          expect(
-            resolveVideoOutput(isTv: true, choice: vo, shaderStyle: style),
-            isNull,
-            reason: 'TV leaked a renderer for choice=$vo style=$style',
-          );
-        }
-      }
     });
   });
 }

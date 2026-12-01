@@ -2,22 +2,18 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import '../zmode/zmode_ids.dart';
-import '../supabase/auth_route.dart';
-import '../../features/auth/pair_tv_screen.dart';
-import '../../features/auth/send_trackers_to_tv_screen.dart';
 import '../../features/detail/detail_screen.dart';
 import '../di/injector.dart';
 import '../models/media_item.dart';
 import '../repository/source_repository.dart';
 import '../ui/global_messenger.dart';
 import 'local_video_link.dart';
-import 'pair_link.dart';
 import 'share_link.dart';
 
-/// Listens for incoming share links (`zangetsu://open?…`) and pairing links
-/// (`zangetsu://pair?…` or `https://zangetsu.online/pair/?…`) and opens the
-/// matching screen. Tracker OAuth listeners share the same [AppLinks] stream
-/// and ignore anything they don't own.
+/// Listens for incoming share links (`zangetsu://open?…`) and local video
+/// files handed over by the OS, and opens the matching screen. Tracker OAuth
+/// listeners share the same [AppLinks] stream and ignore anything they don't
+/// own.
 class OpenLinkService {
   OpenLinkService() {
     _sub = _appLinks.uriLinkStream.listen(_onLink, onError: (_) {});
@@ -36,7 +32,7 @@ class OpenLinkService {
   /// A link can arrive before the app is ready for it — see [appShellReady],
   /// which explains both ways a cold launch used to lose the screen it opened.
   ///
-  /// Holding every link there fixes all three handlers at once; the local
+  /// Holding every link there fixes both handlers at once; the local
   /// video one is simply the easiest to hit, since a file manager is usually
   /// what cold-starts the app.
   void _onLink(Uri uri) {
@@ -49,21 +45,6 @@ class OpenLinkService {
     // https:// link, so it can never shadow the handlers below.
     if (LocalVideoLink.matches(uri)) {
       _openLocalVideo(uri);
-      return;
-    }
-    // zangetsu://pair?code=… (TV QR) or HTTPS /pair/?code=… (web share /
-    // landing page). Same payload either way.
-    final pair = PairLink.parse(uri);
-    if (pair != null) {
-      if (pair.authority != AuthRoute.active.authority) {
-        showGlobalSnack('Update both devices and try pairing again.');
-        return;
-      }
-      if (pair.trackers) {
-        _openSendTrackers(pair.code, pair.nonce);
-      } else {
-        _openPair(pair.code, pair.nonce);
-      }
       return;
     }
     final item = ShareLink.parse(uri);
@@ -86,38 +67,6 @@ class OpenLinkService {
       return;
     }
     nav.push(LocalVideoLink.route(uri));
-  }
-
-  /// Open the phone's "Pair a TV" screen prefilled with the scanned code.
-  /// Waits (cold-start safe) for the root Navigator, like [_open].
-  void _openPair(String? code, String? nonce, [int attempt = 0]) {
-    final nav = rootNavigatorKey.currentState;
-    if (nav == null) {
-      if (attempt < 20) {
-        Future.delayed(
-          const Duration(milliseconds: 250),
-          () => _openPair(code, nonce, attempt + 1),
-        );
-      }
-      return;
-    }
-    nav.push(PairTvScreen.route(code, nonce));
-  }
-
-  /// Open the phone's "Send to TV" tracker picker (Flow B — trackers-only,
-  /// no account pairing). Same cold-start-safe wait as [_openPair].
-  void _openSendTrackers(String? code, String? nonce, [int attempt = 0]) {
-    final nav = rootNavigatorKey.currentState;
-    if (nav == null) {
-      if (attempt < 20) {
-        Future.delayed(
-          const Duration(milliseconds: 250),
-          () => _openSendTrackers(code, nonce, attempt + 1),
-        );
-      }
-      return;
-    }
-    nav.push(SendTrackersToTvScreen.route(code, nonce));
   }
 
   /// Waits (briefly, cold-start safe) for the root Navigator to exist, then

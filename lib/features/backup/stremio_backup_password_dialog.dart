@@ -48,7 +48,7 @@ class _StremioBackupPasswordDialogState
   }
 
   @override
-  Widget build(BuildContext context) => TvAlertDialog(
+  Widget build(BuildContext context) => AppAlertDialog(
     title: widget.confirm ? 'Protect addon backup' : 'Unlock addon backup',
     body: Column(
       mainAxisSize: MainAxisSize.min,
@@ -67,11 +67,11 @@ class _StremioBackupPasswordDialogState
       ],
     ),
     actions: [
-      TvAlertAction(
+      AppAlertAction(
         label: context.l10n.cancel,
         onTap: () => Navigator.of(context).pop(),
       ),
-      TvAlertAction(
+      AppAlertAction(
         label: 'Continue',
         primary: true,
         autofocus: true,

@@ -58,16 +58,14 @@ String providerInfoLabel(String id, String? Function(String) lookup) {
 ///
 /// 'auto' reproduces the behaviour from before the Video renderer setting
 /// existed — gpu-next only while Anime4K is on, otherwise null so media_kit
-/// picks its own default (gpu). TV never uses mpv, so it always gets null.
+/// picks its own default (gpu).
 ///
 /// Pure so the "auto changes nothing" guarantee is testable.
 String? resolveVideoOutput({
-  required bool isTv,
   bool isWindows = false,
   required String choice,
   required String shaderStyle,
 }) {
-  if (isTv) return null;
   // Windows embeds mpv through its render API. gpu/gpu-next instead create
   // a separate native window, bypassing Flutter's controls and subtitles.
   if (isWindows) return 'libmpv';

@@ -18,6 +18,7 @@ import '../stremio/stremio_poster_shape.dart';
 import '../playback/playback_prefs.dart';
 
 import 'image_fade.dart';
+import 'readable_title_logo.dart';
 import '../aniyomi/aniyomi_image_provider.dart';
 import '../mihon/mihon_image_provider.dart';
 import '../theme/app_colors.dart';
@@ -1215,16 +1216,20 @@ class _PosterCardTitleState extends State<PosterCardTitle> {
         ? _logoUrl
         : null;
     if (logo != null) {
-      return CachedNetworkImage(
-        imageUrl: logo,
-        cacheManager: AppImageCache.manager,
-        width: widget.width,
-        height: widget.maxHeight,
-        fit: BoxFit.contain,
-        alignment: Alignment.centerLeft,
-        fadeInDuration: const Duration(milliseconds: 180),
-        placeholder: (context, url) => _text(),
-        errorWidget: (context, url, error) => _text(),
+      // A dark logo is drawn white so it reads on the dark card and page.
+      return ReadableTitleLogo(
+        url: logo,
+        child: CachedNetworkImage(
+          imageUrl: logo,
+          cacheManager: AppImageCache.manager,
+          width: widget.width,
+          height: widget.maxHeight,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+          fadeInDuration: const Duration(milliseconds: 180),
+          placeholder: (context, url) => _text(),
+          errorWidget: (context, url, error) => _text(),
+        ),
       );
     }
     return _text();

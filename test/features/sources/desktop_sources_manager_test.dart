@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/extension_load_failures.dart';
 import 'package:watch_app/core/desktop/extension_runtime.dart';
 import 'package:watch_app/core/di/injector.dart';
@@ -147,7 +146,6 @@ void main() {
     List<ProviderRepo>? repos,
   }) {
     registry = _Registry(entries);
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     sl.registerSingleton<ProviderRegistry>(registry);
     sl.registerSingleton<ProviderReposRegistry>(_Repos(repos ?? [_repo()]));
     sl.registerSingleton<CloudStreamManager>(CloudStreamManager());

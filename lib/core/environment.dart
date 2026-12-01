@@ -35,16 +35,10 @@ class Environment {
   /// uses the same domain as the password-reset page.
   static const String siteOpenUrl = '$siteBaseUrl/open/';
 
-  /// TV pairing page on the website. Used when someone opens a shared/https
-  /// pair link in a browser; the page can hand off to the app via
-  /// `zangetsu://pair`. App-facing TV QRs encode the deeplink directly.
-  static const String sitePairUrl = '$siteBaseUrl/pair/';
-
   /// The "open" page redirects to `zangetsu://open?…`; an installed app catches
   /// it (see [OpenLinkService] + the Android manifest intent-filter).
   static const String openLinkScheme = trackerRedirectScheme; // 'zangetsu'
   static const String openLinkHost = 'open';
-  static const String pairLinkHost = 'pair';
 
   // Provisioned backend ids (see docs / setup).
   static const String databaseId = 'main';

@@ -807,10 +807,8 @@ Future<void> showOnlineSubtitleSheet(
 }
 
 /// True when in-player menus open as a right-docked Windows panel rather than
-/// a phone bottom sheet. TV builds (Android) never take this path.
-bool get playerMenusDocked =>
-    defaultTargetPlatform == TargetPlatform.windows &&
-    !(sl.isRegistered<AppMode>() && sl<AppMode>().isTv);
+/// a phone bottom sheet.
+bool get playerMenusDocked => defaultTargetPlatform == TargetPlatform.windows;
 
 /// Marks content shown inside [showDesktopPlayerPanel], so the shared sheet
 /// widgets swap the phone grabber for a title row with a close button.

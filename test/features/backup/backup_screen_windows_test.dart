@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/backup/backup_file.dart';
 import 'package:watch_app/core/backup/backup_payload.dart';
 import 'package:watch_app/core/backup/backup_service.dart';
@@ -52,9 +51,7 @@ void main() {
           (call) async => dir.path,
         );
     service = _FakeBackupService();
-    sl
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
-      ..registerSingleton<BackupService>(service);
+    sl.registerSingleton<BackupService>(service);
   });
 
   tearDown(() {

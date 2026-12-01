@@ -12,6 +12,7 @@ import '../privacy/incognito_mode.dart';
 import '../repository/catalogue_repository.dart';
 import '../ui/global_messenger.dart';
 import '../ui/list_status_sheet.dart' show syncListStatusToTrackers;
+import 'library_repair.dart';
 import 'list_status_store.dart';
 import 'my_list.dart';
 import 'playback_prefs.dart';
@@ -156,6 +157,11 @@ class ListAutoStatus {
     for (final m in sl<MyListStore>().all()) {
       if (m.url == showUrl) return m;
     }
+    // Legacy or tracker-saved rows whose stored url differs from the
+    // canonical page url the player reports for the same title.
+    for (final m in sl<MyListStore>().all()) {
+      if (repairedLibraryItem(m).url == showUrl) return m;
+    }
     return null;
   }
 
@@ -263,6 +269,9 @@ class ListAutoStatus {
           '${labelFor(to, reading: _isReading(item))}'),
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 6),
+      // With an action this Flutter keeps the SnackBar up until it is tapped;
+      // the Undo notice must leave by itself after [duration].
+      persist: false,
       action: SnackBarAction(
         label: 'Undo',
         onPressed: () => unawaited(_undo(item, from)),

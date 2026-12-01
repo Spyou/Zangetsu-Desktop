@@ -1,5 +1,9 @@
 import 'dart:async';
+// math.max for the compact Windows bar insets (same maths as the manga bars).
+import 'dart:math' as math;
 import '../../core/playback/list_auto_status.dart';
+// defaultTargetPlatform: picks the compact Windows bar layout.
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
@@ -1176,6 +1180,18 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
   // a shared dark overlay reads over any of the three page themes (dark/
   // black/sepia) the same way the player's own control bars read over any
   // video, so these no longer take the page theme as a parameter.
+  /// True on Windows: the reader bars use the compact, centred layout the
+  /// manga reader uses there (manga_reader_screen.dart `_desktopReader`).
+  bool get _desktopReader => defaultTargetPlatform == TargetPlatform.windows;
+
+  /// Side inset that centres a reader bar at [maxWidth] on Windows, so the
+  /// back / title / menu pills sit together instead of spreading to the
+  /// window edges. Copied from the manga reader's bars (760 top, 600
+  /// bottom) and never smaller than 12px; 0 on other platforms.
+  double _barInset(double maxWidth) => _desktopReader
+      ? math.max(12.0, (MediaQuery.sizeOf(context).width - maxWidth) / 2)
+      : 0;
+
   Widget _buildTopBar({bool? visible}) {
     final show = visible ?? _chromeVisible;
     // IgnorePointer, not the old `if (_chromeVisible) build it at all` — the
@@ -1185,8 +1201,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     // hidden keeps that tap zone working exactly as before.
     return Positioned(
       top: 0,
-      left: 0,
-      right: 0,
+      // Compact on Windows: the bar is 760px wide and centred, like manga.
+      left: _barInset(760),
+      right: _barInset(760),
       child: IgnorePointer(
         ignoring: !show,
         child: AnimatedOpacity(
@@ -1284,8 +1301,10 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     final paged = sl<ReaderPrefs>().novelPaginated;
     // Same IgnorePointer-while-hidden reasoning as _buildTopBar.
     return Positioned(
-      left: 0,
-      right: 0,
+      // Compact on Windows: the bottom pill is 600px wide and centred,
+      // matching the manga reader's bottom bar.
+      left: _barInset(600),
+      right: _barInset(600),
       bottom: 0,
       child: IgnorePointer(
         ignoring: !show,

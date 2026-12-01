@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/mode/content_mode.dart';
 import 'package:watch_app/core/mode/content_mode_cubit.dart';
@@ -112,7 +111,6 @@ void main() {
     await sl.reset();
     myList = _MyList();
     sl
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
       ..registerSingleton<TrackerHub>(TrackerHub(const []))
       ..registerSingleton<ListStatusStore>(_Statuses())
       ..registerSingleton<CategoryStore>(_Cats())

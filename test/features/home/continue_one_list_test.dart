@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/playback/watch_history.dart';
 import 'package:watch_app/features/home/continue_section.dart';
@@ -20,8 +19,6 @@ HistoryEntry _row(String title, String showUrl) => HistoryEntry(
 );
 
 void main() {
-  // ContinueCard asks AppMode whether it is on TV.
-  setUp(() => sl.registerSingleton<AppMode>(const AppMode(isTv: false)));
   tearDown(() => sl.reset());
 
   testWidgets('Continue Watching is one list — anime, film and source rows '

@@ -24,7 +24,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/zmode/season_chain.dart';
 import '../../core/zmode/metadata_provider_prefs.dart';
 import '../../core/ui/adaptive_layout.dart';
+import '../../core/ui/desktop_tmdb_backdrop.dart';
 import '../../core/ui/poster_card.dart';
+import '../../core/ui/readable_title_logo.dart';
 import '../../core/ui/detail_prefs.dart';
 import '../../core/ui/poster_palette.dart';
 import '../../core/ui/mobile_hero_art.dart';
@@ -1004,11 +1006,82 @@ class _DetailViewState extends State<_DetailView>
 
   /// Resolve once; only the hero listens for the result.
   void _resolveTrailer(MediaDetail detail) {
-    _trailerFuture ??= sl<TrailerService>().youtubeId(
+    if (_trailerFuture != null) return;
+    // The title's own TMDB id (movie or tv, see TitleLogoService.tmdbRefFor)
+    // fetches its videos directly instead of searching by name.
+    final artItem = _tmdbArtItem(detail);
+    final ref = artItem == null ? null : TitleLogoService.tmdbRefFor(artItem);
+    _trailerFuture = sl<TrailerService>().youtubeId(
       title: detail.title,
       englishTitle: detail.englishTitle,
       type: detail.type,
       year: detail.year,
+      tmdbId: ref?.id,
+      tmdbIsTv: ref?.isTv ?? false,
+    );
+  }
+
+  /// The title's TMDB landscape backdrop for the Windows hero (full size),
+  /// or null while unknown / when TMDB has none — then the source's own
+  /// picture is the hero.
+  String? _heroBackdropUrl;
+
+  /// The TMDB identity [_heroBackdropUrl] was looked up for, so the lookup
+  /// runs once per identity (and again when enrichment adds a TMDB id).
+  String? _heroBackdropFor;
+
+  /// The item to look TMDB art up with: the page's item when it already
+  /// names a TMDB id (its own or in a `zm://tv/tmdb:` url); else one carrying
+  /// the id enrichment found; else, for anime only, the item itself (a TMDB
+  /// name search that prefers the tv series). Other titles with no TMDB id
+  /// get null — a name search could land on a different title.
+  MediaItem? _tmdbArtItem(MediaDetail detail) {
+    final item = widget.item;
+    if (TitleLogoService.tmdbRefFor(item) != null) return item;
+    final id = detail.tmdbId;
+    if (id != null) {
+      return MediaItem(
+        id: item.id,
+        title: item.title,
+        englishTitle: item.englishTitle ?? detail.englishTitle,
+        url: item.url,
+        type: item.type,
+        sourceId: item.sourceId,
+        tmdbId: id,
+        tmdbIsTv: detail.tmdbIsTv,
+      );
+    }
+    if (item.type == ProviderType.anime) return item;
+    return null;
+  }
+
+  /// Resolves the TMDB backdrop for the hero (see [_heroBackdropUrl]). Called
+  /// from build: a saved backdrop is used in the same frame, otherwise the
+  /// lookup runs in the background and the hero fades the picture in.
+  void _loadHeroBackdrop(MediaDetail detail) {
+    if (detail.type == ProviderType.manga || detail.type == ProviderType.novel) {
+      return;
+    }
+    if (!sl.isRegistered<TitleLogoService>()) return;
+    final item = _tmdbArtItem(detail);
+    if (item == null) return;
+    final ref = TitleLogoService.tmdbRefFor(item);
+    final key = ref == null
+        ? 'q:${item.title}'
+        : 'id:${ref.id}:${ref.isTv}';
+    if (_heroBackdropFor == key) return;
+    _heroBackdropFor = key;
+    final service = sl<TitleLogoService>();
+    final saved = service.cachedBannerFor(item);
+    if (saved != null) {
+      _heroBackdropUrl = saved;
+      return;
+    }
+    unawaited(
+      service.bannerFor(item).then((url) {
+        if (!mounted || _heroBackdropFor != key || url == null) return;
+        if (url != _heroBackdropUrl) setState(() => _heroBackdropUrl = url);
+      }).catchError((Object _) {}),
     );
   }
 
@@ -1050,7 +1123,15 @@ class _DetailViewState extends State<_DetailView>
       _savedSignature = _signatureOf(_savedEpisodes);
       sl<DownloadManager>().addListener(_onDownloadsChanged);
     }
-    _loadLogo();
+    // Only a title whose identity is already certain (an addon logo, or a
+    // TMDB id) looks its logo up now; a name-only title waits for the
+    // detail's year and enrichment (see [_syncLogoIdentity]), so a search
+    // without them can't put a same-named title's logo up first.
+    if (widget.item.sourceId == stremioSourceId ||
+        TitleLogoService.tmdbRefFor(widget.item) != null) {
+      _logoKey = _logoIdentity(widget.item, null);
+      _loadLogo();
+    }
     _schedulePlayerWarmup();
     // Discord Rich Presence: "Looking at <title>" while this detail is open.
     // Windows: not while a video plays in the floating mini player; that
@@ -1149,26 +1230,82 @@ class _DetailViewState extends State<_DetailView>
   /// Best-effort TMDB title-logo lookup (no-op unless the toggle is on).
   /// Stays text until (and unless) a logo resolves; a genuine "no logo"
   /// simply never sets [_logoUrl].
-  Future<void> _loadLogo({String? failedUrl}) async {
+  Future<void> _loadLogo({
+    String? failedUrl,
+    bool identityChanged = false,
+  }) async {
     if (!ThemeController.titleLogo) return;
     if (!sl.isRegistered<TitleLogoService>()) return;
     if (failedUrl != null && failedUrl != _logoUrl) return;
-    final item = widget.item;
+    // No identity settled yet (a name-only title before its detail loads):
+    // [_syncLogoIdentity] starts the lookup once it is.
+    if (_logoKey == null) return;
+    final item = _logoItem ?? widget.item;
+    final key = _logoKey;
     try {
       final service = sl<TitleLogoService>();
       final url = failedUrl == null
-          ? await service.logoFor(item)
+          ? await service.logoMatching(item, year: _logoYear)
           : await service.fallbackFor(item, failedUrl);
       if (!mounted ||
           !ThemeController.titleLogo ||
           widget.item.id != item.id ||
-          widget.item.sourceId != item.sourceId) {
+          widget.item.sourceId != item.sourceId ||
+          _logoKey != key) {
         return;
       }
-      if (_logoUrl != url && (url != null || failedUrl != null)) {
+      // A new identity's answer replaces the old logo even when it is "no
+      // logo": the old one may have belonged to a different title.
+      if (_logoUrl != url &&
+          (url != null || failedUrl != null || identityChanged)) {
         setState(() => _logoUrl = url);
       }
     } catch (_) {}
+  }
+
+  /// The item the title logo is looked up with: the page's item until
+  /// [_syncLogoIdentity] finds a better one (with the TMDB id enrichment
+  /// found).
+  MediaItem? _logoItem;
+
+  /// The release year passed with a title-search logo lookup, so a
+  /// same-named title from another year is not accepted.
+  String? _logoYear;
+
+  /// Identity the current logo was looked up for (see [_logoIdentity]);
+  /// null while no lookup has started.
+  String? _logoKey;
+
+  /// A string naming what a logo lookup for [item] / [year] would find: its
+  /// TMDB id and kind, else its name and year.
+  static String _logoIdentity(MediaItem item, String? year) {
+    final ref = TitleLogoService.tmdbRefFor(item);
+    return ref != null
+        ? 'id:${ref.id}:${ref.isTv}'
+        : 'q:${item.englishTitle ?? item.title}|${year ?? ''}';
+  }
+
+  /// Re-runs the logo lookup whenever the best identity for this title
+  /// changes: the detail's year arriving for a name search, or enrichment
+  /// finding the title's TMDB id. The old logo is never kept for a new
+  /// identity. Addon (Stremio) titles keep their own item, whose logo the
+  /// addon names directly.
+  void _syncLogoIdentity(MediaDetail detail) {
+    if (widget.item.sourceId == stremioSourceId) return;
+    if (detail.type == ProviderType.manga || detail.type == ProviderType.novel) {
+      return;
+    }
+    final art = _tmdbArtItem(detail);
+    final item = art ?? widget.item;
+    final hasId = TitleLogoService.tmdbRefFor(item) != null;
+    final year = hasId ? null : detail.year;
+    final key = _logoIdentity(item, year);
+    if (key == _logoKey) return;
+    final hadLookup = _logoKey != null;
+    _logoKey = key;
+    _logoItem = item;
+    _logoYear = year;
+    unawaited(_loadLogo(identityChanged: hadLookup));
   }
 
   @override
@@ -4016,6 +4153,11 @@ class _DetailViewState extends State<_DetailView>
     // The hero handles the lookup result without rebuilding the page.
     // Downloaded mode shows the cover/banner instead of a trailer.
     if (!_fromDownloads) _resolveTrailer(detail);
+    // TMDB's sharp landscape backdrop for the hero whenever no trailer plays.
+    _loadHeroBackdrop(detail);
+    // The title logo follows the best identity known so far (a TMDB id
+    // found by enrichment beats a name search).
+    _syncLogoIdentity(detail);
 
     // Season data. PRESERVED.
     final seasonSet = seasonsOf(eps);
@@ -4188,16 +4330,20 @@ class _DetailViewState extends State<_DetailView>
             child: _logoUrl != null
                 ? Align(
                     alignment: Alignment.centerLeft,
-                    child: CachedNetworkImage(
-                      imageUrl: logoUrl!,
-                      height: 24,
-                      fit: BoxFit.contain,
-                      alignment: Alignment.centerLeft,
-                      fadeInDuration: const Duration(milliseconds: 250),
-                      errorWidget: (_, _, _) => _barTitleText(detail.title),
-                      errorListener: widget.item.sourceId == stremioSourceId
-                          ? (_) => _loadLogo(failedUrl: logoUrl)
-                          : null,
+                    // A dark logo is drawn white on the dark bar.
+                    child: ReadableTitleLogo(
+                      url: logoUrl!,
+                      child: CachedNetworkImage(
+                        imageUrl: logoUrl,
+                        height: 24,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.centerLeft,
+                        fadeInDuration: const Duration(milliseconds: 250),
+                        errorWidget: (_, _, _) => _barTitleText(detail.title),
+                        errorListener: widget.item.sourceId == stremioSourceId
+                            ? (_) => _loadLogo(failedUrl: logoUrl)
+                            : null,
+                      ),
                     ),
                   )
                 : _barTitleText(detail.title),
@@ -4209,7 +4355,8 @@ class _DetailViewState extends State<_DetailView>
                 title: detail.title,
                 onTitleTap: () => _onTitleTap(detail.title),
                 coverUrl: coverUrl,
-                imageDecodeWidth: mobileHeroDecodeWidth(item.sourceId, 800),
+                // TMDB first; the source's picture is the fallback below it.
+                tmdbBackdropUrl: _heroBackdropUrl,
                 coverHeaders: coverHeaders,
                 hasCover: hasCover,
                 tint: ThemeController.adaptiveColour ? _tint : null,
@@ -4250,19 +4397,24 @@ class _DetailViewState extends State<_DetailView>
                                 maxHeight: 56,
                                 maxWidth: 220,
                               ),
-                              child: CachedNetworkImage(
-                                imageUrl: logoUrl!,
-                                fit: BoxFit.contain,
-                                alignment: Alignment.centerLeft,
-                                fadeInDuration: const Duration(
-                                  milliseconds: 250,
+                              // A dark logo (e.g. Your Lie in April's black
+                              // title art) is drawn white on the dark page.
+                              child: ReadableTitleLogo(
+                                url: logoUrl!,
+                                child: CachedNetworkImage(
+                                  imageUrl: logoUrl,
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.centerLeft,
+                                  fadeInDuration: const Duration(
+                                    milliseconds: 250,
+                                  ),
+                                  errorWidget: (_, _, _) =>
+                                      _headerTitleText(detail.title),
+                                  errorListener:
+                                      widget.item.sourceId == stremioSourceId
+                                      ? (_) => _loadLogo(failedUrl: logoUrl)
+                                      : null,
                                 ),
-                                errorWidget: (_, _, _) =>
-                                    _headerTitleText(detail.title),
-                                errorListener:
-                                    widget.item.sourceId == stremioSourceId
-                                    ? (_) => _loadLogo(failedUrl: logoUrl)
-                                    : null,
                               ),
                             )
                           : _headerTitleText(detail.title),

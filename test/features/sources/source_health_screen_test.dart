@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/playback/search_source_prefs.dart';
 import 'package:watch_app/core/playback/source_health_store.dart';
 import 'package:watch_app/core/repository/source_repository.dart';
-import 'package:watch_app/core/tv/tv_focusable.dart';
+import 'package:watch_app/core/ui/desktop_focusable.dart';
 import 'package:watch_app/features/sources/source_health_screen.dart';
 
 class _Repository implements SourceRepository {
@@ -49,13 +48,12 @@ void main() {
   testWidgets('phone keeps touch scrolling without TV row focus', (
     tester,
   ) async {
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(const MaterialApp(home: SourceHealthScreen()));
     await tester.pumpAndSettle();
     expect(
       find.ancestor(
         of: find.text('Source 0'),
-        matching: find.byType(TvFocusable),
+        matching: find.byType(DesktopFocusable),
       ),
       findsNothing,
     );

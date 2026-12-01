@@ -143,7 +143,7 @@ void main() {
           ),
         )
         .toList();
-    expect(providerRowSections(sections, isTv: false), sections);
+    expect(providerRowSections(sections), sections);
   });
 
   group('providerRowSections — today\'s hero/row split, verbatim', () {
@@ -151,7 +151,7 @@ void main() {
       'Z Mode keeps every section as a row (Trending repeats below the banner)',
       () {
         final sections = [_zm('Trending'), _zm('Popular'), _zm('Top rated')];
-        expect(providerRowSections(sections, isTv: false), sections);
+        expect(providerRowSections(sections), sections);
       },
     );
 
@@ -159,7 +159,7 @@ void main() {
       'the phone drops a non-repeating first section (CloudStream hero dup)',
       () {
         final sections = [_cs('Featured'), _cs('Latest'), _cs('Popular')];
-        expect(providerRowSections(sections, isTv: false).map((s) => s.title), [
+        expect(providerRowSections(sections).map((s) => s.title), [
           'Latest',
           'Popular',
         ]);
@@ -168,7 +168,7 @@ void main() {
 
     test('a single section stays a row so there is something to browse', () {
       final sections = [_cs('Latest')];
-      expect(providerRowSections(sections, isTv: false), sections);
+      expect(providerRowSections(sections), sections);
     });
   });
 
@@ -272,7 +272,7 @@ void main() {
             ),
             availableRowIds(sections, withTrackerRows: true),
           ),
-          rowSections: providerRowSections(sections, isTv: false),
+          rowSections: providerRowSections(sections),
           trackerRows: [
             // The tracker DID answer with rows — default layout still hides
             // them all, so none may render.
@@ -306,7 +306,7 @@ void main() {
           'tracker:watching',
           'local:continue',
         ], availableRowIds(sections, withTrackerRows: true)),
-        rowSections: providerRowSections(sections, isTv: false),
+        rowSections: providerRowSections(sections),
         trackerRows: [
           TrackerListHomeRow(
             status: WatchStatus.watching,
@@ -338,7 +338,7 @@ void main() {
           'tracker:watching',
           'tracker:new-episodes',
         ], availableRowIds(sections, withTrackerRows: true)),
-        rowSections: providerRowSections(sections, isTv: false),
+        rowSections: providerRowSections(sections),
         trackerRows: const [],
       );
       expect(rows.map((r) => r.id), [

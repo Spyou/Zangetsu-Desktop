@@ -23,7 +23,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/anilist/anilist_service.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/download/download_prefs.dart';
 import 'package:watch_app/core/mihon/mihon_manager.dart';
 import 'package:watch_app/core/playback/playback_prefs.dart';
@@ -119,7 +118,6 @@ void main() {
       final types = {'anime1': 'anime', 'manga1': 'manga', 'novel1': 'novel'};
 
       sl
-        ..registerSingleton<AppMode>(const AppMode(isTv: false))
         ..registerSingleton<ProviderRegistry>(
           _FakeProviderRegistry(entries, types),
         )
@@ -287,7 +285,6 @@ void main() {
       await NavPrefs.init();
       sl.registerSingleton<NavPrefs>(NavPrefs());
       sl
-        ..registerSingleton<AppMode>(const AppMode(isTv: false))
         ..registerSingleton<SearchPrefs>(_StubSearchPrefs())
         ..registerSingleton<ProviderRegistry>(
           _FakeProviderRegistry(

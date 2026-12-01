@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/features/auth/auth_cubit.dart';
 import 'package:watch_app/features/auth/auth_screens.dart';
 
@@ -15,7 +14,6 @@ void main() {
   setUp(() async {
     await GetIt.instance.reset();
     auth = _FakeAuth();
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() async {

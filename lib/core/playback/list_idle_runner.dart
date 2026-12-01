@@ -96,8 +96,9 @@ class ListIdleRunner {
 
   Box get _prefs => Hive.box(prefsBox);
 
-  /// Default: on (this is a Windows-only build).
-  static bool get defaultEnabled => true;
+  /// Default: off. Moving idle titles to Paused / Dropped is opt-in; anyone
+  /// who wants it turns it on in Interface > My List.
+  static bool get defaultEnabled => false;
 
   /// Whether idle titles are moved automatically.
   bool get enabled => _boxesOpen
@@ -339,6 +340,9 @@ class ListIdleRunner {
       content: Text(message),
       behavior: SnackBarBehavior.floating,
       duration: duration,
+      // With an action this Flutter keeps the SnackBar up until it is tapped;
+      // the Undo notice must leave by itself after [duration].
+      persist: false,
       action: SnackBarAction(label: 'Undo', onPressed: undo),
     ));
   }

@@ -1117,7 +1117,7 @@ class _HomeViewState extends State<_HomeView> {
     // the rows (providerRowSections), so the editor never lists it. Desktop
     // keeps that section as a shelf just above the first catalogue row, as it
     // always has, so no catalogue content disappears.
-    final listed = providerRowSections(sections, isTv: false);
+    final listed = providerRowSections(sections);
     final unlisted = sections.length > listed.length ? sections.first : null;
     var placedUnlisted = unlisted == null;
     void placeUnlisted() {

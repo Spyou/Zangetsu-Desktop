@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/playback/playback_prefs.dart';
 import 'package:watch_app/core/ui/desktop_settings_surface.dart';
 import 'package:watch_app/core/provider/provider_downloader.dart';
@@ -144,7 +143,6 @@ void main() {
     await ProviderReposRegistry.init();
 
     final sl = GetIt.instance;
-    sl.registerSingleton<AppMode>(const AppMode(isTv: true));
     sl.registerSingleton<ProviderRegistry>(
       ProviderRegistry(downloader: _FakeFetcher(), manager: _FakeManager()),
     );
@@ -162,8 +160,6 @@ void main() {
   testWidgets(
     'desktop source toolbar replaces FAB and preserves Add validation',
     (tester) async {
-      await GetIt.instance.unregister<AppMode>();
-      GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
       await tester.pumpWidget(
         const MaterialApp(
           home: DesktopSettingsScope(child: ZangetsuSourcesScreen()),
@@ -215,8 +211,6 @@ void main() {
   testWidgets(
     'desktop source toolbar fits narrow enlarged text and repository entry',
     (tester) async {
-      await GetIt.instance.unregister<AppMode>();
-      GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
       await tester.binding.setSurfaceSize(const Size(360, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
@@ -245,8 +239,6 @@ void main() {
   testWidgets(
     'desktop installed group supports real enable writes and search expansion',
     (tester) async {
-      await GetIt.instance.unregister<AppMode>();
-      GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
       final registry = _InstalledFixtureRegistry(
         ProviderRegistryEntry(
           name: 'desktop_fixture',
@@ -296,8 +288,6 @@ void main() {
   testWidgets(
     'desktop installed list matches the Windows CloudStream installed group',
     (tester) async {
-      await GetIt.instance.unregister<AppMode>();
-      GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
       final registry = _InstalledFixtureRegistry(
         ProviderRegistryEntry(
           name: 'flat_fixture',
@@ -354,8 +344,6 @@ void main() {
   testWidgets('desktop installed source names stay on one line at text2', (
     tester,
   ) async {
-    await GetIt.instance.unregister<AppMode>();
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
     const title =
         'A long source name with a language and repository suffix that must remain readable';
     await tester.runAsync(
@@ -413,8 +401,6 @@ void main() {
   testWidgets(
     'desktop repository card menu checks for updates and cancels removal',
     (tester) async {
-      await GetIt.instance.unregister<AppMode>();
-      GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
       final repos = _RepositoryFixture();
       await GetIt.instance.unregister<ProviderReposRegistry>();
       GetIt.instance.registerSingleton<ProviderReposRegistry>(repos);
@@ -468,8 +454,6 @@ void main() {
   testWidgets('desktop repository source metadata fits narrow text2', (
     tester,
   ) async {
-    await GetIt.instance.unregister<AppMode>();
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
     final repos = _RepositoryFixture();
     await GetIt.instance.unregister<ProviderReposRegistry>();
     GetIt.instance.registerSingleton<ProviderReposRegistry>(repos);
@@ -500,8 +484,6 @@ void main() {
   testWidgets('wide desktop repository actions share the metadata row', (
     tester,
   ) async {
-    await GetIt.instance.unregister<AppMode>();
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
     final repos = _RepositoryFixture();
     await GetIt.instance.unregister<ProviderReposRegistry>();
     GetIt.instance.registerSingleton<ProviderReposRegistry>(repos);
@@ -538,8 +520,6 @@ void main() {
 
   testWidgets('desktop repository header counts the rows it shows; a search '
       'miss hides the group', (tester) async {
-    await GetIt.instance.unregister<AppMode>();
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
     // NSFW sources hidden: the pref now defaults to on, so it is turned off.
     await tester.runAsync(PlaybackPrefs.init);
     final prefs = PlaybackPrefs();
@@ -593,8 +573,6 @@ void main() {
 
   testWidgets('desktop repository card shows installed / update states like '
       'the Windows CloudStream card', (tester) async {
-    await GetIt.instance.unregister<AppMode>();
-    GetIt.instance.registerSingleton<AppMode>(const AppMode(isTv: false));
     final repos = _RepositoryFixture();
     await GetIt.instance.unregister<ProviderReposRegistry>();
     GetIt.instance.registerSingleton<ProviderReposRegistry>(repos);

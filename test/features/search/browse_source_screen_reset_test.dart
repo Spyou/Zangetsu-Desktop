@@ -116,13 +116,13 @@ void main() {
       await t.pumpAndSettle();
 
       // The confirm dialog is up — nothing has run yet.
-      expect(find.byType(TvAlertDialog), findsOneWidget);
+      expect(find.byType(AppAlertDialog), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
 
       // Cancel: dialog closes, nothing ran (no completion snackbar).
       await t.tap(find.text('Cancel'));
       await t.pumpAndSettle();
-      expect(find.byType(TvAlertDialog), findsNothing);
+      expect(find.byType(AppAlertDialog), findsNothing);
       expect(find.byType(SnackBar), findsNothing);
 
       // Confirm this time: dialog closes AND the action actually ran.
@@ -134,7 +134,7 @@ void main() {
       await t.tap(find.text('Reset').last);
       await t.pumpAndSettle();
 
-      expect(find.byType(TvAlertDialog), findsNothing);
+      expect(find.byType(AppAlertDialog), findsNothing);
       expect(find.byType(SnackBar), findsOneWidget);
     },
   );

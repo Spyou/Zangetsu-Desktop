@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/di/injector.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/ui/content_row.dart';
 
 /// The row equivalent of the library grid's glide test: removing a card must
@@ -11,7 +10,6 @@ import 'package:watch_app/core/ui/content_row.dart';
 void main() {
   setUp(() async {
     await sl.reset();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
 
   tearDown(() async {

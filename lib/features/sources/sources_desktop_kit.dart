@@ -944,6 +944,9 @@ void showUpdateAllSummary(
     SnackBar(
       content: Text(updateAllSummaryText(done: done, total: total)),
       duration: const Duration(seconds: 10),
+      // With an action this Flutter keeps the SnackBar up until it is
+      // tapped; the update summary must leave by itself after [duration].
+      persist: false,
       action: SnackBarAction(
         label: appL10n.details,
         onPressed: () {

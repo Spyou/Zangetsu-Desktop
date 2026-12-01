@@ -23,6 +23,8 @@ import 'desktop_avatar_input.dart';
 import '../auth/auth_cubit.dart';
 import '../auth/auth_screens.dart' show requireLogin;
 import 'klipy_gif_picker.dart';
+import 'profile_image_crop_math.dart' show ProfileImageCropKind;
+import 'profile_image_cropper.dart';
 import 'profile_unlock.dart' show hasLegacyPcPin, unlockWithLegacyPcPin;
 import '../../l10n/l10n.dart';
 
@@ -362,8 +364,15 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
       imageQuality: 100,
     );
     if (x == null || !mounted) return;
-    final bytes = await x.readAsBytes();
+    final picked = await x.readAsBytes();
     if (!mounted) return;
+    // Zoom/pan/crop first (GIFs pass through untouched); null = cancelled.
+    final bytes = await cropProfileImageForUpload(
+      context,
+      picked,
+      ProfileImageCropKind.avatar,
+    );
+    if (bytes == null || !mounted) return;
     await _uploadAvatarBytes(bytes);
   }
 
@@ -448,8 +457,15 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
       imageQuality: 100,
     );
     if (picked == null || !mounted) return;
-    final bytes = await picked.readAsBytes();
+    final original = await picked.readAsBytes();
     if (!mounted) return;
+    // Zoom/pan/crop to the banner strip first; null = cancelled.
+    final bytes = await cropProfileImageForUpload(
+      context,
+      original,
+      ProfileImageCropKind.banner,
+    );
+    if (bytes == null || !mounted) return;
     if (!requireLogin(context, action: 'upload a profile cover')) return;
     final token = sl<SupabaseService>().client.auth.currentSession?.accessToken;
     if (token == null) {

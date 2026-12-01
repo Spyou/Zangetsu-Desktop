@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/backup/backup_service.dart';
 import 'package:watch_app/core/backup/library_backup.dart';
 import 'package:watch_app/core/backup/settings_backup.dart';
@@ -14,7 +13,7 @@ import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/provider/provider_registry.dart';
 import 'package:watch_app/core/provider/provider_repo_registry.dart';
 import 'package:watch_app/core/supabase/supabase_service.dart';
-import 'package:watch_app/core/tv/tv_focusable.dart';
+import 'package:watch_app/core/ui/desktop_focusable.dart';
 import 'package:watch_app/features/auth/auth_cubit.dart';
 import 'package:watch_app/features/backup/backup_screen.dart';
 
@@ -65,9 +64,7 @@ void main() {
     const channel = MethodChannel('plugins.flutter.io/path_provider');
     TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async => _appDir.path);
-    sl
-      ..registerSingleton<AppMode>(const AppMode(isTv: false))
-      ..registerSingleton<BackupService>(
+    sl.registerSingleton<BackupService>(
         BackupService(
           SourcesBackup(_StubReposRegistry(), _StubRegistry(), null),
           LibraryBackup(),
@@ -133,11 +130,10 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('phone: BackupScreen adds no TvFocusable (unchanged)', (
+  testWidgets('phone: BackupScreen adds no DesktopFocusable (unchanged)', (
     tester,
   ) async {
-    // setUp registered AppMode(isTv: false) — phone path.
     await pumpBackup(tester);
-    expect(find.byType(TvFocusable), findsNothing);
+    expect(find.byType(DesktopFocusable), findsNothing);
   });
 }

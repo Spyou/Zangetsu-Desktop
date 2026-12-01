@@ -325,81 +325,6 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
     );
   }
 
-  // R5 row titles. Hard-coded English (Windows-only rows); the search index
-  // uses the same strings so a search hit finds the row by its title.
-  static const listIdleToggleTitle = 'Auto-pause idle titles';
-  static const listIdlePauseTitle = 'Move to Paused after';
-  static const listIdleDropTitle = 'Move to Dropped after';
-
-  /// R5 (Windows): the auto Paused/Dropped toggle plus its two day sliders
-  /// (shown only while the toggle is on).
-  List<Widget> _listIdleRows() {
-    final idle = ListIdleRunner.instance;
-    return [
-      _toggleRow(
-        icon: Icons.snooze_rounded,
-        title: listIdleToggleTitle,
-        subtitle:
-            'Watching or Reading titles with no progress move to Paused, '
-            'then to Dropped. Trackers are updated too, with Undo.',
-        value: idle.enabled,
-        onChanged: (v) async {
-          await idle.setEnabled(v);
-          if (mounted) setState(() {});
-        },
-      ),
-      if (idle.enabled) ...[
-        _listIdleDaysRow(
-          key: 'list-idle-pause-days',
-          title: listIdlePauseTitle,
-          value: idle.pauseDays,
-          suffix: 'days without progress',
-          onSave: idle.setPauseDays,
-          defaultDays: ListIdleRule.defaultPauseDays,
-        ),
-        _listIdleDaysRow(
-          key: 'list-idle-drop-days',
-          title: listIdleDropTitle,
-          value: idle.dropDays,
-          suffix: 'more days in Paused',
-          onSave: idle.setDropDays,
-          defaultDays: ListIdleRule.defaultDropDays,
-        ),
-      ],
-    ];
-  }
-
-  /// One 7–30 day slider row. Holds the value locally while dragging and
-  /// saves on release (no Hive write per tick), like the MegaSkip slider.
-  Widget _listIdleDaysRow({
-    required String key,
-    required String title,
-    required int value,
-    required String suffix,
-    required Future<void> Function(int) onSave,
-    required int defaultDays,
-  }) {
-    // Windows settings: the shared slider row (value, unit and default in
-    // the subtitle). It holds the value while dragging and saves on release.
-    return DesktopSettingsSlider(
-      key: ValueKey(key),
-      sliderKey: ValueKey('$key-slider'),
-      icon: Icons.schedule_rounded,
-      title: title,
-      value: value.toDouble(),
-      min: ListIdleRule.minDays.toDouble(),
-      max: ListIdleRule.maxDays.toDouble(),
-      divisions: ListIdleRule.maxDays - ListIdleRule.minDays,
-      format: (v) => '${v.round()}',
-      unit: (_) => suffix,
-      defaultValue: defaultDays.toDouble(),
-      onChangeEnd: (v) async {
-        await onSave(v.round());
-        if (mounted) setState(() {});
-      },
-    );
-  }
-
   /// MegaSkip jump-size slider (5–180s), shown under the MegaSkip toggle.
   /// The shared desktop slider row (drag, click or arrow keys), with the jump
   /// in seconds and the default in the subtitle. It persists on release.
@@ -588,8 +513,6 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
                   if (mounted) setState(() {});
                 },
               ),
-              // R5: auto Paused/Dropped for idle titles.
-              ..._listIdleRows(),
               SettingsTile(
                 icon: Icons.exit_to_app_outlined,
                 title: context.l10n.closeConfirmation,

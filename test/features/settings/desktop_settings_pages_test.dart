@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/anilist/anilist_service.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/download/download_prefs.dart';
 import 'package:watch_app/core/locale/locale_controller.dart';
 import 'package:watch_app/core/playback/playback_prefs.dart';
@@ -159,7 +158,6 @@ void main() {
     GetIt.instance
       ..registerSingleton<NavPrefs>(_StartPrefs())
       ..registerSingleton<ViewerProfileStore>(ViewerProfileStore())
-      ..registerSingleton<AppMode>(AppMode(isTv: false))
       ..registerSingleton<SearchPrefs>(_StubSearchPrefs())
       ..registerSingleton<ProviderRegistry>(_StubProviderRegistry())
       ..registerSingleton<AniListService>(_StubAniList())
@@ -311,7 +309,7 @@ void main() {
       await pumpSettings(tester);
       await openSection(tester, 'sources');
       expect(find.text(l10n.autoUpdateExtensions), findsOneWidget);
-      expect(find.text(l10n.sourceUpdates), findsNothing);
+      expect(find.text('Source updates'), findsNothing);
     },
     variant: _windows,
   );
@@ -326,13 +324,13 @@ void main() {
       }
 
       await search('pip');
-      expect(find.text(l10n.autoPictureInPicture), findsNothing);
+      expect(find.text('Auto picture-in-picture'), findsNothing);
       await search('wallpaper');
       expect(find.text(l10n.materialYou), findsNothing);
       await search('gesture');
       expect(find.text(l10n.gestureControls), findsNothing);
       await search('private');
-      expect(find.text(l10n.keepDownloadsPrivate), findsNothing);
+      expect(find.text('Keep downloads private'), findsNothing);
       // Real Windows settings are still found.
       await search('autoplay next');
       expect(find.text(l10n.autoplayNextEpisode), findsOneWidget);

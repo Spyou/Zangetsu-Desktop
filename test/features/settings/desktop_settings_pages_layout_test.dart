@@ -17,7 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/anilist/anilist_service.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/desktop/desktop_chrome_colors.dart';
 import 'package:watch_app/core/desktop/desktop_prefs.dart';
 import 'package:watch_app/core/desktop/desktop_shortcut_catalog.dart';
@@ -214,7 +213,6 @@ void main() {
     GetIt.instance
       ..registerSingleton<NavPrefs>(NavPrefs())
       ..registerSingleton<ViewerProfileStore>(ViewerProfileStore())
-      ..registerSingleton<AppMode>(AppMode(isTv: false))
       ..registerSingleton<SearchPrefs>(_StubSearchPrefs())
       ..registerSingleton<ProviderRegistry>(_StubProviderRegistry())
       ..registerSingleton<AniListService>(_StubAniList())
@@ -461,8 +459,9 @@ void main() {
     await openSection(tester, 'interface');
     await _shot(tester, 'interface');
     final labels = find.byType(SettingsSectionLabel);
-    expect(labels, findsNWidgets(3));
-    for (var i = 0; i < 3; i++) {
+    // Interface now also has the "My List" group (idle titles auto-move).
+    expect(labels, findsNWidgets(4));
+    for (var i = 0; i < 4; i++) {
       final s = measureSection(tester, i);
       _report('section $i Interface', s);
       expect(s, reader, reason: 'Interface section $i');

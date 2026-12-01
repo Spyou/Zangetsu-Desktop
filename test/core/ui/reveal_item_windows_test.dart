@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import 'package:watch_app/core/app_mode.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/ui/animation_prefs.dart';
 import 'package:watch_app/core/ui/reveal_item.dart';
@@ -28,7 +27,6 @@ void main() {
     animations = AnimationPrefs.listAnimations;
     AnimationPrefs.listAnimations = true;
     await sl.reset();
-    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
   });
   tearDown(() async {
     AnimationPrefs.listAnimations = animations;
