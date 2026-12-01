@@ -397,7 +397,14 @@ class MalService extends ChangeNotifier implements Tracker {
       if (d is Map && d['name'] != null) {
         await _box.put('viewerName', '${d['name']}');
         final pic = d['picture'];
-        if (pic is String) await _box.put('viewerAvatar', pic);
+        // Refresh the cached account picture on every (re)connect; an
+        // account without one clears the old one instead of keeping a
+        // previous account's picture on the Connections row.
+        if (pic is String && pic.isNotEmpty) {
+          await _box.put('viewerAvatar', pic);
+        } else {
+          await _box.delete('viewerAvatar');
+        }
       }
     } catch (_) {}
   }

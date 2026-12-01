@@ -45,7 +45,6 @@ abstract final class DesktopPrefs {
   static const _startPageKey = 'start_page';
   static const _lastPageKey = 'last_page';
   static const _sidebarExpandedKey = 'sidebar_expanded';
-  static const _lastSettingsSectionKey = 'last_settings_section';
   static const _downloadNotificationsKey = 'download_notifications';
   static const _taskbarProgressKey = 'taskbar_progress';
   static const _newEpisodeAlertsKey = 'new_episode_alerts';
@@ -145,11 +144,9 @@ abstract final class DesktopPrefs {
   static Future<void> setSidebarExpanded(bool v) =>
       _put(_sidebarExpandedKey, v);
 
-  /// Settings section reopened when Settings is opened again.
-  static String? get lastSettingsSection =>
-      _get<String?>(_lastSettingsSectionKey, null);
-  static Future<void> setLastSettingsSection(String id) =>
-      _put(_lastSettingsSectionKey, id);
+  // Settings no longer remembers its last section: every visit starts on
+  // Account & sync. An old 'last_settings_section' value left in the box by
+  // earlier builds is simply never read.
 
   // ---- Downloads (dl-11) --------------------------------------------------
 

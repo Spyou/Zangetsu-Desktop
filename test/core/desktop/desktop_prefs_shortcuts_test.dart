@@ -19,7 +19,6 @@ void main() {
       expect(DesktopPrefs.startPage, DesktopStartPage.home);
       expect(DesktopPrefs.lastPage, isNull);
       expect(DesktopPrefs.sidebarExpanded, isFalse);
-      expect(DesktopPrefs.lastSettingsSection, isNull);
       expect(DesktopPrefs.downloadNotifications, isTrue);
       expect(DesktopPrefs.taskbarProgress, isTrue);
       expect(DesktopPrefs.newEpisodeAlerts, isTrue);

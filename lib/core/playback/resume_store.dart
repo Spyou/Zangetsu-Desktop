@@ -5,6 +5,7 @@ import 'package:watch_app/core/hive/hive_key.dart';
 
 import '../privacy/incognito_mode.dart';
 import '../profiles/profile_scope.dart';
+import 'tmdb_anime_link.dart';
 
 /// A saved playback position for one episode.
 class ResumeMark {
@@ -62,8 +63,39 @@ class ResumeStore {
   // Key includes the SHOW because providers like 4khdhub reuse episode ids
   // ('S1E3', …) across every title — without it, one show's resume position
   // collides with another's.
-  String _key(String sourceId, String showId, String episodeId) =>
+  //
+  // Windows: a TMDB title linked to its anime entry ([TmdbAnimeLinks]) keeps
+  // its marks under the anime's show and episode, so the TMDB page and the
+  // anime page resume from the same place (only where the episode numbers
+  // line up — see [TmdbAnimeLinks.routeEpisode]).
+  String _key(String sourceId, String showId, String episodeId) {
+    final r = TmdbAnimeLinks.routeEpisode(sourceId, showId, episodeId);
+    if (r != null) return _rawKey(sourceId, r.showUrl, r.episodeId);
+    return _rawKey(sourceId, showId, episodeId);
+  }
+
+  /// The key exactly as given, without the anime routing of [_key].
+  String _rawKey(String sourceId, String showId, String episodeId) =>
       profileScopedKey(_profileId, hiveKey('$sourceId::$showId::$episodeId'));
+
+  /// Copies a linked TMDB anime's marks for [showUrl] onto its anime entry
+  /// where the anime has none for that episode. Originals are kept (as the
+  /// library repair keeps its source state). Returns how many were copied.
+  Future<int> adoptAnimeMarks(String sourceId, String showUrl) async {
+    final prefix = _rawKey(sourceId, showUrl, '');
+    var copied = 0;
+    for (final key in _box.keys.toList()) {
+      if (key is! String || !key.startsWith(prefix)) continue;
+      final episodeId = key.substring(prefix.length);
+      final target = _key(sourceId, showUrl, episodeId);
+      if (target == key || _box.containsKey(target)) continue;
+      final raw = _box.get(key);
+      if (raw == null) continue;
+      await _box.put(target, raw);
+      copied++;
+    }
+    return copied;
+  }
 
   Future<void> save(
     String sourceId,
@@ -101,7 +133,11 @@ class ResumeStore {
   }
 
   ResumeMark? get(String sourceId, String showId, String episodeId) {
-    final raw = _box.get(_key(sourceId, showId, episodeId));
+    // A mark saved under the TMDB key before the anime link was known is
+    // still found.
+    final raw =
+        _box.get(_key(sourceId, showId, episodeId)) ??
+        _box.get(_rawKey(sourceId, showId, episodeId));
     if (raw == null) return null;
     final m = Map<String, dynamic>.from(raw);
     return ResumeMark(

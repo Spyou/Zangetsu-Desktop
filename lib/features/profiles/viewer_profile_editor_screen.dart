@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/profiles/profile_avatar_uploader.dart';
@@ -356,16 +355,38 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
     unawaited(_pickPhotoDesktop(anchor));
   }
 
+  /// Windows file chooser for a still picture; returns its bytes, or null when
+  /// cancelled or unreadable (then [onError] gets the reason).
+  ///
+  /// Uses file_picker, the same chooser as the GIF upload and the account
+  /// page. image_picker's Windows chooser opened on the app's main thread and
+  /// could freeze the whole app before its window ever appeared.
+  Future<Uint8List?> _pickImageFile(void Function(String) onError) async {
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp', 'bmp'],
+      );
+      final path = file?.path;
+      if (path == null || !mounted) return null;
+      final read = await readDesktopAvatarFile(path);
+      if (!mounted || read == null) return null;
+      if (read.bytes == null) {
+        onError(read.error!);
+        return null;
+      }
+      return read.bytes;
+    } catch (_) {
+      if (mounted) onError(context.l10n.couldNotReadImageFile);
+      return null;
+    }
+  }
+
   Future<void> _pickStillPhoto() async {
-    final x = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: ProfileAvatarUploader.maxAvatarDimension.toDouble(),
-      maxHeight: ProfileAvatarUploader.maxAvatarDimension.toDouble(),
-      imageQuality: 100,
+    final picked = await _pickImageFile(
+      (message) => setState(() => _photoError = message),
     );
-    if (x == null || !mounted) return;
-    final picked = await x.readAsBytes();
-    if (!mounted) return;
+    if (picked == null || !mounted) return;
     // Zoom/pan/crop first (GIFs pass through untouched); null = cancelled.
     final bytes = await cropProfileImageForUpload(
       context,
@@ -450,15 +471,10 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
 
   Future<void> _pickCover() async {
     if (!requireLogin(context, action: 'upload a profile cover')) return;
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1600,
-      maxHeight: 900,
-      imageQuality: 100,
+    final original = await _pickImageFile(
+      (message) => setState(() => _coverError = message),
     );
-    if (picked == null || !mounted) return;
-    final original = await picked.readAsBytes();
-    if (!mounted) return;
+    if (original == null || !mounted) return;
     // Zoom/pan/crop to the banner strip first; null = cancelled.
     final bytes = await cropProfileImageForUpload(
       context,

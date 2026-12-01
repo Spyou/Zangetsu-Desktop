@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'library_repair.dart';
+import 'tmdb_anime_link.dart';
 import 'package:watch_app/core/hive/safe_box.dart';
 import 'package:watch_app/core/hive/hive_key.dart';
 import 'package:hive/hive.dart';
@@ -51,6 +52,9 @@ class ListStatusStore {
   static void Function(String key, WatchStatus status)? onStatusSet;
 
   Future<void> setStatus(MediaItem m, WatchStatus status) async {
+    // A TMDB title that is an anime takes its status on the anime entry, so
+    // look the link up first (bounded; unchanged on failure).
+    if (libraryRepairEnabled) m = await TmdbAnimeLinks.routeForSave(m);
     final key = keyOf(m);
     await _box.put(key, status.name);
     revision.value++;

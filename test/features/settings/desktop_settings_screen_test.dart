@@ -641,20 +641,40 @@ void main() {
     expect(find.text('Open player settings'), findsOneWidget);
   });
 
-  // set-8 C: Settings reopens on the section used last, not always Account.
-  testWidgets('reopens on the last settings section', (tester) async {
-    // Real Hive file IO runs outside the fake-async test zone. The box is
-    // closed again before the widgets run: a write started inside the fake
-    // zone (a sidebar tap saves the section) never completes there, and
-    // tearDown would wait on it forever. Closed box -> the getter falls back.
+  // Settings always opens fresh on Account & sync: a section saved by an
+  // older build (set-8 used to remember it) is ignored, and a section
+  // picked during one visit is not carried into the next.
+  testWidgets('always opens on Account, never the last section', (
+    tester,
+  ) async {
+    // Real Hive file IO runs outside the fake-async test zone. Seed the old
+    // remembered-section value, as an earlier build would have left it.
     await tester.runAsync(() async {
       await Hive.openBox(DesktopPrefs.boxName);
-      await DesktopPrefs.setLastSettingsSection('sources');
+      await DesktopPrefs.writeRaw('last_settings_section', 'sources');
     });
-    await pumpSettings(tester);
-    // Opens on Sources, not Account.
+    // Routed, so Settings can be closed and opened again like in the app.
+    await pumpSettings(tester, routed: true);
+    // Opens on Account (its Switch profile panel), not Sources.
+    expect(find.text('Switch profile'), findsOneWidget);
+    expect(find.text('Providers'), findsNothing);
+
+    // Pick Sources, then leave Settings and open it again.
+    await tester.tap(find.byKey(const ValueKey('desktop-nav-sources')));
+    await tester.pumpAndSettle();
     expect(find.text('Providers'), findsOneWidget);
-    expect(find.text('Backup & Restore'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsNothing);
+    await tester.tap(find.text('Open player settings'));
+    await tester.pumpAndSettle();
+    // Fresh again: Account at its root, nothing searched.
+    expect(find.text('Switch profile'), findsOneWidget);
+    expect(find.text('Providers'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+      isEmpty,
+    );
     await tester.runAsync(() => Hive.box(DesktopPrefs.boxName).close());
   });
 

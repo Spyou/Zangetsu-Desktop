@@ -421,6 +421,10 @@ class MangaBakaService extends ChangeNotifier implements Tracker {
       final pic = d['picture'];
       if (pic is String && pic.isNotEmpty) {
         await _box.put('viewerAvatar', pic);
+      } else {
+        // The userinfo answered but carries no picture: drop any cached one
+        // so a reconnect never shows a previous account's picture.
+        await _box.delete('viewerAvatar');
       }
     } catch (_) {
       // Cosmetic: a failure here must not fail the connect.

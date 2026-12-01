@@ -189,7 +189,14 @@ class SimklService extends ChangeNotifier implements Tracker {
       if (user != null && user['name'] != null) {
         await _box.put('viewerName', '${user['name']}');
         final av = user['avatar'];
-        if (av is String) await _box.put('viewerAvatar', av);
+        // Refresh the cached account picture on every (re)connect; an
+        // account without one clears the old one instead of keeping a
+        // previous account's picture on the Connections row.
+        if (av is String && av.isNotEmpty) {
+          await _box.put('viewerAvatar', av);
+        } else {
+          await _box.delete('viewerAvatar');
+        }
       }
     } catch (_) {}
   }

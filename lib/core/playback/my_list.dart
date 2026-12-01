@@ -17,6 +17,9 @@ import '../models/media_item.dart';
 import '../supabase/cloud_postgrest.dart';
 import '../supabase/supabase_service.dart';
 import '../profiles/profile_scope.dart';
+import 'resume_store.dart';
+import 'tmdb_anime_link.dart';
+import 'watch_history.dart';
 
 /// Thin transport seam over the `mylist` cloud table, injectable so
 /// [MyListStore]'s pending-queue/pull-merge logic is unit-testable without a
@@ -292,6 +295,8 @@ class MyListStore {
     // keep upstream's `sourceId::id` keys untouched.
     if (libraryRepairEnabled) {
       await openBoxSafely<Map>('my_list_link_repairs');
+      // TMDB -> anime links, read synchronously by the library key builders.
+      await TmdbAnimeLinks.init();
       await repairLibraryBox(Hive.box<Map>(boxName));
     }
     // An unreadable list box reopens EMPTY, but the pull throttle lives in
@@ -437,6 +442,9 @@ class MyListStore {
   /// signed-in account; signed-in offline writes still stay local and retry.
   Future<void> add(MediaItem m) async {
     if (_currentUserId() == null) return;
+    // A TMDB anime joins its anime entry; checking membership on the TMDB key
+    // alone would let [toggle] remove the anime row it already has.
+    if (libraryRepairEnabled) m = await TmdbAnimeLinks.routeForSave(m);
     if (_box.containsKey(_key(m))) return;
     await toggle(m);
   }
@@ -515,6 +523,177 @@ class MyListStore {
     return fixed;
   }
 
+  /// Profiles with a [mergeTmdbAnimeDuplicates] run in progress, so the
+  /// offline-boot and post-sync triggers never run it twice at once.
+  final Set<String> _animeMergeRunning = {};
+
+  /// Folds TMDB copies of an anime into the anime entry already in My List.
+  ///
+  /// Before TMDB anime were routed to their anime entry, saving a show from
+  /// the Movie/TV catalogue made a second row (`zm://tv/tmdb:N`, Movie tab)
+  /// beside the anime one (`zm://anime/mal:N`, Anime tab). For each TMDB row
+  /// that [TmdbAnimeLinks.resolve] ties to an anime row of the same profile
+  /// (ids first, else exact title + year), this:
+  ///  - backs the TMDB row up in `my_list_repair_backup` first;
+  ///  - keeps the status of whichever copy was used most recently (watch
+  ///    history time, else saved date) — the app has no status ranking;
+  ///  - keeps the newest Continue Watching progress (moved onto the anime when
+  ///    the episode numbers line up) and copies resume marks the anime lacks;
+  ///  - keeps the earliest saved date and the union of categories;
+  ///  - removes the TMDB row locally and from the cloud through the same
+  ///    delete path as [toggle] (failed deletes stay queued, so a pull never
+  ///    brings the copy back).
+  ///
+  /// Idempotent (a merged row is gone, so a later run finds nothing; lookups
+  /// are remembered, so a run with nothing to do makes no requests), never
+  /// runs twice at once for a profile, and logs one line per merge. Returns
+  /// the number of rows merged. Never throws.
+  Future<int> mergeTmdbAnimeDuplicates({
+    WatchHistory? history,
+    ResumeStore? resume,
+  }) async {
+    if (!libraryRepairEnabled) return 0;
+    final profileId = _profileId;
+    if (!_animeMergeRunning.add(profileId)) return 0;
+    var merged = 0;
+    try {
+      for (final key in _box.keys.toList()) {
+        if (!profileOwnsKey(key, profileId)) continue;
+        try {
+          if (await _mergeTmdbAnimeRow('$key', profileId, history, resume)) {
+            merged++;
+          }
+        } catch (e) {
+          // One bad row must not stop the rest; a later run retries it.
+          AppLogger.instance.log(
+            'mylist anime merge skipped $key: $e',
+            level: 'W',
+          );
+        }
+      }
+    } finally {
+      _animeMergeRunning.remove(profileId);
+    }
+    if (merged > 0) revision.value++;
+    return merged;
+  }
+
+  /// One step of [mergeTmdbAnimeDuplicates]; true when [tmdbKey] was merged.
+  Future<bool> _mergeTmdbAnimeRow(
+    String tmdbKey,
+    String profileId,
+    WatchHistory? history,
+    ResumeStore? resume,
+  ) async {
+    final raw = _box.get(tmdbKey);
+    final tmdbItem = raw == null ? null : _itemFromHive(raw);
+    if (tmdbItem == null || tmdbItem.sourceId != ZmodeIds.sourceId) {
+      return false;
+    }
+    final tmdb = TmdbAnimeLinks.tmdbCanonical(tmdbItem.url);
+    if (tmdb == null) return false;
+    final anime = await TmdbAnimeLinks.resolve(tmdb, item: tmdbItem);
+    if (anime == null) return false;
+    final animeKey = profileScopedKey(profileId, hiveKey('zm::${anime.key}'));
+    final animeRaw = _box.get(animeKey);
+    final animeItem = animeRaw == null ? null : _itemFromHive(animeRaw);
+    // Only real duplicates are merged: no anime row, nothing to merge into.
+    if (animeItem == null || animeKey == tmdbKey) return false;
+
+    // 1. Backup before anything changes (same box and rule as the startup
+    //    repair: a failed backup throws and aborts this row).
+    final backup = await openBoxSafely<Map>('my_list_repair_backup');
+    if (!backup.containsKey(tmdbKey)) await backup.put(tmdbKey, raw!);
+
+    // 2. When each copy was last used: its Continue Watching time, else the
+    //    date it was saved.
+    HistoryEntry? rowFor(String url) {
+      for (final e in history?.all() ?? const <HistoryEntry>[]) {
+        if (e.sourceId == ZmodeIds.sourceId && e.showUrl == url) return e;
+      }
+      return null;
+    }
+
+    final tmdbHistory = rowFor(tmdbItem.url);
+    final animeHistory = rowFor(animeItem.url);
+    final tmdbUsed = tmdbHistory?.updatedAt ?? tmdbItem.savedAtMs ?? 0;
+    final animeUsed = animeHistory?.updatedAt ?? animeItem.savedAtMs ?? 0;
+
+    // 3. Status: the most recently used copy's, when it has one.
+    String? status;
+    if (Hive.isBoxOpen('list_status')) {
+      final statuses = Hive.box('list_status');
+      final tmdbStatus = statuses.get(tmdbKey) as String?;
+      final animeStatus = statuses.get(animeKey) as String?;
+      status = (tmdbStatus != null && (animeStatus == null || tmdbUsed > animeUsed))
+          ? tmdbStatus
+          : animeStatus;
+      if (status != null && status != animeStatus) {
+        await statuses.put(animeKey, status);
+      }
+    }
+
+    // 4. Progress: a newer TMDB Continue row moves onto the anime (the
+    //    history store routes it and deletes the TMDB row, cloud included);
+    //    resume marks the anime lacks are copied over.
+    if (history != null &&
+        tmdbHistory != null &&
+        WatchHistory.animeRoutedEntry(tmdbHistory) != null) {
+      if (animeHistory == null ||
+          tmdbHistory.updatedAt > animeHistory.updatedAt) {
+        await history.restore(tmdbHistory);
+      } else {
+        await history.remove(tmdbHistory.sourceId, tmdbHistory.showId);
+      }
+    }
+    await resume?.adoptAnimeMarks(ZmodeIds.sourceId, tmdbItem.url);
+
+    // 5. Categories / title prefs follow, as for any repaired link (existing
+    //    anime state wins; the TMDB originals stay for recovery).
+    await preserveRepairedLinkState(tmdbItem, animeItem, profileId: profileId);
+
+    // 6. One row: the anime entry with the earliest saved date.
+    final dates = [?tmdbItem.savedAtMs, ?animeItem.savedAtMs]..sort();
+    final kept = animeItem.copyWith(
+      savedAtMs: dates.isEmpty ? null : dates.first,
+      tmdbId: animeItem.tmdbId ?? tmdbItem.tmdbId,
+    );
+    await _box.put(animeKey, kept.toJson());
+    await _box.delete(tmdbKey);
+    _clearPending(tmdbKey, profileId);
+
+    // 7. Cloud: same path as a removal in [toggle]. A failed delete is queued
+    //    (pending deletes are never re-applied by a pull) and retried.
+    final uid = _currentUserId();
+    if (uid == null) {
+      _markPendingDelete(tmdbItem.sourceId, tmdbItem.id, profileId);
+    } else {
+      try {
+        await _remote.upsert(_cloudRow(uid, kept, profileId));
+        _clearPending(animeKey, profileId);
+      } catch (_) {
+        _markPending(animeKey, profileId);
+      }
+      try {
+        await _remote.deleteRow(
+          uid,
+          tmdbItem.sourceId,
+          tmdbItem.id,
+          profileId: _remoteProfileId(profileId),
+        );
+        _clearPendingDelete(tmdbItem.sourceId, tmdbItem.id, profileId);
+      } catch (_) {
+        _markPendingDelete(tmdbItem.sourceId, tmdbItem.id, profileId);
+      }
+    }
+    AppLogger.instance.log(
+      'mylist merged TMDB anime duplicate ${tmdb.key} into ${anime.key} '
+      '"${kept.title}" (status ${status ?? 'none'}, '
+      'savedAt ${kept.savedAtMs ?? 'unknown'})',
+    );
+    return true;
+  }
+
   /// Fills in a saved entry's missing cover (and its headers) from the loaded
   /// detail page, so titles saved from a search result without a poster (e.g.
   /// AniWorld) get one. No-op when [m] is not listed or already has a cover.
@@ -548,12 +727,30 @@ class MyListStore {
   }
 
   Future<void> toggle(MediaItem m) async {
-    if (libraryRepairEnabled) m = repairedLibraryItem(m);
+    // Saved TMDB -> anime links apply first, so add and remove both act on
+    // the anime row a TMDB anime is kept under.
+    if (libraryRepairEnabled) {
+      m = repairedLibraryItem(TmdbAnimeLinks.routedItem(m));
+    }
     final profileId = _profileId;
-    final k = _key(m, profileId);
+    var k = _key(m, profileId);
     final adding = !_box.containsKey(k);
     final uid = _currentUserId();
     if (adding && uid == null) return;
+    if (adding && libraryRepairEnabled) {
+      // Not linked yet: look the TMDB title up now (bounded; on failure it is
+      // saved as before). When it turns out to be an anime already in the
+      // list, the add is done — never a second copy, never a removal.
+      final routed = repairedLibraryItem(await TmdbAnimeLinks.routeForSave(m));
+      if (routed.url != m.url) {
+        m = routed;
+        k = _key(m, profileId);
+        if (_box.containsKey(k)) {
+          revision.value++;
+          return;
+        }
+      }
+    }
     if (adding) {
       await _box.put(k, _stamped(m).toJson());
     } else {
@@ -624,6 +821,11 @@ class MyListStore {
   Future<void> pushStatus(MediaItem m) async {
     final uid = _currentUserId();
     if (uid == null) return;
+    // A linked TMDB anime pushes its anime row; pushing the TMDB identity
+    // would recreate the duplicate in the cloud.
+    if (libraryRepairEnabled) {
+      m = repairedLibraryItem(TmdbAnimeLinks.routedItem(m));
+    }
     final profileId = _profileId;
     try {
       await _remote.upsert(_cloudRow(uid, m, profileId));
@@ -943,11 +1145,23 @@ class MyListStore {
       anilistId: ids.anilistId,
       tmdbId: ids.tmdbId,
     );
-    if (libraryRepairEnabled) item = repairedLibraryItem(item);
+    // True when this row is a TMDB title already linked to its anime entry:
+    // it is folded onto that anime row instead of becoming a second copy.
+    var animeRouted = false;
+    if (libraryRepairEnabled) {
+      final routed = TmdbAnimeLinks.routedItem(item);
+      animeRouted = routed.url != item.url;
+      item = repairedLibraryItem(routed);
+    }
     final key = _key(item, profileId);
     final localRaw = libraryRepairEnabled ? _box.get(key) : null;
     final local = localRaw == null ? null : _itemFromHive(localRaw);
-    if (local != null) {
+    if (local != null && animeRouted) {
+      // The anime row already exists: keep it as it is (its own title, cover
+      // and earliest date) and only take the older saved date of the copy.
+      final dates = [?local.savedAtMs, ?item.savedAtMs]..sort();
+      item = local.copyWith(savedAtMs: dates.isEmpty ? null : dates.first);
+    } else if (local != null) {
       item = item.copyWith(
         savedFrom: item.savedFrom ?? local.savedFrom,
         savedAtMs: item.savedAtMs ?? local.savedAtMs,
@@ -986,7 +1200,9 @@ class MyListStore {
       }
     }
     final cloudStatus = row['status'] as String?;
-    if (cloudStatus != null) {
+    if (animeRouted && _statusOf?.call(item) != null) {
+      // A folded TMDB copy never overwrites the anime row's own status.
+    } else if (cloudStatus != null) {
       _onStatusPulled?.call(key, cloudStatus);
     } else if (_statusOf?.call(item) != null) {
       unawaited(_pushStatusForProfile(item, profileId));

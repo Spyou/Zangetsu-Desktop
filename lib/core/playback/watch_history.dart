@@ -13,6 +13,8 @@ import '../privacy/incognito_mode.dart';
 import '../profiles/profile_scope.dart';
 import '../supabase/cloud_postgrest.dart';
 import '../supabase/supabase_service.dart';
+import '../zmode/zmode_ids.dart';
+import 'tmdb_anime_link.dart';
 
 class HistoryEntry {
   HistoryEntry({
@@ -371,7 +373,50 @@ class WatchHistory {
   Future<void> restore(HistoryEntry e) => _write(e, flush: true);
 
   /// Local write + cloud push shared by [save] and [restore].
+  ///
+  /// Windows: a TMDB title that is an anime ([TmdbAnimeLinks]) keeps its
+  /// Continue Watching row on the anime entry, so the show is not listed
+  /// twice. The first save starts the lookup; once it is known, the row is
+  /// written under the anime and the TMDB-keyed row (if an earlier save made
+  /// one) is removed locally and from the cloud.
   Future<void> _write(HistoryEntry e, {required bool flush}) async {
+    TmdbAnimeLinks.prefetch(e.showUrl);
+    final routed = animeRoutedEntry(e);
+    if (routed == null) return _writeRow(e, flush: flush);
+    await _writeRow(routed, flush: flush);
+    if (_box.containsKey(_key(e.sourceId, e.showId))) {
+      await remove(e.sourceId, e.showId);
+    }
+  }
+
+  /// [e] moved onto its anime entry when it is a linked TMDB anime whose
+  /// episode numbers line up ([TmdbAnimeLinks.routeEpisode]); else null.
+  static HistoryEntry? animeRoutedEntry(HistoryEntry e) {
+    final r = TmdbAnimeLinks.routeEpisode(e.sourceId, e.showUrl, e.episodeId);
+    if (r == null) return null;
+    return HistoryEntry(
+      sourceId: ZmodeIds.sourceId,
+      // Catalogue rows key on their show url (see HistoryCanonicalMerge).
+      showId: r.showUrl,
+      showTitle: e.showTitle,
+      cover: e.cover,
+      coverHeaders: e.coverHeaders,
+      thumbnail: e.thumbnail,
+      backdrop: e.backdrop,
+      showUrl: r.showUrl,
+      category: e.category,
+      episodeId: r.episodeId,
+      episodeNumber: e.episodeNumber,
+      episodeUrl: r.episodeUrl,
+      position: e.position,
+      duration: e.duration,
+      updatedAt: e.updatedAt,
+      malId: r.malId ?? e.malId,
+    );
+  }
+
+  /// The plain local write + cloud push of one row.
+  Future<void> _writeRow(HistoryEntry e, {required bool flush}) async {
     final profileId = _profileId;
     final key = _key(e.sourceId, e.showId, profileId);
     // Windows: keep the show's wide picture. The player saves every few

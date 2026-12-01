@@ -892,6 +892,16 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
         ),
       );
     }
+    // Offline or signed-out boot: the online path merges after its cloud
+    // sync instead. Folds TMDB copies of an anime into the anime entry.
+    if (_bootOffline || !sl<AuthCubit>().state.isLoggedIn) {
+      unawaited(
+        sl<MyListStore>().mergeTmdbAnimeDuplicates(
+          history: sl<WatchHistory>(),
+          resume: sl<ResumeStore>(),
+        ),
+      );
+    }
     if (isOnboarded()) {
       sl<HomeCubit>().load();
       // CloudStream-style "new episode" check: once the app is up, re-fetch
@@ -1062,6 +1072,16 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
             history: sl<WatchHistory>(),
             resume: sl<ResumeStore>(),
             matches: sl<MatchStore>(),
+          ),
+        );
+      }
+      // After the pull, so cloud rows are in: fold TMDB copies of an anime
+      // into the anime entry (idempotent, local backup first).
+      if (isCurrentUser()) {
+        unawaited(
+          sl<MyListStore>().mergeTmdbAnimeDuplicates(
+            history: sl<WatchHistory>(),
+            resume: sl<ResumeStore>(),
           ),
         );
       }

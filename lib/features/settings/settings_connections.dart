@@ -42,6 +42,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
               for (final t in trackers)
                 SettingsTile(
                   icon: Icons.sync_alt_rounded,
+                  // Connected: the account's picture first, then the sync
+                  // icon nudged right of it. Disconnected: null keeps the
+                  // plain sync icon exactly as before.
+                  leading: t.isConnected
+                      ? _connectedLeading(t, desktop: desktop)
+                      : null,
                   title: t.displayName,
                   subtitle: t.isConnected
                       ? (t.viewerName ?? context.l10n.connected)
@@ -74,4 +80,23 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
       ),
     );
   }
+
+  /// Leading for a connected tracker's row: the signed-in account's round
+  /// profile picture (so it is obvious the account really is linked), then
+  /// the same sync icon the row always had, a little to its right. Sizes and
+  /// colour match each row style's own icon (23 px graphite on Windows, 19 px
+  /// elsewhere) so only the picture is new.
+  Widget _connectedLeading(Tracker t, {required bool desktop}) => Row(
+    key: ValueKey('connection-leading-${t.displayName}'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TrackerAccountAvatar(tracker: t, size: desktop ? 38 : 34),
+      SizedBox(width: desktop ? 12 : 10),
+      Icon(
+        Icons.sync_alt_rounded,
+        color: AppColors.textSecondary,
+        size: desktop ? 23 : 19,
+      ),
+    ],
+  );
 }

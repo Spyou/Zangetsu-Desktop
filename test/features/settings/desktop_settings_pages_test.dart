@@ -19,6 +19,7 @@ import 'package:watch_app/core/playback/playback_prefs.dart';
 import 'package:watch_app/core/playback/search_prefs.dart';
 import 'package:watch_app/core/profiles/profile_pin_store.dart';
 import 'package:watch_app/core/profiles/viewer_profile.dart';
+import 'package:watch_app/core/profiles/viewer_profile_avatar.dart';
 import 'package:watch_app/core/provider/provider_registry.dart';
 import 'package:watch_app/core/reading/reader_prefs.dart';
 import 'package:watch_app/core/state/active_source_cubit.dart';
@@ -384,6 +385,37 @@ void main() {
       expect(find.text('Watching'), findsOneWidget);
     },
   );
+
+  // The Switch profile tiles draw each profile's own picture (the active one
+  // used to show only the red circle + person icon); a profile with no
+  // picture keeps its icon avatar.
+  testWidgets('Switch profile tiles show each profile picture', (
+    tester,
+  ) async {
+    const photo = 'https://example.com/serenity.png';
+    final store = GetIt.instance<ViewerProfileStore>();
+    // A second profile with no picture of its own.
+    final plain = await tester.runAsync(() => store.create('Plain'));
+    final pictured = await tester.runAsync(() async {
+      final p = await store.create('Serenity Mist', photoUrl: photo);
+      // Make the pictured profile the active ("Watching") one, as reported.
+      await store.switchTo(p!.id);
+      return p;
+    });
+    await pumpSettings(tester);
+    // The face inside the given tile.
+    ProfileAvatarFace faceOf(String id) => tester.widget<ProfileAvatarFace>(
+      find.descendant(
+        of: find.byKey(ValueKey('desktop-profile-$id')),
+        matching: find.byType(ProfileAvatarFace),
+      ),
+    );
+    expect(store.activeId, pictured!.id);
+    expect(faceOf(pictured.id).photoUrl, photo);
+    // A profile with no photo (and not the default one, so no account
+    // photo fallback either) keeps its icon avatar.
+    expect(faceOf(plain!.id).photoUrl, isNull);
+  });
 
   testWidgets('a PIN-locked profile asks for its PIN and Cancel keeps it', (
     tester,

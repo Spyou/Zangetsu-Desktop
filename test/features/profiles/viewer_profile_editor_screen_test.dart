@@ -272,29 +272,6 @@ void main() {
     expect(profiles.clearedPhotoUrl, isTrue);
   });
 
-  testWidgets('cover picker requests a bounded wide source', (tester) async {
-    const channel = MethodChannel('plugins.flutter.io/image_picker');
-    MethodCall? pickedCall;
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      pickedCall = call;
-      return null;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-
-    await tester.pumpWidget(_profileEditorHost((_) {}));
-    await tester.tap(find.text('Open editor'));
-    await tester.pumpAndSettle();
-    await _scrollTo(tester, find.text('Add cover'));
-    await tester.tap(find.text('Add cover'));
-    await tester.pump();
-
-    expect(pickedCall?.method, 'pickImage');
-    expect(pickedCall?.arguments['maxWidth'], 1600.0);
-    expect(pickedCall?.arguments['maxHeight'], 900.0);
-  });
-
   testWidgets(
     'edit saves the name and kids setting without changing the avatar',
     (tester) async {

@@ -458,3 +458,65 @@ class _TrackerSettingsScreenState extends State<TrackerSettingsScreen> {
     child: const Icon(Icons.person_rounded, color: AppColors.textTertiary),
   );
 }
+
+/// The signed-in account's profile picture for one tracker, drawn as a small
+/// circle. Used by the Connections list so a connected row visibly shows WHICH
+/// account is linked. The URL is the one each service already caches in its
+/// own box ([Tracker.viewerAvatar]) when it fetches the signed-in user, so
+/// this never makes a request of its own beyond loading the image.
+///
+/// Falls back to a grey circle with the service's initial when the account
+/// has no picture, or when the picture fails to load.
+class TrackerAccountAvatar extends StatelessWidget {
+  const TrackerAccountAvatar({super.key, required this.tracker, this.size = 36});
+
+  /// The tracker whose cached account picture is shown.
+  final Tracker tracker;
+
+  /// Diameter of the circle, in logical pixels.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = tracker.viewerAvatar;
+    // No cached picture: go straight to the initial so nothing flickers.
+    if (url == null || url.isEmpty) return _initial();
+    return ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        // While loading and on failure the initial holds the same space, so
+        // the row never jumps.
+        placeholder: (_, _) => _initial(),
+        errorWidget: (_, _, _) => _initial(),
+      ),
+    );
+  }
+
+  /// Grey circle with the first letter of the service's name (e.g. "A" for
+  /// AniList), the stand-in when there is no usable picture.
+  Widget _initial() {
+    final name = tracker.displayName.trim();
+    return Container(
+      key: const ValueKey('tracker-avatar-fallback'),
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      // Not const: AppColors.surface2 follows the live theme.
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
+        style: AppText.caption.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w700,
+          fontSize: size * 0.42,
+        ),
+      ),
+    );
+  }
+}

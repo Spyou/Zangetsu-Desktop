@@ -7,7 +7,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../core/ui/settings_widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../core/desktop/desktop_chrome_colors.dart';
 import '../../core/di/injector.dart';
@@ -405,16 +404,16 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
+  /// Picks the sign-up avatar with file_picker: image_picker's Windows
+  /// chooser runs on the app's main thread and could freeze the app before
+  /// its window appeared. The upload step compresses the picture anyway.
   Future<void> _pickAvatar() async {
-    final x = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      // Avatars render at ~40–96px, so 256px is still 2–3× the display size —
-      // keeps the Appwrite bucket tiny (~15–30 KB/pic) with no visible quality loss.
-      maxWidth: 256,
-      maxHeight: 256,
-      imageQuality: 80,
+    final x = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp', 'bmp'],
     );
-    if (x != null && mounted) setState(() => _avatarPath = x.path);
+    final path = x?.path;
+    if (path != null && mounted) setState(() => _avatarPath = path);
   }
 
   Future<void> _submit(BuildContext context) async {
@@ -724,14 +723,21 @@ class _ProfileAccountSectionState extends State<ProfileAccountSection> {
         return;
       }
     } else {
-      final x = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: ProfileAvatarUploader.maxAvatarDimension.toDouble(),
-        maxHeight: ProfileAvatarUploader.maxAvatarDimension.toDouble(),
-        imageQuality: 100,
+      // Still pictures use the same file_picker chooser as GIFs: the
+      // image_picker chooser could freeze the app on Windows.
+      final x = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp', 'bmp'],
       );
-      if (x == null || !context.mounted) return;
-      bytes = await x.readAsBytes();
+      final path = x?.path;
+      if (path == null || !context.mounted) return;
+      final read = await readDesktopAvatarFile(path);
+      if (!context.mounted || read == null) return;
+      if (read.bytes == null) {
+        _showAvatarError(context, read.error!);
+        return;
+      }
+      bytes = read.bytes!;
     }
 
     if (!context.mounted) return;

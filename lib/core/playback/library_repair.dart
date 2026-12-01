@@ -5,6 +5,7 @@ import '../models/provider_info.dart';
 import '../tracker/tracker_item_url.dart';
 import '../zmode/zmode_ids.dart';
 import '../profiles/profile_scope.dart';
+import 'tmdb_anime_link.dart';
 
 /// True where library identity repair runs. This app is Windows-only, so the
 /// former Windows platform check is always true here. Kept as a getter so
@@ -65,8 +66,16 @@ MediaItem repairedLibraryItem(MediaItem item) {
 }
 
 /// Produces the stable local key after repairing legacy IDs/namespaces.
-String libraryStorageKey(MediaItem item) {
-  final fixed = repairedLibraryItem(item);
+///
+/// A TMDB title already linked to its anime entry ([TmdbAnimeLinks]) keys as
+/// that anime, so its list status, categories and membership all land on the
+/// one anime row. [routeAnime] false keeps the TMDB key (the startup repair
+/// uses it, so a TMDB duplicate is left for the dedicated merge, which keeps
+/// the better status and deletes the cloud copy).
+String libraryStorageKey(MediaItem item, {bool routeAnime = true}) {
+  final fixed = repairedLibraryItem(
+    routeAnime ? TmdbAnimeLinks.routedItem(item) : item,
+  );
   return hiveKey('${fixed.sourceId}::${fixed.id}');
 }
 
@@ -82,6 +91,13 @@ String libraryCloudKey(Map row) {
       );
   }
   final c = ZmodeIds.parseShow('${row['url'] ?? ''}');
+  // A cloud row of a TMDB title linked to its anime entry belongs to that
+  // anime row, so a stale cloud copy never reappears as a second entry.
+  if (c != null && '${row['source_id']}' == ZmodeIds.sourceId) {
+    final tmdb = TmdbAnimeLinks.tmdbCanonical(ZmodeIds.showUrl(c));
+    final anime = tmdb == null ? null : TmdbAnimeLinks.cachedAnime(tmdb);
+    if (anime != null) return hiveKey('zm::${anime.key}');
+  }
   var source = '${row['source_id']}';
   if (RegExp(r'^-?\d+$').hasMatch(source)) {
     source = '${row['type'] == 'manga' ? 'mihon' : 'ani'}:$source';
@@ -136,7 +152,10 @@ Future<int> repairLibraryBox(Box<Map> box) async {
       continue;
     }
     final fixed = repairedLibraryItem(before);
-    final target = libraryStorageKey(fixed);
+    // TMDB anime duplicates are merged by
+    // MyListStore.mergeTmdbAnimeDuplicates (better status, cloud delete), not
+    // folded here, where the surviving row would simply win.
+    final target = libraryStorageKey(fixed, routeAnime: false);
     if ('$key' == target && before == fixed) continue;
     backup ??= Hive.isBoxOpen('my_list_repair_backup')
         ? Hive.box<Map>('my_list_repair_backup')
