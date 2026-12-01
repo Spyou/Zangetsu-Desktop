@@ -363,10 +363,17 @@ class CloudStreamProvider implements BaseProvider {
     }
     final csType = m['type'] as String?;
     final ids = _parseSyncIds(m['syncData']);
+    // Poster request headers (e.g. a Referer) so the cover can load.
+    Map<String, String>? coverHeaders;
+    final ph = m['posterHeaders'];
+    if (ph is Map) {
+      coverHeaders = ph.map((k, v) => MapEntry('$k', '$v'));
+    }
     return MediaDetail(
       id: (m['url'] ?? url).toString(),
       title: (m['name'] ?? '').toString(),
       cover: (m['posterUrl'] as String?),
+      coverHeaders: coverHeaders,
       url: (m['url'] ?? url).toString(),
       description: (m['plot'] as String?),
       episodes: episodes,

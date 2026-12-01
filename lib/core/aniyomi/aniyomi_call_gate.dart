@@ -77,6 +77,7 @@ class AniyomiCallGate {
   /// A gate with [maxParallel] slots and a [callTimeout] per call.
   AniyomiCallGate({
     this.maxParallel = 2,
+    this.playerReserve = 1,
     this.callTimeout = defaultCallTimeout,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
@@ -124,6 +125,15 @@ class AniyomiCallGate {
   final int maxParallel;
 
   int _running = 0;
+
+  /// One extra slot only the player may use. A running download, the
+  /// subtitle backfill or the show page's warm-up can hold both normal slots
+  /// for up to [callTimeout]; without this the player's call could only jump
+  /// the queue and still wait for one of them to finish before Play loads.
+  final int playerReserve;
+
+  /// Player calls running right now on the [playerReserve] slot.
+  int _reserveRunning = 0;
   final List<_Waiter> _waiting = [];
   final Map<String, ({Future<String?> future, List<AniyomiCallTicket?> by})>
   _inFlight = {};
@@ -177,7 +187,14 @@ class AniyomiCallGate {
     Future<String?> Function() call,
     List<AniyomiCallTicket?> by,
   ) async {
-    if (_running >= maxParallel) {
+    var onReserve = false;
+    if (_running >= maxParallel &&
+        _reserveRunning < playerReserve &&
+        _Waiter(by).priority == AniyomiCallPriority.player) {
+      // Every normal slot is busy: the player takes its reserved one.
+      _reserveRunning++;
+      onReserve = true;
+    } else if (_running >= maxParallel) {
       final waiter = _Waiter(by);
       _waiting.add(waiter);
       _lastQueueAt = _now();
@@ -200,7 +217,13 @@ class AniyomiCallGate {
       // gets a TimeoutException (the provider turns that into "no answer").
       return await call().timeout(callTimeout);
     } finally {
-      _handOff();
+      // The reserved slot is simply freed; queued calls keep waiting for a
+      // normal slot (where the player is still served first).
+      if (onReserve) {
+        _reserveRunning--;
+      } else {
+        _handOff();
+      }
     }
   }
 

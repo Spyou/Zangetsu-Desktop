@@ -181,12 +181,15 @@ class MediaItem extends Equatable {
     String? imdbId,
     String? savedFrom,
     int? savedAtMs,
+    // Optional override, used to fill in a missing poster from the detail page.
+    String? cover,
+    Map<String, String>? coverHeaders,
   }) => MediaItem(
     id: id ?? this.id,
     title: title ?? this.title,
     englishTitle: englishTitle,
-    cover: cover,
-    coverHeaders: coverHeaders,
+    cover: cover ?? this.cover,
+    coverHeaders: coverHeaders ?? this.coverHeaders,
     banner: banner,
     titleLogo: titleLogo ?? this.titleLogo,
     posterShape: posterShape ?? this.posterShape,

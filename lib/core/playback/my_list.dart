@@ -515,6 +515,38 @@ class MyListStore {
     return fixed;
   }
 
+  /// Fills in a saved entry's missing cover (and its headers) from the loaded
+  /// detail page, so titles saved from a search result without a poster (e.g.
+  /// AniWorld) get one. No-op when [m] is not listed or already has a cover.
+  Future<void> backfillCover(
+    MediaItem m,
+    String? cover,
+    Map<String, String>? headers,
+  ) async {
+    if (cover == null || cover.trim().isEmpty) return;
+    final profileId = _profileId;
+    final k = _key(m, profileId);
+    final raw = _box.get(k);
+    if (raw == null) return;
+    final saved = _itemFromHive(raw);
+    if (saved == null || (saved.cover ?? '').trim().isNotEmpty) return;
+    final fixed = saved.copyWith(
+      cover: cover,
+      coverHeaders: saved.coverHeaders ?? headers,
+    );
+    await _box.put(k, fixed.toJson());
+    revision.value++;
+    final uid = _currentUserId();
+    if (uid == null) return;
+    _markPending(k, profileId);
+    try {
+      await _remote.upsert(_cloudRow(uid, fixed, profileId));
+      _clearPending(k, profileId);
+    } catch (_) {
+      // Stays pending; retried on reconnection like other writes.
+    }
+  }
+
   Future<void> toggle(MediaItem m) async {
     if (libraryRepairEnabled) m = repairedLibraryItem(m);
     final profileId = _profileId;

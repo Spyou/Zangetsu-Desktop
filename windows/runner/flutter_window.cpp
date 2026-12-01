@@ -586,9 +586,12 @@ bool FlutterWindow::EnterMiniPlayer() {
   mini_player_ = true;
   if (IsZoomed(hwnd) || IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
   // No caption; keep the thick frame so the corners stay resizable.
+  // WS_MINIMIZEBOX (no visible button without a caption) keeps the window
+  // minimisable, so minimising Zangetsu from the taskbar or Win+Down also
+  // hides the mini player, and restoring brings it back.
   SetWindowLongPtr(hwnd, GWL_STYLE,
                    (mini_style_ & ~(WS_CAPTION | WS_MAXIMIZE | WS_MINIMIZE)) |
-                       WS_THICKFRAME);
+                       WS_THICKFRAME | WS_MINIMIZEBOX);
   SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
   // Measure the non-client frame so the client area is exactly 16:9.
@@ -1009,6 +1012,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       const LRESULT sized =
           Win32Window::MessageHandler(hwnd, message, wparam, lparam);
       ReportMaximized();
+      // A picture-in-picture window restored after being minimised with
+      // Zangetsu comes back above every other window again.
+      if (mini_player_ && wparam == SIZE_RESTORED) {
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+      }
       return sized;
     }
     case WM_DPICHANGED: {

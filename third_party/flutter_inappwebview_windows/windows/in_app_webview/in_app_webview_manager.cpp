@@ -50,10 +50,18 @@ namespace flutter_inappwebview_plugin
     DispatcherQueueOptions options{ sizeof(DispatcherQueueOptions),
                                    DQTYPE_THREAD_CURRENT, DQTAT_COM_STA };
 
-    if (FAILED(rohelper_->CreateDispatcherQueueController(
-      options, dispatcher_queue_controller_.put()))) {
-      std::cerr << "Creating DispatcherQueueController failed." << std::endl;
-      return;
+    // Zangetsu patch: only create a queue controller when none is held, and
+    // keep going when creation fails because the platform thread already owns
+    // a DispatcherQueue (from an earlier, leaked controller). The compositor
+    // only needs a queue on the thread; a truly missing queue makes the
+    // compositor creation below fail and leaves valid_ false.
+    if (!dispatcher_queue_controller_) {
+      const auto dqHr = rohelper_->CreateDispatcherQueueController(
+        options, dispatcher_queue_controller_.put());
+      if (FAILED(dqHr)) {
+        dispatcher_queue_controller_ = nullptr;
+        debugLog("Creating DispatcherQueueController failed: " + getHRMessage(dqHr), true);
+      }
     }
 
     HSTRING className;
@@ -77,7 +85,12 @@ namespace flutter_inappwebview_plugin
 
     graphics_context_ = std::make_unique<GraphicsContext>(rohelper_.get());
     compositor_ = graphics_context_->CreateCompositor();
-    valid_ = graphics_context_->IsValid();
+    // Zangetsu patch: a missing compositor also means WebViews cannot render.
+    valid_ = graphics_context_->IsValid() && compositor_ != nullptr;
+    if (!valid_) {
+      debugLog("InAppWebView graphics context is not valid (compositor: " +
+        std::string(compositor_ ? "ok" : "null") + ")", true);
+    }
   }
 
   void InAppWebViewManager::HandleMethodCall(const flutter::MethodCall<flutter::EncodableValue>& method_call,
@@ -137,8 +150,21 @@ namespace flutter_inappwebview_plugin
       (void)dispatcher_queue_controller_.detach();
       initSharedGraphics();
     }
+    // Zangetsu patch: a failed graphics setup (at startup or after a manager
+    // teardown) used to be permanent, so every later WebView was refused.
+    // Drop the failed objects (leaked on purpose, as above) and build them
+    // once more before giving up.
     if (!isSupported()) {
-      result_->Error("0", "Creating an InAppWebView instance is not supported! Graphics Context is not valid!");
+      if (!rohelper_) {
+        rohelper_ = std::make_unique<rx::RoHelper>(RO_INIT_SINGLETHREADED);
+      }
+      (void)compositor_.detach();
+      (void)graphics_context_.release();
+      initSharedGraphics();
+    }
+    if (!isSupported()) {
+      result_->Error("0", "Creating an InAppWebView instance is not supported! Graphics Context is not valid! (" +
+        describeComApartment() + ")");
       return;
     }
 

@@ -23,7 +23,17 @@ inline auto CreateD3DDevice() {
   winrt::com_ptr<ID3D11Device> device;
   HRESULT hr = CreateD3DDevice(D3D_DRIVER_TYPE_HARDWARE, device);
 
-  if (DXGI_ERROR_UNSUPPORTED == hr) {
+  // Zangetsu patch: on any hardware failure, retry without video support and
+  // then fall back to the WARP software device, so the WebView can still
+  // render instead of the graphics context being invalid forever.
+  if (FAILED(hr) || !device) {
+    device = nullptr;
+    hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
+                           D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0,
+                           D3D11_SDK_VERSION, device.put(), nullptr, nullptr);
+  }
+  if (FAILED(hr) || !device) {
+    device = nullptr;
     CreateD3DDevice(D3D_DRIVER_TYPE_WARP, device);
   }
 

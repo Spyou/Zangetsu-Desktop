@@ -106,7 +106,38 @@ class MihonExtensionService {
       debugPrint('[mihon] uninstall $pkg: deleting $apkPath failed: $e');
       return '$e';
     }
+    // The desktop engine keeps a sibling .jar; remove it so a reinstall
+    // starts clean.
+    await _deleteQuietly(
+        File(apkPath.replaceFirst(RegExp(r'\.apk$'), '.jar')));
     return null;
+  }
+
+  /// Deletes [f] if it exists, ignoring any error (locked, already gone).
+  static Future<void> _deleteQuietly(File f) async {
+    try {
+      if (await f.exists()) await f.delete();
+    } catch (_) {}
+  }
+
+  /// The URL of the publisher's desktop .jar for [e], or null if none.
+  ///
+  /// Uses the index's `jarUrl` when set. Otherwise, for an `.apk` URL
+  /// (Keiyoushi-style repos publish both side by side), guesses the same
+  /// URL ending in `.jar`; callers treat a guessed URL as optional.
+  @visibleForTesting
+  static String? jarUrlFor(AniyomiRepoEntry e) {
+    if (e.jarUrl.startsWith('https://')) return e.jarUrl;
+    final uri = Uri.tryParse(e.apkUrl);
+    if (uri == null || !uri.isScheme('https')) return null;
+    if (!uri.path.endsWith('.apk')) return null;
+    final path = '${uri.path.substring(0, uri.path.length - 4)}.jar';
+    return Uri(
+      scheme: 'https',
+      host: uri.host,
+      port: uri.hasPort ? uri.port : null,
+      path: path,
+    ).toString();
   }
 
   /// `<appSupport>/mihon/<pkg>.apk` — the same path [installFromRepo] writes,
@@ -501,6 +532,9 @@ class MihonExtensionService {
           await existingApk.delete();
         } catch (_) {}
       }
+      // Also drop a stale or self-converted jar so it is never reused.
+      await _deleteQuietly(
+          File(apkPath.replaceFirst(RegExp(r'\.apk$'), '.jar')));
 
       // 2. Download the APK.
       if (downloader != null) {
@@ -517,19 +551,45 @@ class MihonExtensionService {
       }
 
       // 3. Install and list sources.
-      if (DesktopExtensionRuntime.isAvailable &&
-          entry.jarUrl.startsWith('https://')) {
+      // The desktop engine loads the publisher's ready-made .jar; without
+      // one it converts the APK itself (dex2jar), which breaks some
+      // extensions ("could not create a compatible mihon source").
+      final jarUrl = jarUrlFor(entry);
+      if (DesktopExtensionRuntime.isAvailable && jarUrl != null) {
         final jarPath = apkPath.replaceFirst(RegExp(r'\.apk$'), '.jar');
-        if (downloader != null) {
-          await downloader(entry.jarUrl, jarPath);
-        } else {
-          await _downloadApk(
-            dio ?? GetIt.instance.get<Dio>(),
-            entry.jarUrl,
-            jarPath,
-            onProgress: onProgress,
-            cancelToken: cancelToken,
-          );
+        final fromIndex = jarUrl == entry.jarUrl;
+        try {
+          if (downloader != null) {
+            await downloader(jarUrl, jarPath);
+          } else {
+            await _downloadApk(
+              dio ?? GetIt.instance.get<Dio>(),
+              jarUrl,
+              jarPath,
+              onProgress: onProgress,
+              cancelToken: cancelToken,
+            );
+          }
+          // A guessed URL may answer with an HTML page; only keep a real
+          // jar (zip, starts with "PK") so the engine never loads junk.
+          if (!fromIndex) {
+            final head = await File(jarPath).openRead(0, 2).first;
+            if (head.length < 2 || head[0] != 0x50 || head[1] != 0x4B) {
+              throw const FormatException('guessed jar is not a zip');
+            }
+          }
+          // Never older than the apk, or the engine rebuilds it via dex2jar.
+          try {
+            File(jarPath).setLastModifiedSync(DateTime.now());
+          } catch (_) {}
+        } catch (e) {
+          // An index-listed jar must download; a guessed one is optional.
+          // A user cancel must still stop the install.
+          if (fromIndex || (e is DioException && CancelToken.isCancel(e))) {
+            rethrow;
+          }
+          AppLogger.instance.log('[mihon] no published jar for ${entry.pkg}: $e');
+          await _deleteQuietly(File(jarPath));
         }
       }
       await installExtension(apkPath);

@@ -344,9 +344,14 @@ class PlaybackResolver {
   /// Only applied where provider JS runs off the UI isolate
   /// ([JsEngine.runsOffUiIsolate]). The 8s above was never about the source's
   /// patience — it bounded how long the UI could be frozen. Where that is
-  /// still true, a 60s wait would still be 60 frozen seconds, so the tight
+  /// still true, a 25s wait would still be 25 frozen seconds, so the tight
   /// budget stands.
-  static const Duration chosenSourceBudget = Duration(seconds: 60);
+  ///
+  /// 25s, not 60s: on Windows a slow chosen source's late answer is still
+  /// collected by [slowSourceGrace] ("answered after its budget"), so a 60s
+  /// budget only made every wave with a slow or queued pinned source wait
+  /// about a minute before playing.
+  static const Duration chosenSourceBudget = Duration(seconds: 25);
   final Duration _chosenBudget;
 
   /// Windows: what an Aniyomi source ("ani:…") gets in the download search,

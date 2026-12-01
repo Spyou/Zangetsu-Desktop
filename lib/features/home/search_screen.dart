@@ -898,6 +898,8 @@ class _SearchViewState extends State<_SearchView>
   }
 
   void _showInfo(MediaItem item) {
+    // One detail request shared by the sheet and the My List cover backfill.
+    final detail = _detailOf(item.url, item.sourceId);
     showMediaInfoSheet(
       context,
       title: item.title,
@@ -907,7 +909,7 @@ class _SearchViewState extends State<_SearchView>
       typeLabel: _typeLabel(context.l10n, item.type),
       subCount: item.subCount,
       dubCount: item.dubCount,
-      detail: _detailOf(item.url, item.sourceId),
+      detail: detail,
       inMyList: _myList.contains(item),
       onPlay: () => _play(item),
       onOpenDetail: () => _openDetail(item),
@@ -916,6 +918,13 @@ class _SearchViewState extends State<_SearchView>
           return _myList.contains(item);
         }
         await _myList.toggle(item);
+        // Some sources (e.g. AniWorld) return search results without a
+        // poster: fill the saved entry's cover from the detail page's poster.
+        if (_myList.contains(item) && (item.cover ?? '').trim().isEmpty) {
+          unawaited(detail.then(
+            (d) => _myList.backfillCover(item, d?.cover, d?.coverHeaders),
+          ));
+        }
         if (mounted) setState(() {});
         return _myList.contains(item);
       },

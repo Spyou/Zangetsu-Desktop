@@ -272,6 +272,8 @@ class _BrowseSourceViewState extends State<_BrowseSourceView> {
     // Reading sources have nothing to play: the main button opens the title.
     final video =
         item.type == ProviderType.anime || item.type == ProviderType.movie;
+    // One detail request shared by the sheet and the My List cover backfill.
+    final detail = _detailOf(item);
     showMediaInfoSheet(
       context,
       title: item.title,
@@ -283,7 +285,7 @@ class _BrowseSourceViewState extends State<_BrowseSourceView> {
           : null,
       subCount: item.subCount,
       dubCount: item.dubCount,
-      detail: _detailOf(item),
+      detail: detail,
       inMyList: myList?.contains(item) ?? false,
       playLabel: video ? null : context.l10n.read,
       onPlay: video ? () => _play(item) : () => _openDetail(context, item),
@@ -295,6 +297,13 @@ class _BrowseSourceViewState extends State<_BrowseSourceView> {
           return myList.contains(item);
         }
         await myList.toggle(item);
+        // Some sources (e.g. AniWorld) list titles without a poster: fill the
+        // saved entry's cover from the detail page's poster.
+        if (myList.contains(item) && (item.cover ?? '').trim().isEmpty) {
+          unawaited(detail.then(
+            (d) => myList.backfillCover(item, d?.cover, d?.coverHeaders),
+          ));
+        }
         if (mounted) setState(() {});
         return myList.contains(item);
       },

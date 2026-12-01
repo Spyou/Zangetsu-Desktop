@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -410,11 +409,10 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
   }
 
   /// Where the tapped avatar sits, so it can glide to the centre while the
-  /// profile loads. Null (no glide) on Windows, which closes the picker with
-  /// the avatar Hero flying straight to the shell.
+  /// katana slash plays and the profile loads. Null (no glide) when there is
+  /// no onSelected handler, animations are disabled, or the avatar is gone.
   ({Rect origin, double diameter})? _captureAvatar(BuildContext? context) {
-    if (defaultTargetPlatform == TargetPlatform.windows ||
-        widget.onSelected == null ||
+    if (widget.onSelected == null ||
         MediaQuery.disableAnimationsOf(this.context) ||
         context?.mounted != true) {
       return null;

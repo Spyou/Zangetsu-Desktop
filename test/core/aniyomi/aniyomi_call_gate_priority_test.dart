@@ -23,7 +23,7 @@ void main() {
   test(
     'a player call waiting for a slot goes before background calls',
     () async {
-      final gate = AniyomiCallGate(maxParallel: 1);
+      final gate = AniyomiCallGate(maxParallel: 1, playerReserve: 0);
       final started = <String>[];
       final hold = Completer<String?>();
       final background = AniyomiCallTicket(AniyomiCallPriority.background);
@@ -45,9 +45,37 @@ void main() {
   );
 
   test(
-    'cancelling a ticket drops its waiting calls without sending them',
+    'a player call starts on its reserved slot while background calls hold every normal one',
     () async {
       final gate = AniyomiCallGate(maxParallel: 1);
+      final started = <String>[];
+      final hold = Completer<String?>();
+      final background = AniyomiCallTicket(AniyomiCallPriority.background);
+      final player = AniyomiCallTicket(AniyomiCallPriority.player);
+
+      final busy = _call(
+        gate,
+        'busy',
+        started,
+        ticket: background,
+        answer: hold.future,
+      );
+      final bg = _call(gate, 'bg', started, ticket: background);
+      final play = _call(gate, 'play', started, ticket: player);
+      await Future<void>.delayed(Duration.zero);
+      expect(started, ['busy', 'play']);
+      expect(gate.waiting, 1);
+
+      hold.complete('busy');
+      await Future.wait([busy, bg, play]);
+      expect(started, ['busy', 'play', 'bg']);
+    },
+  );
+
+  test(
+    'cancelling a ticket drops its waiting calls without sending them',
+    () async {
+      final gate = AniyomiCallGate(maxParallel: 1, playerReserve: 0);
       final started = <String>[];
       final hold = Completer<String?>();
       final warmup = AniyomiCallTicket(AniyomiCallPriority.background);
