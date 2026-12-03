@@ -54,6 +54,7 @@ import '../../core/ui/nav_prefs.dart';
 import '../../core/ui/adaptive_layout.dart';
 import '../../core/ui/frosted_surface.dart';
 import '../downloads/downloads_screen.dart';
+import '../update/update_rail_button.dart';
 import '../history/history_screen.dart';
 import '../player/desktop_floating_player.dart';
 import '../profiles/profile_lock_gate.dart';
@@ -736,6 +737,9 @@ class _RootShellState extends State<RootShell>
       searchFocusNode: _desktopSearchFocus,
       searchController: _desktopSearchCtrl,
       shortcuts: _desktopShortcuts(),
+      // App update icon under Downloads (shows only while an update the user
+      // chose to download is downloading, ready or failed).
+      railFooter: const DesktopUpdateRailButton(),
       // shell-9: results open in the frame instead of a full-window page.
       onSearch: _openDesktopSearch,
       // The top-right avatar picks its picture the same way the Profile

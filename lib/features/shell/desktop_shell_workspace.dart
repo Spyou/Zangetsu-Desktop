@@ -45,6 +45,7 @@ class DesktopShellWorkspace extends StatelessWidget {
     this.searchFocusNode,
     this.searchController,
     this.unreadNotifications,
+    this.railFooter,
   });
   final DockTab active;
   final String? activeShortcut;
@@ -67,6 +68,10 @@ class DesktopShellWorkspace extends StatelessWidget {
 
   /// shell-9: unread new-episode count shown as a badge on the bell.
   final ValueListenable<int>? unreadNotifications;
+
+  /// Shown on the rail right after the shortcuts (below Downloads): the app
+  /// update icon, which hides itself when there is no update.
+  final Widget? railFooter;
 
   // Rebuilds on theme revisions so Pure black, Background colour and the
   // accent recolour the rail and top bar live, like the title bar does.
@@ -113,6 +118,8 @@ class DesktopShellWorkspace extends StatelessWidget {
                       activeShortcut == null),
               onPressed: shortcut.onTap,
             ),
+          // The update icon sits directly under Downloads (the last shortcut).
+          ?railFooter,
         ],
       ),
     ),

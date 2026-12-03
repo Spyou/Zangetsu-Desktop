@@ -79,6 +79,9 @@ endif()
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
+# The no-window update helper (ZangetsuUpdater.exe); see updater/main.cpp.
+add_subdirectory("updater")
+
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
@@ -113,6 +116,10 @@ set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
 set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  COMPONENT Runtime)
+
+# The update helper sits next to Zangetsu.exe in every build, zip and install.
+install(TARGETS ZangetsuUpdater RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"

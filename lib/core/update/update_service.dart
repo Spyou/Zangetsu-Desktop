@@ -58,7 +58,7 @@ class UpdateService {
   Future<UpdateInfo?> checkForUpdate({bool respectSkip = false}) async => null;
 
   /// GET the first URL that answers; later ones are only tried if it throws.
-  @visibleForTesting
+  /// Also used by the Windows updater to read GitHub's release list.
   Future<T?> getFirst<T>(List<String> urls) async {
     Object? last;
     for (final url in urls) {
@@ -129,6 +129,10 @@ class UpdateService {
   Future<void> skipVersion(String version) async {
     (await _box()).put(_skipKey, version);
   }
+
+  /// The version the user chose to skip, or null when none was.
+  Future<String?> skippedVersion() async =>
+      (await _box()).get(_skipKey) as String?;
 
   /// Whether the user opted into pre-release (beta) updates. Defaults to false.
   Future<bool> betaOptIn() async =>

@@ -1,6 +1,7 @@
 import 'core/notify/notify_sync.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show exit;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart'
@@ -75,6 +76,7 @@ import 'features/shell/root_shell.dart';
 import 'features/watch_together/ui/party_bar.dart';
 import 'features/watch_together/watch_together_controller.dart';
 import 'l10n/l10n.dart';
+import 'core/update/windows_updater.dart';
 
 final _authConnectionPhase = ValueNotifier(AuthConnectionPhase.idle);
 bool _authConnectionVerified = false;
@@ -158,6 +160,15 @@ Future<void> main() async {
       await DesktopStorage.initialize();
       unawaited(LiquidGlassWidgets.initialize(enablePerformanceMonitor: false));
       await AppLogger.instance.init();
+      // A downloaded app update that wasn't installed yet ("Later", or the
+      // app was closed): install it now instead of opening this old version.
+      // A helper closes this process, updates the files and opens Zangetsu
+      // again on the new version. Tried once per update, so a failing update
+      // can't loop; it then waits behind the sidebar update icon.
+      if (defaultTargetPlatform == TargetPlatform.windows &&
+          await WindowsUpdater.instance.applyPendingOnStart()) {
+        exit(0);
+      }
       // Mirror debugPrint into the log (still prints to the console too).
       final origDebugPrint = debugPrint;
       debugPrint = (String? message, {int? wrapWidth}) {

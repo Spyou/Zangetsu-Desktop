@@ -19,10 +19,6 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
   static const String _discordUrl = kDiscordInviteUrl;
   static const String _githubUrl = 'https://github.com/Spyou/Zangetsu';
 
-  /// Where Windows builds are published from: the desktop fork's branch.
-  static const String _windowsUpdatesUrl =
-      'https://github.com/Serenity-MIST/Zangetsu/commits/zangetsu-windows-desktop';
-
   Future<void> _open(String url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
@@ -94,13 +90,15 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
                 onTap: () => _push(const HowItWorksScreen()),
               ),
               SettingsTile(
+                key: const ValueKey('settings-check-updates'),
                 icon: Icons.system_update_rounded,
-                title: context.l10n.windowsUpdates,
-                subtitle: context.l10n.windowsUpdatesSubtitle,
-                // Upstream's installer flow downloads Android APKs. The
-                // Windows build comes from its own fork and branch, so the
-                // useful page is that branch's history, not upstream main.
-                onTap: () => _open(_windowsUpdatesUrl),
+                title: context.l10n.checkForUpdates,
+                // Shows which version this is, e.g. "You have Beta 3 (2.3.7)".
+                subtitle: 'You have ${friendlyReleaseName(kWindowsAppTag)}',
+                // Asks GitHub for a newer release with the in-app updater:
+                // offers it (Download / Not now / Skip), shows the progress
+                // when one is already downloading, or says you're up to date.
+                onTap: () => maybeShowUpdateDialog(context, manual: true),
               ),
               // No pre-release opt-in row: it controls APK updates and has no
               // desktop effect.

@@ -27,6 +27,9 @@ import '../../core/reading/read_history.dart';
 import 'library_cloud_sync.dart';
 import '../auth/reconnect.dart';
 import '../backup/backup_screen.dart';
+// About → Check for updates uses the in-app Windows updater.
+import '../../core/update/windows_release.dart' show friendlyReleaseName, kWindowsAppTag;
+import '../update/update_dialog.dart' show maybeShowUpdateDialog;
 import 'discord_settings_screen.dart';
 import 'tracker_settings_screen.dart';
 import '../../core/metadata/streaming_providers.dart';
