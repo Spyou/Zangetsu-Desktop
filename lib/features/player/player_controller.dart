@@ -81,6 +81,7 @@ import 'playback_failover.dart';
 // resume mark), kept as plain functions for tests.
 import 'desktop_playback_recovery.dart';
 import 'desktop_late_mirrors.dart';
+import 'frame_check.dart';
 import 'player_engine_fallback.dart';
 import '../../l10n/l10n.dart';
 
@@ -824,6 +825,11 @@ class PlayerCubit extends Cubit<PlayerState> {
   // Windows only: the no-picture-no-sound watch of the link being opened
   // (see [_armDesktopSilentWatch]). Null elsewhere and once it has decided.
   Timer? _desktopSilentTimer;
+  // Windows only: the frame check of the video playing now (see
+  // [_armFrameCheck]). Reads mpv's dropped / late frame and buffer counters
+  // every few seconds and logs a line only when playback stuttered.
+  Timer? _frameCheckTimer;
+  final FrameCheck _frameCheck = FrameCheck();
   // Windows only: mpv error lines printed while that watch runs, for its log
   // line. Bounded, cleared on every open.
   final List<String> _desktopSilentErrors = [];
@@ -3967,6 +3973,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       _failoverToNext();
     });
     _armDesktopSilentWatch(s, openGen);
+    _armFrameCheck(openGen);
     emit(
       state.copyWith(
         active: () => s,
@@ -4900,6 +4907,80 @@ class PlayerCubit extends Cubit<PlayerState> {
         busy = false;
       }
     });
+  }
+
+  /// Windows only: starts the frame check for the video opened under
+  /// generation [openGen]. Every 5 s it reads mpv's own counters (dropped
+  /// and late frames, waiting for the stream, seconds buffered) and hands
+  /// them to [FrameCheck], which decides whether anything is worth a log
+  /// line. Healthy playback writes nothing. Reads made before the first
+  /// frame, while paused or while seeking only reset the starting point.
+  /// The previous video's unsent summary is written first, then everything
+  /// starts over. Stopped by the next open and by [close].
+  void _armFrameCheck(int openGen) {
+    _stopFrameCheck();
+    if (!Platform.isWindows || player.platform is! NativePlayer) return;
+    var busy = false;
+    _frameCheckTimer = Timer.periodic(const Duration(seconds: 5), (t) async {
+      if (isClosed || openGen != _gen) {
+        t.cancel();
+        return;
+      }
+      // The previous read is still waiting on mpv: skip this one.
+      if (busy) return;
+      busy = true;
+      try {
+        final playing = player.state.playing;
+        final dropsVo = int.tryParse(await mpvStat('frame-drop-count') ?? '');
+        final dropsDec = int.tryParse(
+          await mpvStat('decoder-frame-drop-count') ?? '',
+        );
+        final late = int.tryParse(
+          await mpvStat('vo-delayed-frame-count') ?? '',
+        );
+        final cacheWait = await mpvStat('paused-for-cache');
+        final seeking = await mpvStat('seeking');
+        final cache = double.tryParse(
+          await mpvStat('demuxer-cache-duration') ?? '',
+        );
+        if (isClosed || openGen != _gen || !t.isActive) return;
+        // The buffer is not judged for a local file (mpv barely buffers
+        // those) or in the last 30 s, where it runs out on purpose.
+        final nearEnd =
+            _lastDur > Duration.zero &&
+            _lastDur - _lastPos < const Duration(seconds: 30);
+        final lines = _frameCheck.add(
+          FrameSample(
+            counting: _startedThisSource && playing && seeking != 'yes',
+            frameDrops: dropsVo,
+            decoderDrops: dropsDec,
+            lateFrames: late,
+            waitingForCache: cacheWait == 'yes',
+            cacheSeconds: _openedLocalFile || nearEnd ? null : cache,
+            position: _lastPos,
+            rate: player.state.rate,
+          ),
+          DateTime.now(),
+        );
+        for (final line in lines) {
+          AppLogger.instance.log(line, level: 'W');
+        }
+      } catch (_) {
+        // A failed read just means no line this time.
+      } finally {
+        busy = false;
+      }
+    });
+  }
+
+  /// Stops the frame check, writes the summary it still holds (if anything
+  /// went wrong) and clears it for the next video.
+  void _stopFrameCheck() {
+    _frameCheckTimer?.cancel();
+    _frameCheckTimer = null;
+    final pending = _frameCheck.flush(DateTime.now());
+    if (pending != null) AppLogger.instance.log(pending, level: 'W');
+    _frameCheck.reset();
   }
 
   /// Windows only: writes one app-log line on why link [s] was given up:
@@ -6465,6 +6546,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     _startTimer?.cancel();
     _neverStartedTimer?.cancel();
     _desktopSilentTimer?.cancel();
+    _stopFrameCheck(); // also writes its last summary, if any
     _desktopTorrentStartTimer?.cancel();
     _toastTimer?.cancel();
     _discordPauseTimer?.cancel();
