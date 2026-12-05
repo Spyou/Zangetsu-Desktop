@@ -2140,5 +2140,15 @@
 	"notificationDeleted": "Notificação excluída",
 	"notificationsCleared": "Notificações limpas",
 	"clearAllNotificationsQuestion": "Limpar todas as notificações?",
-	"clearAllNotificationsMessage": "Isso remove de vez todas as notificações desta lista. As séries em que você se inscreveu continuam."
+	"clearAllNotificationsMessage": "Isso remove de vez todas as notificações desta lista. As séries em que você se inscreveu continuam.",
+	"enginesTitle": "Motores de extensões e FFmpeg",
+	"enginesDownload": "Baixar motores",
+	"enginesDownloadSize": "Baixar motores ({size})",
+	"enginesDownloadAgain": "Baixar novamente",
+	"enginesDownloadingPercent": "Baixando motores… {percent}%",
+	"enginesInstalling": "Instalando motores…",
+	"enginesInstalled": "Instalado",
+	"enginesIncludedWithApp": "Incluído no app",
+	"enginesNotInstalled": "Não instalado. Necessário para fontes Aniyomi, Mihon e CloudStream e alguns downloads.",
+	"enginesReady": "Motores instalados"
 }

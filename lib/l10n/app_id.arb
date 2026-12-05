@@ -2140,5 +2140,15 @@
 	"notificationDeleted": "Notifikasi dihapus",
 	"notificationsCleared": "Notifikasi dibersihkan",
 	"clearAllNotificationsQuestion": "Bersihkan semua notifikasi?",
-	"clearAllNotificationsMessage": "Ini menghapus semua notifikasi dari daftar ini secara permanen. Acara yang kamu ikuti tetap ada."
+	"clearAllNotificationsMessage": "Ini menghapus semua notifikasi dari daftar ini secara permanen. Acara yang kamu ikuti tetap ada.",
+	"enginesTitle": "Mesin ekstensi dan FFmpeg",
+	"enginesDownload": "Unduh mesin",
+	"enginesDownloadSize": "Unduh mesin ({size})",
+	"enginesDownloadAgain": "Unduh lagi",
+	"enginesDownloadingPercent": "Mengunduh mesin… {percent}%",
+	"enginesInstalling": "Memasang mesin…",
+	"enginesInstalled": "Terpasang",
+	"enginesIncludedWithApp": "Disertakan dengan aplikasi",
+	"enginesNotInstalled": "Belum terpasang. Diperlukan untuk sumber Aniyomi, Mihon, dan CloudStream serta beberapa unduhan.",
+	"enginesReady": "Mesin terpasang"
 }

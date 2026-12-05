@@ -7081,4 +7081,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => 'Erweiterungs-Engines und FFmpeg';
+
+  @override
+  String get enginesDownload => 'Engines herunterladen';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return 'Engines herunterladen ($size)';
+  }
+
+  @override
+  String get enginesDownloadAgain => 'Erneut herunterladen';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return 'Engines werden heruntergeladen… $percent %';
+  }
+
+  @override
+  String get enginesInstalling => 'Engines werden installiert…';
+
+  @override
+  String get enginesInstalled => 'Installiert';
+
+  @override
+  String get enginesIncludedWithApp => 'In der App enthalten';
+
+  @override
+  String get enginesNotInstalled =>
+      'Nicht installiert. Wird für Aniyomi-, Mihon- und CloudStream-Quellen und einige Downloads benötigt.';
+
+  @override
+  String get enginesReady => 'Engines installiert';
 }

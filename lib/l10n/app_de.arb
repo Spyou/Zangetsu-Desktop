@@ -2022,5 +2022,15 @@
 	"notificationDeleted": "Benachrichtigung gelöscht",
 	"notificationsCleared": "Benachrichtigungen gelöscht",
 	"clearAllNotificationsQuestion": "Alle Benachrichtigungen löschen?",
-	"clearAllNotificationsMessage": "Damit werden alle Benachrichtigungen endgültig aus dieser Liste entfernt. Deine abonnierten Serien bleiben erhalten."
+	"clearAllNotificationsMessage": "Damit werden alle Benachrichtigungen endgültig aus dieser Liste entfernt. Deine abonnierten Serien bleiben erhalten.",
+	"enginesTitle": "Erweiterungs-Engines und FFmpeg",
+	"enginesDownload": "Engines herunterladen",
+	"enginesDownloadSize": "Engines herunterladen ({size})",
+	"enginesDownloadAgain": "Erneut herunterladen",
+	"enginesDownloadingPercent": "Engines werden heruntergeladen… {percent} %",
+	"enginesInstalling": "Engines werden installiert…",
+	"enginesInstalled": "Installiert",
+	"enginesIncludedWithApp": "In der App enthalten",
+	"enginesNotInstalled": "Nicht installiert. Wird für Aniyomi-, Mihon- und CloudStream-Quellen und einige Downloads benötigt.",
+	"enginesReady": "Engines installiert"
 }

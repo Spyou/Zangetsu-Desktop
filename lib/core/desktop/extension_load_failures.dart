@@ -8,7 +8,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../ui/desktop_docked_panel.dart';
 import '../ui/global_messenger.dart';
+import '../../features/update/engines_download_widgets.dart';
 import '../../l10n/l10n.dart';
+import 'extension_runtime.dart';
 
 /// One extension, plugin or engine that could not be loaded on Windows.
 @immutable
@@ -252,6 +254,17 @@ class _FailureListState extends State<_FailureList> {
                   ],
                 ),
         ),
+        // When the engine files themselves are missing, Retry cannot
+        // help: offer to fetch them right here (they start by
+        // themselves once installed).
+        if (DesktopExtensionRuntime.engineMissing)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: EnginesDownloadButton(),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           child: Row(

@@ -2022,5 +2022,15 @@
 	"notificationDeleted": "Notification supprimée",
 	"notificationsCleared": "Notifications effacées",
 	"clearAllNotificationsQuestion": "Effacer toutes les notifications ?",
-	"clearAllNotificationsMessage": "Cela supprime définitivement toutes les notifications de cette liste. Les séries que tu suis sont conservées."
+	"clearAllNotificationsMessage": "Cela supprime définitivement toutes les notifications de cette liste. Les séries que tu suis sont conservées.",
+	"enginesTitle": "Moteurs d'extensions et FFmpeg",
+	"enginesDownload": "Télécharger les moteurs",
+	"enginesDownloadSize": "Télécharger les moteurs ({size})",
+	"enginesDownloadAgain": "Télécharger à nouveau",
+	"enginesDownloadingPercent": "Téléchargement des moteurs… {percent} %",
+	"enginesInstalling": "Installation des moteurs…",
+	"enginesInstalled": "Installé",
+	"enginesIncludedWithApp": "Inclus avec l'app",
+	"enginesNotInstalled": "Non installé. Nécessaire pour les sources Aniyomi, Mihon et CloudStream et certains téléchargements.",
+	"enginesReady": "Moteurs installés"
 }

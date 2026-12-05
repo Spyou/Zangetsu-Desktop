@@ -6943,6 +6943,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => '扩展引擎和 FFmpeg';
+
+  @override
+  String get enginesDownload => '下载引擎';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return '下载引擎（$size）';
+  }
+
+  @override
+  String get enginesDownloadAgain => '重新下载';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return '正在下载引擎… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => '正在安装引擎…';
+
+  @override
+  String get enginesInstalled => '已安装';
+
+  @override
+  String get enginesIncludedWithApp => '随应用附带';
+
+  @override
+  String get enginesNotInstalled =>
+      '未安装。Aniyomi、Mihon 和 CloudStream 来源及部分下载需要它。';
+
+  @override
+  String get enginesReady => '引擎已安装';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -10646,4 +10681,39 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String zSrcInstalledOfTotal(int installed, int total) {
     return '已安裝 $installed 個，共 $total 個';
   }
+
+  @override
+  String get enginesTitle => '擴充引擎和 FFmpeg';
+
+  @override
+  String get enginesDownload => '下載引擎';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return '下載引擎（$size）';
+  }
+
+  @override
+  String get enginesDownloadAgain => '重新下載';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return '正在下載引擎… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => '正在安裝引擎…';
+
+  @override
+  String get enginesInstalled => '已安裝';
+
+  @override
+  String get enginesIncludedWithApp => '隨應用程式附帶';
+
+  @override
+  String get enginesNotInstalled =>
+      '未安裝。Aniyomi、Mihon 和 CloudStream 來源及部分下載需要它。';
+
+  @override
+  String get enginesReady => '引擎已安裝';
 }

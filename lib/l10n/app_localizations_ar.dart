@@ -7119,4 +7119,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => 'محركات الإضافات و FFmpeg';
+
+  @override
+  String get enginesDownload => 'تنزيل المحركات';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return 'تنزيل المحركات ($size)';
+  }
+
+  @override
+  String get enginesDownloadAgain => 'التنزيل مرة أخرى';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return 'جارٍ تنزيل المحركات… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => 'جارٍ تثبيت المحركات…';
+
+  @override
+  String get enginesInstalled => 'مثبّت';
+
+  @override
+  String get enginesIncludedWithApp => 'مضمّن مع التطبيق';
+
+  @override
+  String get enginesNotInstalled =>
+      'غير مثبّت. مطلوب لمصادر Aniyomi وMihon وCloudStream وبعض التنزيلات.';
+
+  @override
+  String get enginesReady => 'تم تثبيت المحركات';
 }

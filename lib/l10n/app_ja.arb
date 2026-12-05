@@ -2022,5 +2022,15 @@
 	"notificationDeleted": "通知を削除しました",
 	"notificationsCleared": "通知を消去しました",
 	"clearAllNotificationsQuestion": "すべての通知を消去しますか？",
-	"clearAllNotificationsMessage": "このリストからすべての通知を完全に削除します。登録した番組はそのまま残ります。"
+	"clearAllNotificationsMessage": "このリストからすべての通知を完全に削除します。登録した番組はそのまま残ります。",
+	"enginesTitle": "拡張エンジンと FFmpeg",
+	"enginesDownload": "エンジンをダウンロード",
+	"enginesDownloadSize": "エンジンをダウンロード（{size}）",
+	"enginesDownloadAgain": "再ダウンロード",
+	"enginesDownloadingPercent": "エンジンをダウンロード中… {percent}%",
+	"enginesInstalling": "エンジンをインストール中…",
+	"enginesInstalled": "インストール済み",
+	"enginesIncludedWithApp": "アプリに同梱",
+	"enginesNotInstalled": "未インストール。Aniyomi・Mihon・CloudStream のソースと一部のダウンロードに必要です。",
+	"enginesReady": "エンジンをインストールしました"
 }

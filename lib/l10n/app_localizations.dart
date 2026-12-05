@@ -11928,6 +11928,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'more days in Paused'**
   String get listIdleDropUnit;
+
+  /// Windows Settings > About row for the downloadable extension engine and FFmpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Extension engines and FFmpeg'**
+  String get enginesTitle;
+
+  /// No description provided for @enginesDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download engines'**
+  String get enginesDownload;
+
+  /// Button; size is the download size, e.g. 210.0 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'Download engines ({size})'**
+  String enginesDownloadSize(String size);
+
+  /// No description provided for @enginesDownloadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get enginesDownloadAgain;
+
+  /// Progress while the engines download.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading engines… {percent}%'**
+  String enginesDownloadingPercent(String percent);
+
+  /// No description provided for @enginesInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing engines…'**
+  String get enginesInstalling;
+
+  /// No description provided for @enginesInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get enginesInstalled;
+
+  /// No description provided for @enginesIncludedWithApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Included with the app'**
+  String get enginesIncludedWithApp;
+
+  /// No description provided for @enginesNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed. Needed for Aniyomi, Mihon and CloudStream sources and some downloads.'**
+  String get enginesNotInstalled;
+
+  /// No description provided for @enginesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Engines installed'**
+  String get enginesReady;
 }
 
 class _AppLocalizationsDelegate

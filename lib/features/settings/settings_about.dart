@@ -1,7 +1,6 @@
 // About: version, updates, support and the developer credits.
 part of 'settings_screen.dart';
 
-
 // ---------------------------------------------------------------------------
 // About
 // ---------------------------------------------------------------------------
@@ -100,6 +99,9 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
                 // when one is already downloading, or says you're up to date.
                 onTap: () => maybeShowUpdateDialog(context, manual: true),
               ),
+              // The extension engines and FFmpeg: installed / included with
+              // the app / not installed / downloading, with Download (again).
+              const EnginesSettingsTile(),
               // No pre-release opt-in row: it controls APK updates and has no
               // desktop effect.
               SettingsTile(
