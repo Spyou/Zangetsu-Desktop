@@ -174,9 +174,7 @@ class DesktopExtensionRuntime {
     }
     if (_process != null && _port != null) return Future.value();
     _quietStart = quiet;
-    return _starting ??= _startAfterStop().whenComplete(
-      () => _starting = null,
-    );
+    return _starting ??= _startAfterStop().whenComplete(() => _starting = null);
   }
 
   /// Lets an idle shutdown's old process exit first, then starts.
@@ -555,10 +553,7 @@ class DesktopExtensionRuntime {
         return null;
       }
       // Hand the browser session to the engine for every host involved.
-      for (final request in verifiedSessionImports(
-        '${args['url']}',
-        session,
-      )) {
+      for (final request in verifiedSessionImports('${args['url']}', session)) {
         await invoke(kind, 'importCookies', request);
       }
       DesktopFlareSolverr.rememberVerifiedUrl('${session['url']}');
@@ -577,7 +572,11 @@ class DesktopExtensionRuntime {
 
   /// The engine part of [invoke]: starts the engine when needed, sends the
   /// action and records extension folders for later restarts.
-  Future<Object?> _invokeEngine(String kind, String method, Object? args) async {
+  Future<Object?> _invokeEngine(
+    String kind,
+    String method,
+    Object? args,
+  ) async {
     await ensureStarted();
     final Object? result;
     try {

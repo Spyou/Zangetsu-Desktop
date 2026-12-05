@@ -306,9 +306,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
   void _onSelectionChanged() {
     if (!mounted) return;
     setState(() {});
-    if (_selection.isActive &&
-        !_listFocus.hasFocus &&
-        !_filterFocus.hasFocus) {
+    if (_selection.isActive && !_listFocus.hasFocus && !_filterFocus.hasFocus) {
       _listFocus.requestFocus();
     } else if (!_selection.isActive && _listFocus.hasPrimaryFocus) {
       // Selection over: hand focus back to the page so its Enter/Space
@@ -523,8 +521,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
       final built = _mountedRows.keys;
       final down = target > built.reduce((a, b) => a > b ? a : b);
       final next =
-          (position.pixels +
-                  position.viewportDimension * 0.8 * (down ? 1 : -1))
+          (position.pixels + position.viewportDimension * 0.8 * (down ? 1 : -1))
               .clamp(position.minScrollExtent, position.maxScrollExtent);
       if (next == position.pixels) return; // already at the end
       position.jumpTo(next);
@@ -588,8 +585,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
   /// Row click on Windows: Ctrl/Shift (or any click while selecting) selects
   /// instead of opening the episode.
   void _openOrSelect(Episode ep, int fullIndex) {
-    if (widget.filmMeta == null &&
-        _selection.handleClick(ep.id, _orderedIds)) {
+    if (widget.filmMeta == null && _selection.handleClick(ep.id, _orderedIds)) {
       return;
     }
     widget.onOpen(fullIndex);
@@ -738,8 +734,12 @@ class _EpisodesTabState extends State<_EpisodesTab> {
       _filterCtrl.clear();
       _query = '';
       _highlightIndex =
-          local - episodeRangeSlice(rangeIndex, eps.length,
-              reversed: _reverseList).start;
+          local -
+          episodeRangeSlice(
+            rangeIndex,
+            eps.length,
+            reversed: _reverseList,
+          ).start;
     });
     _revealHighlight();
   }
@@ -752,12 +752,14 @@ class _EpisodesTabState extends State<_EpisodesTab> {
       if (saved.isNotEmpty) {
         return DesktopDownloadedEpisodes(
           records: saved,
-          onPlay: (i) => unawaited(launchDownloadedEpisode(
-            context,
-            saved[i],
-            episodes: episodesFromDownloads(saved),
-            startIndex: i,
-          )),
+          onPlay: (i) => unawaited(
+            launchDownloadedEpisode(
+              context,
+              saved[i],
+              episodes: episodesFromDownloads(saved),
+              startIndex: i,
+            ),
+          ),
         );
       }
       // Windows: "Chapters" for reading titles and the desktop chip.
@@ -789,9 +791,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     final slice = episodeRangeSlice(rangeIndex, total, reversed: _reverseList);
     // Windows filter (show-7): every match across all chunks, in the shown
     // order, with no range chips. Empty text keeps the chunked list.
-    final filtering =
-        widget.filmMeta == null &&
-        _query.trim().isNotEmpty;
+    final filtering = widget.filmMeta == null && _query.trim().isNotEmpty;
     final visible = filtering
         ? filterEpisodes(displayEps, _query)
         : displayEps.sublist(slice.start, slice.end);
@@ -805,7 +805,8 @@ class _EpisodesTabState extends State<_EpisodesTab> {
             final at = displayEps.indexOf(ep);
             return _reverseList ? total - at : at + 1;
           }
-        : (i, ep) => _reverseList ? total - slice.start - i : slice.start + i + 1;
+        : (i, ep) =>
+              _reverseList ? total - slice.start - i : slice.start + i + 1;
     // Shift ranges and Ctrl+A follow what is on screen right now.
     _orderedIds = [for (final e in visible) e.id];
     final selecting = _selection.isActive;
@@ -845,8 +846,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
                 onToggleView: _toggleView,
                 onJump: showRanges ? _jump : null,
                 isReading: widget.isReading,
-                onBulkDownload:
-                    widget.onDownloadMany != null
+                onBulkDownload: widget.onDownloadMany != null
                     ? () => _openBulkDownload(eps)
                     : null,
                 // Windows only: search box and the "Select" button beside it.
@@ -1546,41 +1546,41 @@ class _EpisodesHeader extends StatelessWidget {
         : DesktopShortcuts.describeAll(id);
     // Same size and corners as the other toolbar controls on its line.
     return EpisodeToolbarIconButton(
-        tooltip: l10n.more,
-        icon: Icons.more_vert_rounded,
-        onPressed: (buttonContext) => unawaited(
-          showDesktopContextMenu<void>(
-            buttonContext,
-            anchor: buttonContext,
-            items: [
-              if (onRefresh != null)
-                DesktopMenuItem(
-                  label: isReading ? l10n.refreshChapters : l10n.refreshEpisodes,
-                  icon: Icons.refresh_rounded,
-                  shortcut: keyHint('show.refreshEpisodes'),
-                  onTap: () {
-                    unawaited(onRefresh!());
-                    if (context.mounted) {
-                      showAppToast(
-                        context,
-                        isReading
-                            ? l10n.refreshingChapters
-                            : l10n.refreshingEpisodes,
-                      );
-                    }
-                  },
-                ),
+      tooltip: l10n.more,
+      icon: Icons.more_vert_rounded,
+      onPressed: (buttonContext) => unawaited(
+        showDesktopContextMenu<void>(
+          buttonContext,
+          anchor: buttonContext,
+          items: [
+            if (onRefresh != null)
               DesktopMenuItem(
-                label: l10n.reverseList,
-                icon: Icons.swap_vert_rounded,
-                checked: reverseList,
-                onTap: onToggleReverseList,
+                label: isReading ? l10n.refreshChapters : l10n.refreshEpisodes,
+                icon: Icons.refresh_rounded,
+                shortcut: keyHint('show.refreshEpisodes'),
+                onTap: () {
+                  unawaited(onRefresh!());
+                  if (context.mounted) {
+                    showAppToast(
+                      context,
+                      isReading
+                          ? l10n.refreshingChapters
+                          : l10n.refreshingEpisodes,
+                    );
+                  }
+                },
               ),
-              // "Select episodes" moved out of this menu to the "Select"
-              // button beside the search box.
-            ],
-          ),
+            DesktopMenuItem(
+              label: l10n.reverseList,
+              icon: Icons.swap_vert_rounded,
+              checked: reverseList,
+              onTap: onToggleReverseList,
+            ),
+            // "Select episodes" moved out of this menu to the "Select"
+            // button beside the search box.
+          ],
         ),
+      ),
     );
   }
 
@@ -1599,35 +1599,35 @@ class _EpisodesHeader extends StatelessWidget {
                       // The pill's own context, so the Windows dropdown opens
                       // right under it.
                       builder: (pillContext) => Material(
-                      color: AppColors.surface2,
-                      borderRadius: BorderRadius.circular(10),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => _openSheet(pillContext),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  context.l10n.seasonNumber(currentSeason),
-                                  style: AppText.headline,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                        color: AppColors.surface2,
+                        borderRadius: BorderRadius.circular(10),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => _openSheet(pillContext),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    context.l10n.seasonNumber(currentSeason),
+                                    style: AppText.headline,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: AppColors.textPrimary,
-                                size: 22,
-                              ),
-                            ],
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: AppColors.textPrimary,
+                                  size: 22,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     )
                   : Text(
                       movieLabel ??
@@ -1892,9 +1892,9 @@ class _WindowsRangeChipsDragState extends State<WindowsRangeChipsDrag> {
     return DesktopRowMouseDrag(
       controller: _controller,
       child: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(
-          dragDevices: const DesktopDragScrollBehavior().dragDevices,
-        ),
+        behavior: ScrollConfiguration.of(
+          context,
+        ).copyWith(dragDevices: const DesktopDragScrollBehavior().dragDevices),
         child: widget.builder(_controller),
       ),
     );
@@ -2139,12 +2139,7 @@ class _ChapterRow extends StatelessWidget {
       splashColor: AppColors.accentSoft,
       highlightColor: AppColors.surface,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          5,
-          16,
-          5,
-        ),
+        padding: EdgeInsets.fromLTRB(16, 5, 16, 5),
         child: Row(
           children: [
             SizedBox(
@@ -2415,12 +2410,10 @@ class _EpisodeRow extends StatelessWidget {
                                       httpHeaders: thumbHeaders,
                                       fit: BoxFit.cover,
                                       memCacheWidth: 320,
-                                      placeholder: (c, u) => ColoredBox(
-                                        color: AppColors.surface2,
-                                      ),
-                                      errorWidget: (c, u, e) => ColoredBox(
-                                        color: AppColors.surface2,
-                                      ),
+                                      placeholder: (c, u) =>
+                                          ColoredBox(color: AppColors.surface2),
+                                      errorWidget: (c, u, e) =>
+                                          ColoredBox(color: AppColors.surface2),
                                     )
                               : ColoredBox(color: AppColors.surface2),
                           if (isWatched)
@@ -2790,8 +2783,7 @@ class _EpisodeDownloadIcon extends StatelessWidget {
         // Windows (show-1): a finished tick opens Play offline / Show in
         // folder / Delete download / Download again instead of a new
         // source search.
-        final finished =
-            rec != null && s == DownloadStatus.done;
+        final finished = rec != null && s == DownloadStatus.done;
         return Builder(
           // Builder: the menu anchors to the tick itself.
           builder: (iconContext) => _glyph(
@@ -2885,7 +2877,9 @@ class _EpisodeDownloadIcon extends StatelessWidget {
     };
     final label = switch (status) {
       DownloadStatus.done =>
-        otherCut == null ? l10n.downloaded : l10n.desktopDownloadedCut(otherCut),
+        otherCut == null
+            ? l10n.downloaded
+            : l10n.desktopDownloadedCut(otherCut),
       DownloadStatus.downloading || DownloadStatus.paused => l10n.downloading,
       DownloadStatus.queued || DownloadStatus.resolving => l10n.downloading,
       DownloadStatus.unsupported => l10n.downloadUnsupported,

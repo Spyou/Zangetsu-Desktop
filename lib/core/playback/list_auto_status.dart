@@ -104,11 +104,7 @@ class ListAutoStatus {
       final n = e.number;
       if (n != null && (last == null || n > last)) last = n;
     }
-    _shows[item.url] = _ShowFacts(
-      item,
-      showFinished(detail),
-      last,
-    );
+    _shows[item.url] = _ShowFacts(item, showFinished(detail), last);
   }
 
   /// The player started an episode of the show at [showUrl].
@@ -177,7 +173,8 @@ class ListAutoStatus {
     double? episode,
   ) async {
     if (!_enabled || showUrl == null || showUrl.isEmpty) return;
-    if (!sl.isRegistered<MyListStore>() || !sl.isRegistered<ListStatusStore>()) {
+    if (!sl.isRegistered<MyListStore>() ||
+        !sl.isRegistered<ListStatusStore>()) {
       return;
     }
     try {
@@ -187,7 +184,8 @@ class ListAutoStatus {
       // Finishing an episode needs to know whether it was the finale. A show
       // opened straight from Continue Watching skipped the detail page, so
       // ask once (cached by the repository) and remember the answer.
-      if (event == ListAutoEvent.finished && facts == null &&
+      if (event == ListAutoEvent.finished &&
+          facts == null &&
           sl.isRegistered<CatalogueRepository>()) {
         final d = await sl<CatalogueRepository>()
             .detail(item.url, sourceId: item.sourceId)
@@ -230,19 +228,21 @@ class ListAutoStatus {
     unawaited(_trackers(item, status));
   }
 
-  Future<void> _trackers(MediaItem item, WatchStatus? status,
-      {bool remove = false}) =>
-      syncListStatusToTrackers(
-        item,
-        status,
-        item.malId,
-        item.tmdbId,
-        item.tmdbIsTv,
-        item.imdbId,
-        item.type == ProviderType.anime,
-        reading: _isReading(item),
-        remove: remove,
-      );
+  Future<void> _trackers(
+    MediaItem item,
+    WatchStatus? status, {
+    bool remove = false,
+  }) => syncListStatusToTrackers(
+    item,
+    status,
+    item.malId,
+    item.tmdbId,
+    item.tmdbIsTv,
+    item.imdbId,
+    item.type == ProviderType.anime,
+    reading: _isReading(item),
+    remove: remove,
+  );
 
   /// Puts the show back where it was before an automatic change.
   Future<void> _undo(MediaItem item, WatchStatus? before) async {
@@ -258,24 +258,31 @@ class ListAutoStatus {
     unawaited(_trackers(item, before));
   }
 
-  void _announce(MediaItem item,
-      {required WatchStatus? from, required WatchStatus to}) {
+  void _announce(
+    MediaItem item, {
+    required WatchStatus? from,
+    required WatchStatus to,
+  }) {
     final messenger = rootMessengerKey.currentState;
     if (messenger == null) return;
     final verb = from == null ? 'Added' : 'Moved';
-    messenger.showSnackBar(SnackBar(
-      key: const ValueKey('list-auto-status'),
-      content: Text('$verb "${item.title}" to '
-          '${labelFor(to, reading: _isReading(item))}'),
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 6),
-      // With an action this Flutter keeps the SnackBar up until it is tapped;
-      // the Undo notice must leave by itself after [duration].
-      persist: false,
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () => unawaited(_undo(item, from)),
+    messenger.showSnackBar(
+      SnackBar(
+        key: const ValueKey('list-auto-status'),
+        content: Text(
+          '$verb "${item.title}" to '
+          '${labelFor(to, reading: _isReading(item))}',
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+        // With an action this Flutter keeps the SnackBar up until it is tapped;
+        // the Undo notice must leave by itself after [duration].
+        persist: false,
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => unawaited(_undo(item, from)),
+        ),
       ),
-    ));
+    );
   }
 }
