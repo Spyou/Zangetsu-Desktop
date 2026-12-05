@@ -7062,4 +7062,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => 'Mesin ekstensi dan FFmpeg';
+
+  @override
+  String get enginesDownload => 'Unduh mesin';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return 'Unduh mesin ($size)';
+  }
+
+  @override
+  String get enginesDownloadAgain => 'Unduh lagi';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return 'Mengunduh mesin… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => 'Memasang mesin…';
+
+  @override
+  String get enginesInstalled => 'Terpasang';
+
+  @override
+  String get enginesIncludedWithApp => 'Disertakan dengan aplikasi';
+
+  @override
+  String get enginesNotInstalled =>
+      'Belum terpasang. Diperlukan untuk sumber Aniyomi, Mihon, dan CloudStream serta beberapa unduhan.';
+
+  @override
+  String get enginesReady => 'Mesin terpasang';
 }

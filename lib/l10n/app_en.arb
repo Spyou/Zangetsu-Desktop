@@ -4163,5 +4163,18 @@
 	"listIdlePauseUnit": "days without progress",
 	"@listIdlePauseUnit": {"description": "Unit after the day count, e.g. 15 days without progress."},
 	"listIdleDropUnit": "more days in Paused",
-	"@listIdleDropUnit": {"description": "Unit after the day count, e.g. 30 more days in Paused."}
+	"@listIdleDropUnit": {"description": "Unit after the day count, e.g. 30 more days in Paused."},
+	"enginesTitle": "Extension engines and FFmpeg",
+	"@enginesTitle": {"description": "Windows Settings > About row for the downloadable extension engine and FFmpeg."},
+	"enginesDownload": "Download engines",
+	"enginesDownloadSize": "Download engines ({size})",
+	"@enginesDownloadSize": {"description": "Button; size is the download size, e.g. 210.0 MB.", "placeholders": {"size": {"type": "String"}}},
+	"enginesDownloadAgain": "Download again",
+	"enginesDownloadingPercent": "Downloading engines… {percent}%",
+	"@enginesDownloadingPercent": {"description": "Progress while the engines download.", "placeholders": {"percent": {"type": "String"}}},
+	"enginesInstalling": "Installing engines…",
+	"enginesInstalled": "Installed",
+	"enginesIncludedWithApp": "Included with the app",
+	"enginesNotInstalled": "Not installed. Needed for Aniyomi, Mihon and CloudStream sources and some downloads.",
+	"enginesReady": "Engines installed"
 }

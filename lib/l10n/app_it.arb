@@ -2022,5 +2022,15 @@
 	"notificationDeleted": "Notifica eliminata",
 	"notificationsCleared": "Notifiche cancellate",
 	"clearAllNotificationsQuestion": "Cancellare tutte le notifiche?",
-	"clearAllNotificationsMessage": "Rimuove definitivamente tutte le notifiche da questo elenco. Le serie che segui restano."
+	"clearAllNotificationsMessage": "Rimuove definitivamente tutte le notifiche da questo elenco. Le serie che segui restano.",
+	"enginesTitle": "Motori delle estensioni e FFmpeg",
+	"enginesDownload": "Scarica i motori",
+	"enginesDownloadSize": "Scarica i motori ({size})",
+	"enginesDownloadAgain": "Scarica di nuovo",
+	"enginesDownloadingPercent": "Download dei motori… {percent}%",
+	"enginesInstalling": "Installazione dei motori…",
+	"enginesInstalled": "Installato",
+	"enginesIncludedWithApp": "Incluso nell'app",
+	"enginesNotInstalled": "Non installato. Serve per le fonti Aniyomi, Mihon e CloudStream e per alcuni download.",
+	"enginesReady": "Motori installati"
 }

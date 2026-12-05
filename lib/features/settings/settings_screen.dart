@@ -30,6 +30,8 @@ import '../backup/backup_screen.dart';
 // About → Check for updates uses the in-app Windows updater.
 import '../../core/update/windows_release.dart' show friendlyReleaseName, kWindowsAppTag;
 import '../update/update_dialog.dart' show maybeShowUpdateDialog;
+// About → the extension engines / FFmpeg status row with Download.
+import '../update/engines_download_widgets.dart' show EnginesSettingsTile;
 import 'discord_settings_screen.dart';
 import 'tracker_settings_screen.dart';
 import '../../core/metadata/streaming_providers.dart';

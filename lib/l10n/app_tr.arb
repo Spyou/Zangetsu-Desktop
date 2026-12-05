@@ -2139,5 +2139,15 @@
 	"notificationDeleted": "Bildirim silindi",
 	"notificationsCleared": "Bildirimler temizlendi",
 	"clearAllNotificationsQuestion": "Tüm bildirimler temizlensin mi?",
-	"clearAllNotificationsMessage": "Bu, bu listedeki tüm bildirimleri kalıcı olarak kaldırır. Abone olduğun diziler kalır."
+	"clearAllNotificationsMessage": "Bu, bu listedeki tüm bildirimleri kalıcı olarak kaldırır. Abone olduğun diziler kalır.",
+	"enginesTitle": "Eklenti motorları ve FFmpeg",
+	"enginesDownload": "Motorları indir",
+	"enginesDownloadSize": "Motorları indir ({size})",
+	"enginesDownloadAgain": "Yeniden indir",
+	"enginesDownloadingPercent": "Motorlar indiriliyor… %{percent}",
+	"enginesInstalling": "Motorlar kuruluyor…",
+	"enginesInstalled": "Kurulu",
+	"enginesIncludedWithApp": "Uygulamayla birlikte gelir",
+	"enginesNotInstalled": "Kurulu değil. Aniyomi, Mihon ve CloudStream kaynakları ile bazı indirmeler için gerekli.",
+	"enginesReady": "Motorlar kuruldu"
 }

@@ -2022,5 +2022,15 @@
 	"notificationDeleted": "已删除通知",
 	"notificationsCleared": "已清除通知",
 	"clearAllNotificationsQuestion": "清除所有通知？",
-	"clearAllNotificationsMessage": "这会将此列表中的所有通知永久移除。你订阅的节目会保留。"
+	"clearAllNotificationsMessage": "这会将此列表中的所有通知永久移除。你订阅的节目会保留。",
+	"enginesTitle": "扩展引擎和 FFmpeg",
+	"enginesDownload": "下载引擎",
+	"enginesDownloadSize": "下载引擎（{size}）",
+	"enginesDownloadAgain": "重新下载",
+	"enginesDownloadingPercent": "正在下载引擎… {percent}%",
+	"enginesInstalling": "正在安装引擎…",
+	"enginesInstalled": "已安装",
+	"enginesIncludedWithApp": "随应用附带",
+	"enginesNotInstalled": "未安装。Aniyomi、Mihon 和 CloudStream 来源及部分下载需要它。",
+	"enginesReady": "引擎已安装"
 }

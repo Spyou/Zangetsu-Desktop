@@ -7070,4 +7070,39 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => 'Motori delle estensioni e FFmpeg';
+
+  @override
+  String get enginesDownload => 'Scarica i motori';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return 'Scarica i motori ($size)';
+  }
+
+  @override
+  String get enginesDownloadAgain => 'Scarica di nuovo';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return 'Download dei motori… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => 'Installazione dei motori…';
+
+  @override
+  String get enginesInstalled => 'Installato';
+
+  @override
+  String get enginesIncludedWithApp => 'Incluso nell\'app';
+
+  @override
+  String get enginesNotInstalled =>
+      'Non installato. Serve per le fonti Aniyomi, Mihon e CloudStream e per alcuni download.';
+
+  @override
+  String get enginesReady => 'Motori installati';
 }

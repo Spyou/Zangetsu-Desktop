@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
+import '../desktop/desktop_engine_files.dart';
 import 'download_record.dart';
 import '../../l10n/l10n.dart';
 
@@ -163,14 +164,9 @@ class DesktopDownloadRecovery {
   /// Inspect existing local bytes with bundled FFprobe; forbid network inputs.
   /// Playability is checked, but a positive duration cannot prove full episodes.
   static Future<bool> inspectLocalVideo(String file) async {
-    final engine = File(
-      p.join(
-        File(Platform.resolvedExecutable).parent.path,
-        'engines',
-        'ffmpeg',
-        'ffprobe.exe',
-      ),
-    );
+    // The app's own ffprobe: bundled beside the app, or fetched by
+    // "Download engines".
+    final engine = File(DesktopEngineFiles.ffprobeExe);
     if (!await engine.exists()) return false;
     Process? process;
     try {

@@ -2140,5 +2140,15 @@
 	"notificationDeleted": "تم حذف الإشعار",
 	"notificationsCleared": "تم مسح الإشعارات",
 	"clearAllNotificationsQuestion": "مسح كل الإشعارات؟",
-	"clearAllNotificationsMessage": "يزيل هذا كل الإشعارات من هذه القائمة نهائيًا. تبقى العروض التي اشتركت فيها."
+	"clearAllNotificationsMessage": "يزيل هذا كل الإشعارات من هذه القائمة نهائيًا. تبقى العروض التي اشتركت فيها.",
+	"enginesTitle": "محركات الإضافات و FFmpeg",
+	"enginesDownload": "تنزيل المحركات",
+	"enginesDownloadSize": "تنزيل المحركات ({size})",
+	"enginesDownloadAgain": "التنزيل مرة أخرى",
+	"enginesDownloadingPercent": "جارٍ تنزيل المحركات… {percent}%",
+	"enginesInstalling": "جارٍ تثبيت المحركات…",
+	"enginesInstalled": "مثبّت",
+	"enginesIncludedWithApp": "مضمّن مع التطبيق",
+	"enginesNotInstalled": "غير مثبّت. مطلوب لمصادر Aniyomi وMihon وCloudStream وبعض التنزيلات.",
+	"enginesReady": "تم تثبيت المحركات"
 }
