@@ -172,3 +172,46 @@ Connected services logos
   MangaBaka site icon: https://mangabaka.org/images/maomao/96x96.png
   Discord symbol: https://discord.com/branding
   The marks belong to their respective owners and identify integrations.
+
+Windows desktop additions
+
+FFmpeg
+  https://ffmpeg.org (source: https://ffmpeg.org/download.html#get-sources)
+  Build: 9.0.2 "essentials" static Windows build from https://www.gyan.dev/ffmpeg/builds/
+  License: GPL-3.0 (built with --enable-gpl --enable-version3).
+  ffmpeg.exe and ffprobe.exe ship in engines/ffmpeg/ with their LICENSE.txt,
+  README.txt and BUILD-CONFIGURATION.txt, inside the app folder and in the
+  Zangetsu-engines.zip release download. Used for downloads, audio merging and
+  thumbnails.
+
+Eclipse Temurin (Java runtime)
+  https://adoptium.net (source: https://github.com/adoptium)
+  Version: Temurin 21.0.12.1+1 (OpenJDK 21)
+  License: GPL-2.0 with the Classpath Exception.
+  Ships in extension-engine/runtime/ (app folder and Zangetsu-engines.zip) to
+  run the Windows extension engine and the CloudStream engine.
+
+Miwayomi (modified)
+  https://github.com/miwayomi/miwayomi
+  License: Apache-2.0 (extension-engine/MIWAYOMI-LICENSE.txt).
+  The Windows extension engine (extension-engine/miwayomi-all.jar) is based on
+  Miwayomi, modified for Zangetsu: authenticated loopback API, native protocol
+  adapters, extension compatibility, source preferences and lifecycle
+  management. See extension-engine/NOTICE.txt.
+
+mpv / libmpv
+  https://mpv.io (source: https://github.com/mpv-player/mpv)
+  License: LGPL-2.1-or-later / GPL-2.0-or-later, depending on the build.
+  libmpv-2.dll is the video player, bundled through the media_kit package
+  (media_kit_libs_windows_video).
+
+Discord Social SDK
+  https://discord.com/developers/docs/discord-social-sdk/overview
+  License: Discord's terms for the Social SDK (assets/licenses/discord_social_sdk.txt).
+  discord_partner_sdk.dll ships in release builds for Discord status. It is not
+  committed to this repository; the app runs without it.
+
+Inno Setup
+  https://jrsoftware.org/isinfo.php
+  License: Inno Setup License (https://jrsoftware.org/files/is/license.txt).
+  The Windows installer (Zangetsu-PC-*-setup.exe) is built with Inno Setup.
