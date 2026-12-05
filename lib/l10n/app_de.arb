@@ -2032,5 +2032,9 @@
 	"enginesInstalled": "Installiert",
 	"enginesIncludedWithApp": "In der App enthalten",
 	"enginesNotInstalled": "Nicht installiert. Wird für Aniyomi-, Mihon- und CloudStream-Quellen und einige Downloads benötigt.",
-	"enginesReady": "Engines installiert"
+	"enginesReady": "Engines installiert",
+	"rateTitleQuestion": "{title} bewerten?",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "Du hast es beendet. Wähle eine Wertung von 1 bis 10, um sie in deinen verbundenen Trackern zu speichern.",
+	"ratingSaved": "Bewertung gespeichert"
 }

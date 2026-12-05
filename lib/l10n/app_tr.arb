@@ -2149,5 +2149,9 @@
 	"enginesInstalled": "Kurulu",
 	"enginesIncludedWithApp": "Uygulamayla birlikte gelir",
 	"enginesNotInstalled": "Kurulu değil. Aniyomi, Mihon ve CloudStream kaynakları ile bazı indirmeler için gerekli.",
-	"enginesReady": "Motorlar kuruldu"
+	"enginesReady": "Motorlar kuruldu",
+	"rateTitleQuestion": "{title} puanlansın mı?",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "Bitirdin. Bağlı takipçilerine kaydetmek için 1 ile 10 arasında bir puan seç.",
+	"ratingSaved": "Puan kaydedildi"
 }

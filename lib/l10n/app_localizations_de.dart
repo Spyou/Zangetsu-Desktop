@@ -7116,4 +7116,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enginesReady => 'Engines installiert';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '$title bewerten?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Du hast es beendet. Wähle eine Wertung von 1 bis 10, um sie in deinen verbundenen Trackern zu speichern.';
+
+  @override
+  String get ratingSaved => 'Bewertung gespeichert';
 }

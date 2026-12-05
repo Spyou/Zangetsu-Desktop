@@ -2032,5 +2032,9 @@
 	"enginesInstalled": "Installé",
 	"enginesIncludedWithApp": "Inclus avec l'app",
 	"enginesNotInstalled": "Non installé. Nécessaire pour les sources Aniyomi, Mihon et CloudStream et certains téléchargements.",
-	"enginesReady": "Moteurs installés"
+	"enginesReady": "Moteurs installés",
+	"rateTitleQuestion": "Noter {title} ?",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "Tu l'as terminé. Choisis une note de 1 à 10 pour l'enregistrer sur tes trackers connectés.",
+	"ratingSaved": "Note enregistrée"
 }

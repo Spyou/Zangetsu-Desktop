@@ -7117,4 +7117,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enginesReady => 'Moteurs installés';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return 'Noter $title ?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Tu l\'as terminé. Choisis une note de 1 à 10 pour l\'enregistrer sur tes trackers connectés.';
+
+  @override
+  String get ratingSaved => 'Note enregistrée';
 }

@@ -7010,4 +7010,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enginesReady => 'エンジンをインストールしました';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '$title を評価しますか？';
+  }
+
+  @override
+  String get rateTitleMessage => '見終わりました。1〜10 のスコアを選ぶと、連携中のトラッカーに保存されます。';
+
+  @override
+  String get ratingSaved => '評価を保存しました';
 }

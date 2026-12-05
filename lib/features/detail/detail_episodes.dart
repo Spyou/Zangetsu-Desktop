@@ -436,6 +436,10 @@ class _EpisodesTabState extends State<_EpisodesTab> {
         (a, b) => (b.number ?? -1) > (a.number ?? -1) ? b : a,
       );
       unawaited(host._scrobbleUpTo(top, detail));
+      // Select all + Mark watched on a finished show: every episode is now
+      // watched, so My List moves it to Completed like the trackers do.
+      // "Mark unwatched" leaves the list alone, as it always has.
+      unawaited(host._afterMarkedWatched(detail));
     }
     final n = picked.length;
     showAppToast(

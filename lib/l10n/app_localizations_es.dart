@@ -7111,4 +7111,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enginesReady => 'Motores instalados';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '¿Valorar $title?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Lo terminaste. Elige una puntuación del 1 al 10 para guardarla en tus rastreadores conectados.';
+
+  @override
+  String get ratingSaved => 'Valoración guardada';
 }

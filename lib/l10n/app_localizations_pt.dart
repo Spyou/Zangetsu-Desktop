@@ -7120,4 +7120,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enginesReady => 'Motores instalados';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return 'Avaliar $title?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Você terminou. Escolha uma nota de 1 a 10 para salvar nos seus rastreadores conectados.';
+
+  @override
+  String get ratingSaved => 'Avaliação salva';
 }

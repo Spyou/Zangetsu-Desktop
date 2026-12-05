@@ -11,6 +11,7 @@ import '../playback/category_store.dart';
 import '../playback/series_groups.dart';
 import '../../features/home/series_sheet.dart';
 import 'category_picker_sheet.dart';
+import 'completion_rate_prompt.dart';
 import '../../features/auth/auth_screens.dart' show requireLogin;
 import '../playback/my_list.dart';
 import '../repository/catalogue_repository.dart';
@@ -155,7 +156,7 @@ Future<void> showListStatusSheet(
     await myList.pushStatus(item); // sync the watch status to the cloud row
   }
   onChanged?.call();
-  syncListStatusToTrackers(
+  final statusSync = syncListStatusToTrackers(
     item,
     status,
     malId,
@@ -165,6 +166,26 @@ Future<void> showListStatusSheet(
     isAnime,
     reading: reading,
   );
+  // Set to Completed by hand (and it was not Completed already): ask once
+  // whether to rate it. The question waits for the status write above, so
+  // the score goes to an entry the trackers already have.
+  if (status == WatchStatus.completed && current != WatchStatus.completed) {
+    CompletionRatePrompt.instance.queue(
+      item.url,
+      item,
+      malId: malId,
+      tmdbId: tmdbId,
+      tmdbIsTv: tmdbIsTv,
+      imdbId: imdbId,
+    );
+    if (context.mounted) {
+      await CompletionRatePrompt.instance.showPending(
+        context,
+        item.url,
+        after: statusSync,
+      );
+    }
+  }
 }
 
 /// The sheet's "Remove from list": drops [item] from My List and its local
@@ -217,6 +238,61 @@ Future<void> syncListStatusToTrackers(
 }) async {
   final hub = sl<TrackerHub>();
   if (!hub.anyConnected) return;
+  final target = await resolveTrackerTarget(
+    item,
+    malId,
+    tmdbId,
+    tmdbIsTv,
+    imdbId,
+    isAnime,
+    reading: reading,
+  );
+  if (remove) {
+    await hub.removeFromList(
+      malId: target.malId,
+      title: target.title,
+      tmdbId: target.tmdbId,
+      tmdbIsTv: target.tmdbIsTv,
+      imdbId: target.imdbId,
+      kind: target.kind,
+    );
+  } else if (status != null) {
+    await hub.setStatus(
+      malId: target.malId,
+      title: target.title,
+      tmdbId: target.tmdbId,
+      tmdbIsTv: target.tmdbIsTv,
+      imdbId: target.imdbId,
+      status: status,
+      kind: target.kind,
+    );
+  }
+}
+
+/// The ids and kind the trackers know a title by, as used for every list
+/// write: the given ids first, then the ones the item carries, then (for a
+/// source title with none) the ones its detail page reports.
+typedef TrackerTarget = ({
+  int? malId,
+  String? title,
+  int? tmdbId,
+  bool tmdbIsTv,
+  String? imdbId,
+  MediaKind kind,
+});
+
+/// Works out the [TrackerTarget] for [item]. Shared by the status sync above
+/// and the "rate it?" prompt, so a score lands on the same tracker entry the
+/// status went to.
+Future<TrackerTarget> resolveTrackerTarget(
+  MediaItem item,
+  int? malId,
+  int? tmdbId,
+  bool tmdbIsTv,
+  String? imdbId,
+  bool isAnime, {
+  required bool reading,
+}) async {
   final fromItem = trackerIdsFromItem(item);
   var mal = malId ?? fromItem.malId;
   var tmdb = tmdbId ?? fromItem.tmdbId;
@@ -251,26 +327,14 @@ Future<void> syncListStatusToTrackers(
   // Movies/TV stay null: they resolve by tmdbId/imdbId, not a title search.
   final title = (isAnime || reading) ? item.title : null;
   final kind = reading ? MediaKind.manga : MediaKind.anime;
-  if (remove) {
-    await hub.removeFromList(
-      malId: mal,
-      title: title,
-      tmdbId: tmdb,
-      tmdbIsTv: isTv,
-      imdbId: imdb,
-      kind: kind,
-    );
-  } else if (status != null) {
-    await hub.setStatus(
-      malId: mal,
-      title: title,
-      tmdbId: tmdb,
-      tmdbIsTv: isTv,
-      imdbId: imdb,
-      status: status,
-      kind: kind,
-    );
-  }
+  return (
+    malId: mal,
+    title: title,
+    tmdbId: tmdb,
+    tmdbIsTv: isTv,
+    imdbId: imdb,
+    kind: kind,
+  );
 }
 
 /// "Add to your list" status picker. Pops a [WatchStatus], the remove sentinel,

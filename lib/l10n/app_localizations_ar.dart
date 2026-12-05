@@ -7154,4 +7154,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enginesReady => 'تم تثبيت المحركات';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return 'هل تريد تقييم $title؟';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'لقد أنهيته. اختر درجة من 1 إلى 10 لحفظها في أدوات التتبع المتصلة.';
+
+  @override
+  String get ratingSaved => 'تم حفظ التقييم';
 }

@@ -11988,6 +11988,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Engines installed'**
   String get enginesReady;
+
+  /// Title of the prompt shown after a show is completed, asking for a score.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {title}?'**
+  String rateTitleQuestion(String title);
+
+  /// No description provided for @rateTitleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished it. Pick a score from 1 to 10 to save it to your connected trackers.'**
+  String get rateTitleMessage;
+
+  /// No description provided for @ratingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating saved'**
+  String get ratingSaved;
 }
 
 class _AppLocalizationsDelegate

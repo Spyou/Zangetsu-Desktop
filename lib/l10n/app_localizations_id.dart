@@ -7097,4 +7097,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get enginesReady => 'Mesin terpasang';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return 'Beri nilai $title?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Kamu sudah selesai menontonnya. Pilih skor 1 sampai 10 untuk disimpan ke pelacak yang terhubung.';
+
+  @override
+  String get ratingSaved => 'Nilai disimpan';
 }
