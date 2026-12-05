@@ -2032,5 +2032,9 @@
 	"enginesInstalled": "インストール済み",
 	"enginesIncludedWithApp": "アプリに同梱",
 	"enginesNotInstalled": "未インストール。Aniyomi・Mihon・CloudStream のソースと一部のダウンロードに必要です。",
-	"enginesReady": "エンジンをインストールしました"
+	"enginesReady": "エンジンをインストールしました",
+	"rateTitleQuestion": "{title} を評価しますか？",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "見終わりました。1〜10 のスコアを選ぶと、連携中のトラッカーに保存されます。",
+	"ratingSaved": "評価を保存しました"
 }

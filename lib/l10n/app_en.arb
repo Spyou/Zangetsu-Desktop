@@ -4176,5 +4176,9 @@
 	"enginesInstalled": "Installed",
 	"enginesIncludedWithApp": "Included with the app",
 	"enginesNotInstalled": "Not installed. Needed for Aniyomi, Mihon and CloudStream sources and some downloads.",
-	"enginesReady": "Engines installed"
+	"enginesReady": "Engines installed",
+	"rateTitleQuestion": "Rate {title}?",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "You finished it. Pick a score from 1 to 10 to save it to your connected trackers.",
+	"ratingSaved": "Rating saved"
 }

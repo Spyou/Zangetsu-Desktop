@@ -6978,6 +6978,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enginesReady => '引擎已安装';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '给 $title 评分？';
+  }
+
+  @override
+  String get rateTitleMessage => '你已看完。选择 1 到 10 的评分，将保存到已连接的追踪服务。';
+
+  @override
+  String get ratingSaved => '评分已保存';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -10716,4 +10727,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get enginesReady => '引擎已安裝';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '為 $title 評分？';
+  }
+
+  @override
+  String get rateTitleMessage => '你已看完。選擇 1 到 10 的評分，將儲存到已連結的追蹤服務。';
+
+  @override
+  String get ratingSaved => '評分已儲存';
 }

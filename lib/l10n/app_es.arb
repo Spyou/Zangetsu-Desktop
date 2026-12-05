@@ -2032,5 +2032,9 @@
 	"enginesInstalled": "Instalado",
 	"enginesIncludedWithApp": "Incluido con la app",
 	"enginesNotInstalled": "No instalado. Necesario para las fuentes de Aniyomi, Mihon y CloudStream y algunas descargas.",
-	"enginesReady": "Motores instalados"
+	"enginesReady": "Motores instalados",
+	"rateTitleQuestion": "¿Valorar {title}?",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "Lo terminaste. Elige una puntuación del 1 al 10 para guardarla en tus rastreadores conectados.",
+	"ratingSaved": "Valoración guardada"
 }

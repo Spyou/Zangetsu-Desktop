@@ -2032,5 +2032,9 @@
 	"enginesInstalled": "已安裝",
 	"enginesIncludedWithApp": "隨應用程式附帶",
 	"enginesNotInstalled": "未安裝。Aniyomi、Mihon 和 CloudStream 來源及部分下載需要它。",
-	"enginesReady": "引擎已安裝"
+	"enginesReady": "引擎已安裝",
+	"rateTitleQuestion": "為 {title} 評分？",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "你已看完。選擇 1 到 10 的評分，將儲存到已連結的追蹤服務。",
+	"ratingSaved": "評分已儲存"
 }

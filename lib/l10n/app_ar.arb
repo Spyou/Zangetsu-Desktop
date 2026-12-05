@@ -2150,5 +2150,9 @@
 	"enginesInstalled": "مثبّت",
 	"enginesIncludedWithApp": "مضمّن مع التطبيق",
 	"enginesNotInstalled": "غير مثبّت. مطلوب لمصادر Aniyomi وMihon وCloudStream وبعض التنزيلات.",
-	"enginesReady": "تم تثبيت المحركات"
+	"enginesReady": "تم تثبيت المحركات",
+	"rateTitleQuestion": "هل تريد تقييم {title}؟",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "لقد أنهيته. اختر درجة من 1 إلى 10 لحفظها في أدوات التتبع المتصلة.",
+	"ratingSaved": "تم حفظ التقييم"
 }

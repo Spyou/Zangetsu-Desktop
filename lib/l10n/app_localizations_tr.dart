@@ -7093,4 +7093,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get enginesReady => 'Motorlar kuruldu';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '$title puanlansın mı?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Bitirdin. Bağlı takipçilerine kaydetmek için 1 ile 10 arasında bir puan seç.';
+
+  @override
+  String get ratingSaved => 'Puan kaydedildi';
 }

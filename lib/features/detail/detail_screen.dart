@@ -137,6 +137,9 @@ import '../../core/ui/route_observer.dart';
 import '../../core/ui/states.dart';
 import '../player/player_screen.dart';
 import '../player/episode_player_route.dart';
+import '../player/in_app_mini_player.dart' show dockedPlayer;
+import '../../core/playback/list_auto_status.dart';
+import '../../core/ui/completion_rate_prompt.dart';
 import '../reader/manga_reader_screen.dart';
 import '../reader/novel_reader_screen.dart';
 import '../trailer/trailer_screen.dart';
@@ -1964,6 +1967,55 @@ class _DetailViewState extends State<_DetailView>
     );
   }
 
+  /// Whether [e] counts as watched (read, for chapters) on this page. The
+  /// exact rule the row's tick and the episode menu use: the local mark, or
+  /// the tracker's progress on a single-season show, unless the episode was
+  /// marked unwatched by hand.
+  bool _episodeDone(MediaDetail detail, Episode e) {
+    final reading =
+        detail.type == ProviderType.novel || detail.type == ProviderType.manga;
+    if (reading) {
+      // Same key pairing as the chapter list: the real source, keyed by id.
+      final readSource = detail.sourceId.isNotEmpty
+          ? detail.sourceId
+          : widget.item.sourceId;
+      return sl<ReadStore>().finished(readSource, widget.item.id, e.id);
+    }
+    return episodeShowsWatched(
+      mark: sl<ResumeStore>().get(widget.item.sourceId, widget.item.url, e.id),
+      episodeNumber: e.number?.toInt(),
+      trackerProgress: _trackerProgress,
+      hasMultipleSeasons: seasonsOf(detail.episodes).length > 1,
+    );
+  }
+
+  /// Runs after episodes were marked watched by hand (episode menu, "Mark
+  /// above as watched", or the selection bar). Once every episode of a
+  /// finished show is watched, My List moves it to Completed, just as the
+  /// trackers do when their progress reaches the last episode, and then the
+  /// page asks once whether to rate it.
+  Future<void> _afterMarkedWatched(MediaDetail detail) async {
+    final allWatched = everyEpisodeWatched<Episode>(
+      detail.episodes,
+      // Copies of the same episode or chapter (two scanlation groups, say)
+      // count once; episodes with no number count on their own.
+      keyOf: (e) => e.number == null ? 'id:${e.id}' : '${e.season}:${e.number}',
+      watched: (e) => _episodeDone(detail, e),
+    );
+    final completed = await ListAutoStatus.instance.onMarkedWatched(
+      widget.item,
+      detail,
+      everyEpisodeWatched: allWatched,
+    );
+    if (!completed || !mounted) return;
+    // The list button on this page shows the new status.
+    setState(() {
+      _status = _listStatus.statusOf(widget.item);
+      _inMyList = _status != null || _myList.contains(widget.item);
+    });
+    await CompletionRatePrompt.instance.showPending(context, widget.item.url);
+  }
+
   /// Open the source picker for this title from the empty episode list.
   ///
   /// A source that has gone quiet leaves a catalogue title with no episodes
@@ -2517,6 +2569,9 @@ class _DetailViewState extends State<_DetailView>
         // Fire-and-forget: _scrobbleUpTo touches no context/setState, and
         // TrackerHub._fan already swallows per-tracker errors.
         if (nowWatched) unawaited(_scrobbleUpTo(ep, detail));
+        // Marking the last unwatched episode completes the show on My List.
+        // Unmarking leaves the list alone, as it always has.
+        if (nowWatched) unawaited(_afterMarkedWatched(detail));
         showAppToast(
           context,
           isReading
@@ -2558,6 +2613,8 @@ class _DetailViewState extends State<_DetailView>
         // saved, so paint it now and let the tracker write finish behind.
         setState(() {});
         unawaited(_scrobbleUpTo(ep, detail));
+        // Every episode watched now: complete the show on My List too.
+        unawaited(_afterMarkedWatched(detail));
         showAppToast(
           context,
           isReading
@@ -3068,7 +3125,22 @@ class _DetailViewState extends State<_DetailView>
   /// different path; changing that is a separate job and not worth risking
   /// here.
   void _refreshAfterReading(Object? _) {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      // Finishing the finale in the player or reader may have moved the show
+      // to Completed (ListAutoStatus); show the list status as it is now.
+      _status = _listStatus.statusOf(widget.item);
+      _inMyList = _status != null || _myList.contains(widget.item);
+    });
+    // That completion lined up a "rate it?" question; ask it now that the
+    // player or reader is closed. Waits while the video still plays in the
+    // mini player or the floating card, so the question never covers it.
+    if (dockedPlayer.value == null &&
+        !DesktopFloatingPlayer.instance.isActive) {
+      unawaited(
+        CompletionRatePrompt.instance.showPending(context, widget.item.url),
+      );
+    }
   }
 
   Future<void> _openReader(

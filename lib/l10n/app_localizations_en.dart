@@ -7079,4 +7079,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enginesReady => 'Engines installed';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return 'Rate $title?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'You finished it. Pick a score from 1 to 10 to save it to your connected trackers.';
+
+  @override
+  String get ratingSaved => 'Rating saved';
 }
