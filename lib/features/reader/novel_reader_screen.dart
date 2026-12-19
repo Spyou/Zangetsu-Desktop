@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../../core/playback/list_auto_status.dart';
 // defaultTargetPlatform: picks the compact Windows bar layout.
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
@@ -21,8 +22,14 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/tracker/tracker.dart';
 import '../../core/tracker/tracker_hub.dart';
+import '../tts/novel_speech_text.dart';
+import '../tts/system_tts.dart';
+import '../tts/tts_cubit.dart';
+import '../tts/tts_view.dart';
 import 'novel_paginator.dart';
+import 'paper_turn_pager.dart';
 import 'reader_chrome.dart';
+import 'reader_comments.dart';
 import 'desktop_reader_input.dart';
 import 'desktop_page_scroller.dart';
 import 'package:flutter/services.dart';
@@ -51,7 +58,11 @@ class NovelReaderScreen extends StatefulWidget {
     this.malId,
     this.resolveChapters = false,
     this.peek = false,
+    this.createTts = SystemTts.instance,
   });
+
+  /// Opens the read-aloud voice output; tests pass a fake.
+  final Future<SystemTts> Function() createTts;
 
   final String sourceId;
   final String showId;
@@ -111,6 +122,16 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
   // retained field for the same reason.
   int _lastScrollPermille = 0;
 
+  // Read aloud: the voice output, its state, and the listening screen.
+  SystemTts? _voice;
+  TtsCubit? _tts;
+  StreamSubscription<TtsState>? _ttsSubscription;
+  bool _startingTts = false;
+  bool _cancelledTtsStart = false;
+  bool _listening = false;
+  String? _ttsChapterId;
+  TtsState? _previousSpeech;
+
   // Paged (book) mode state — only used when `prefs.novelPaginated` is true.
   // The scroll path above is left completely untouched so the default reader
   // stays byte-for-byte today's behavior. `_paginationKey` fingerprints the
@@ -159,6 +180,11 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
 
   @override
   void dispose() {
+    final cubit = _tts;
+    unawaited(_ttsSubscription?.cancel());
+    if (cubit != null) {
+      unawaited(cubit.close().whenComplete(() => _voice?.detach(cubit)));
+    }
     _flushProgress(); // reader close: don't lose the last-read position
     _autoScroll.dispose();
     restoreReaderComfort();
@@ -220,14 +246,196 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
         _text = text;
         _loading = false;
       });
-      _restoreScrollPosition();
+      if (_listening) {
+        // Listening carries on into the chapter it just moved to.
+        final cubit = _tts!;
+        final shouldPlay = cubit.state.continueChapter;
+        final loaded = await _loadSpeech(text, index: 0);
+        if (loaded && mounted && _chapter.id == chapterId && shouldPlay) {
+          await cubit.play();
+        }
+      } else {
+        _restoreScrollPosition();
+      }
     } catch (_) {
       if (!mounted || _chapter.id != chapterId) return;
+      if (_listening) unawaited(_tts?.stop());
       setState(() {
         _error = "Couldn't load this chapter.";
         _loading = false;
       });
     }
+  }
+
+  /// Opens the listening screen and starts reading the chapter aloud from the
+  /// sentence it was left on.
+  Future<void> _startListening() async {
+    final text = _text;
+    if (text == null || _startingTts) return;
+    _autoScroll.stop();
+    _lastScrollPermille = _currentPermille();
+    setState(() {
+      _startingTts = true;
+      _cancelledTtsStart = false;
+    });
+    try {
+      // Paint the listening screen before a Piper voice starts up.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || _cancelledTtsStart || !identical(text, _text)) return;
+      final voice = _voice ??= await widget.createTts();
+      if (!mounted || _cancelledTtsStart || !identical(text, _text)) return;
+      final cubit = _tts ??= TtsCubit(voice);
+      _ttsSubscription ??= cubit.stream.listen(_onSpeechChanged);
+      await voice.attach(cubit);
+      // The saved voice; falls back to the Windows voice if it can't start.
+      await voice.useVoice(sl<ReaderPrefs>().novelVoice);
+      if (!mounted || _cancelledTtsStart || !identical(text, _text)) return;
+      final saved = sl<ReadStore>().sentenceIndex(
+        widget.sourceId,
+        widget.showId,
+        _chapter.id,
+      );
+      if (await _loadSpeech(text, index: saved ?? 0) &&
+          mounted &&
+          !_cancelledTtsStart) {
+        await cubit.play();
+      }
+    } catch (_) {
+      if (mounted && !_cancelledTtsStart) {
+        _showListenMessage(context.l10n.ttsVoiceFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _startingTts = false);
+        if (!_listening && !_cancelledTtsStart) _restoreScrollPosition();
+      }
+    }
+  }
+
+  /// Back to the page: stops speaking and returns to where the text was.
+  void _leaveListening() {
+    if (_listening) _flushProgress();
+    setState(() {
+      _cancelledTtsStart = _startingTts;
+      _listening = false;
+    });
+    unawaited(_tts?.stop());
+    _restoreScrollPosition();
+  }
+
+  /// Splits [text] into sentences and hands them to the voice, starting at
+  /// sentence [index]. False when there is nothing to read or it was
+  /// cancelled meanwhile.
+  Future<bool> _loadSpeech(ChapterText text, {required int index}) async {
+    final cubit = _tts!;
+    final chapter = _chapter;
+    final paragraphs = novelSpeechParagraphs(
+      text.html,
+      names: sl<ReaderPrefs>().novelPronunciations,
+    );
+    if (paragraphs.isEmpty) {
+      await cubit.stop();
+      if (mounted) _showListenMessage(context.l10n.ttsNoText);
+      return false;
+    }
+    _ttsChapterId = null;
+    _previousSpeech = null;
+    await cubit.load(paragraphs, index: index);
+    if (!mounted ||
+        (_startingTts && _cancelledTtsStart) ||
+        !identical(_text, text) ||
+        cubit.state.stopped) {
+      return false;
+    }
+    setState(() {
+      _ttsChapterId = chapter.id;
+      _listening = true;
+    });
+    return true;
+  }
+
+  /// A short note at the bottom of the reader.
+  void _showListenMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Follows the voice: saves the sentence reached, and moves on to the next
+  /// chapter when this one is finished.
+  void _onSpeechChanged(TtsState state) {
+    if (!mounted || !_listening) return;
+    if (state.stopped) {
+      setState(() => _listening = false);
+      _restoreScrollPosition();
+      return;
+    }
+    if (_ttsChapterId != _chapter.id || _text == null) return;
+    final previous = _previousSpeech;
+    _previousSpeech = state;
+    if (state.continueChapter && previous?.continueChapter != true) {
+      final next = _nextIndex;
+      if (next != null) {
+        _goToChapter(next); // This flushes progress for the completed chapter.
+        return;
+      }
+      unawaited(_tts?.pause());
+    }
+    if (state.index != previous?.index ||
+        state.completed != previous?.completed ||
+        state.playing != previous?.playing) {
+      _saveProgress(flush: !state.playing);
+    }
+  }
+
+  /// Saves new name pronunciations and reloads the chapter's speech.
+  Future<void> _changePronunciations(Map<String, String> names) async {
+    final cubit = _tts!;
+    final text = _text;
+    if (text == null) return;
+    final wasPlaying = cubit.state.playing;
+    await sl<ReaderPrefs>().setNovelPronunciations(names);
+    if (!mounted || !_listening || !identical(text, _text)) return;
+    final loaded = await _loadSpeech(text, index: cubit.state.index);
+    if (loaded && mounted && wasPlaying) await cubit.play();
+  }
+
+  /// Keys on the listening screen: Space plays or pauses, Left/Right step a
+  /// sentence, Escape goes back to the page.
+  KeyEventResult _listeningKey(KeyEvent event) {
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) {
+      if (event is KeyDownEvent) _leaveListening();
+      return KeyEventResult.handled;
+    }
+    final cubit = _tts;
+    if (cubit == null) return KeyEventResult.ignored;
+    // A held key repeats the sentence steps but never the play toggle.
+    if (event is! KeyDownEvent && key == LogicalKeyboardKey.space) {
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.space) {
+      unawaited(cubit.state.playing ? cubit.pause() : cubit.play());
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft) {
+      unawaited(cubit.previous());
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowRight) {
+      unawaited(cubit.next());
+      return KeyEventResult.handled;
+    }
+    // Page and scroll keys have no page to move while listening.
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.pageUp ||
+        key == LogicalKeyboardKey.pageDown ||
+        key == LogicalKeyboardKey.home ||
+        key == LogicalKeyboardKey.end) {
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   /// Jumps to the chapter's saved scroll permille once the fresh content has
@@ -376,13 +584,20 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     if (widget.peek) return; // just looking — leave saved progress alone
     if (_text == null) return; // nothing loaded for this chapter yet
     final ep = _chapter;
-    final permille = _currentPermille();
+    // While listening, progress is the sentence being read aloud.
+    final speech = _listening && _ttsChapterId == ep.id ? _tts : null;
+    final permille = speech == null
+        ? _currentPermille()
+        : speech.state.completed
+        ? 1000
+        : (speech.state.index / speech.sentenceCount * 1000).floor();
     sl<ReadStore>().save(
       widget.sourceId,
       widget.showId,
       ep.id,
       pos: permille,
       total: 1000,
+      sentenceIndex: speech?.state.index,
     );
     sl<ReadHistory>().save(
       ReadEntry(
@@ -513,7 +728,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
 
   /// Logical page order is independent of the text's visual direction.
   void _desktopPage(bool forward) {
-    if (!_pageController.hasClients || _loading) return;
+    if (!_pageController.hasClients || _loading || _listening) return;
     // reader-6 A: "next" on the end page (or on the last page when there is
     // no end page) carries on into the next chapter.
     if (forward && _nextIndex != null) {
@@ -523,24 +738,29 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
         return;
       }
     }
+    // A paper turn needs longer than a slide for the fold to read as one.
+    final paper = _paperTurn;
+    final duration = Duration(milliseconds: paper ? 420 : 140);
+    final curve = paper ? Curves.easeInOut : Curves.easeOut;
     if (forward) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOut,
-      );
+      _pageController.nextPage(duration: duration, curve: curve);
     } else {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOut,
-      );
+      _pageController.previousPage(duration: duration, curve: curve);
     }
   }
+
+  /// Paginated pages turn with a paper fold, unless the setting is off or
+  /// the system asks for reduced motion.
+  bool get _paperTurn =>
+      sl<ReaderPrefs>().novelPaperPageTurn &&
+      !MediaQuery.disableAnimationsOf(context);
 
   /// Windows keys handled ahead of DesktopReaderInput: Space (Shift+Space
   /// back) pages or glides a screenful, Home/End jump to the chapter's start
   /// or end (first/last page in paged mode). Everything else falls through
   /// unchanged.
   KeyEventResult _desktopKey(KeyEvent event) {
+    if (_listening || _startingTts) return _listeningKey(event);
     if (_loading || _text == null) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final paged = sl<ReaderPrefs>().novelPaginated;
@@ -597,6 +817,8 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
   void _desktopPageClick(Offset local, Size size) {
     final prefs = sl<ReaderPrefs>();
     if (!prefs.novelPaginated || !prefs.clickToTurn || _loading) return;
+    // The listening screen has its own controls; the page is not shown.
+    if (_listening || _startingTts) return;
     // That click only cleared a selection.
     if (_selectionAtDown) return;
     if (size.width <= 0 || size.height <= 0) return;
@@ -621,9 +843,16 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
   Widget build(BuildContext context) {
     final prefs = sl<ReaderPrefs>();
     final theme = _readerTheme(prefs.theme);
-    return Scaffold(
-      backgroundColor: _dimmedBg(theme, prefs.novelBgOpacity),
-      body: DesktopReaderInput(
+    final listening = _listening || (_startingTts && !_cancelledTtsStart);
+    // Back while listening returns to the page instead of leaving the reader.
+    return PopScope(
+      canPop: !listening,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && listening) _leaveListening();
+      },
+      child: Scaffold(
+        backgroundColor: _dimmedBg(theme, prefs.novelBgOpacity),
+        body: DesktopReaderInput(
               key: _inputKey,
               direction: !prefs.novelPaginated
                   ? 'vertical'
@@ -659,6 +888,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                 ),
               ),
             ),
+      ),
     );
   }
 
@@ -668,7 +898,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     ReaderPrefs prefs, {
     bool? topVisible,
     bool? bottomVisible,
-  }) => Stack(
+  }) => _listening || (_startingTts && !_cancelledTtsStart)
+      ? _buildListeningStack(theme, prefs)
+      : Stack(
     children: [
       Positioned.fill(
         child: GestureDetector(
@@ -710,6 +942,62 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
       _buildBottomBar(visible: bottomVisible),
     ],
   );
+
+  /// The listening screen: the chapter as sentences with the one being read
+  /// highlighted, the player controls under it, and the top bar kept in view.
+  Widget _buildListeningStack(_ReaderTheme theme, ReaderPrefs prefs) => Stack(
+    children: [
+      Positioned.fill(
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 16 + kReaderPillHeight),
+            child: _buildListeningBody(theme, prefs),
+          ),
+        ),
+      ),
+      _buildTopBar(visible: true),
+    ],
+  );
+
+  /// The sentences and controls, or a spinner while the voice starts.
+  Widget _buildListeningBody(_ReaderTheme theme, ReaderPrefs prefs) {
+    final chapterText = _text;
+    if (chapterText == null || _ttsChapterId != _chapter.id) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: theme.text.withValues(alpha: 0.6)),
+            if (_startingTts) ...[
+              const SizedBox(height: 16),
+              Text(
+                context.l10n.ttsStartingVoice,
+                style: TextStyle(color: theme.text),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+    return TtsView(
+      textDirection: resolveNovelDirection(prefs, chapterText.html),
+      key: ValueKey(_ttsChapterId),
+      cubit: _tts!,
+      voice: _voice,
+      names: prefs.novelPronunciations,
+      onNamesChanged: _changePronunciations,
+      style: TextStyle(
+        fontFamily: novelFontFamily(prefs.fontFamily),
+        fontFamilyFallback: novelFontFallback(prefs.fontFamily),
+        fontSize: prefs.fontSize,
+        height: prefs.lineHeight,
+        letterSpacing: prefs.letterSpacing,
+        wordSpacing: prefs.wordSpacing,
+        color: theme.text,
+      ),
+    );
+  }
 
   /// Display name for a neighbouring chapter, for the pull indicator.
   String? _chapterLabel(int? i) {
@@ -925,12 +1213,15 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
             _ensurePaginated(text.html, base, pageSize);
             final pages = _pages;
             final endPage = _hasEndPage;
+            final paperTurn = _paperTurn;
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) => _dispatchTap(d.globalPosition),
               child: _selectable(
-                PageView.builder(
+                PaperTurnPager(
                   controller: _pageController,
+                  enabled: paperTurn,
+                  pageCount: pages.length,
                   itemCount: pages.isEmpty
                       ? 1
                       : pages.length + (endPage ? 1 : 0),
@@ -940,7 +1231,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                     if (endPage && index == pages.length) {
                       return _novelEndPage(theme);
                     }
-                    return Padding(
+                    final page = Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: prefs.marginWidth,
                         vertical: 32,
@@ -955,6 +1246,14 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                         ),
                       ),
                     );
+                    // The folding sheet needs the page colour behind its
+                    // text, or the curl shows the next page through it.
+                    return paperTurn
+                        ? ColoredBox(
+                            color: _dimmedBg(theme, prefs.novelBgOpacity),
+                            child: page,
+                          )
+                        : page;
                   },
                 ),
               ),
@@ -1194,6 +1493,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
 
   Widget _buildTopBar({bool? visible}) {
     final show = visible ?? _chromeVisible;
+    final listening = _listening || (_startingTts && !_cancelledTtsStart);
     // IgnorePointer, not the old `if (_chromeVisible) build it at all` — the
     // bar is always in the tree so AnimatedOpacity has something to fade,
     // but that means it'd otherwise sit invisible on top of the page
@@ -1220,8 +1520,12 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                 children: [
                   ReaderPillIconButton(
                     icon: Icons.arrow_back_rounded,
-                    tooltip: context.l10n.back,
-                    onTap: () => Navigator.of(context).maybePop(),
+                    tooltip: listening
+                        ? context.l10n.ttsBackToReading
+                        : context.l10n.back,
+                    onTap: listening
+                        ? _leaveListening
+                        : () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(width: 9),
                   Flexible(
@@ -1232,6 +1536,24 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                           ' / ${chapterCountLabel(_chapters)}',
                       onTap: _openChapterSheet,
                     ),
+                  ),
+                  if (supportsNovelTts && (_text != null || _listening)) ...[
+                    const SizedBox(width: 9),
+                    ReaderPillIconButton(
+                      icon: listening
+                          ? Icons.headphones_rounded
+                          : Icons.headphones_outlined,
+                      tooltip: listening
+                          ? context.l10n.ttsBackToReading
+                          : context.l10n.ttsListen,
+                      onTap: listening ? _leaveListening : _startListening,
+                    ),
+                  ],
+                  const SizedBox(width: 9),
+                  ReaderPillIconButton(
+                    icon: CupertinoIcons.chat_bubble_2,
+                    tooltip: context.l10n.watchComments,
+                    onTap: _openComments,
                   ),
                   const SizedBox(width: 9),
                   ReaderPillIconButton(
@@ -1270,6 +1592,17 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     }
     if (_chromeVisible) setState(() => _chromeVisible = false);
   }
+
+  /// Comments for the chapter being read, in a sheet over the reader.
+  void _openComments() => showReaderComments(
+    context,
+    title: widget.showTitle,
+    malId: widget.malId,
+    novel: true,
+    chapterNumber: _index >= 0 && _index < _chapters.length
+        ? _chapters[_index].number
+        : null,
+  );
 
   void _openAutoScrollSheet() {
     final prefs = sl<ReaderPrefs>();
@@ -1716,6 +2049,17 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                               }),
                             ),
                           ),
+                          if (prefs.novelPaginated)
+                            readerSheetRow(
+                              icon: Icons.auto_stories_outlined,
+                              label: context.l10n.paperPageTurn,
+                              trailing: Switch(
+                                value: prefs.novelPaperPageTurn,
+                                activeThumbColor: AppColors.accent,
+                                onChanged: (v) =>
+                                    apply(() => prefs.setNovelPaperPageTurn(v)),
+                              ),
+                            ),
                         ]),
                         readerSheetSection(context.l10n.theme),
                         readerSheetGroup([

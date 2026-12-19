@@ -10,6 +10,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/reading/reader_image_budget.dart';
@@ -61,6 +62,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/tracker/tracker.dart';
 import '../../core/tracker/tracker_hub.dart';
 import 'reader_chrome.dart';
+import 'reader_comments.dart';
 import 'desktop_chapter_list_panel.dart';
 import 'desktop_reader_input.dart';
 import 'desktop_page_scroller.dart';
@@ -71,6 +73,7 @@ import '../../l10n/l10n.dart';
 import 'reader_pull_chapter.dart';
 import 'manga_page_translation_settings_sheet.dart';
 import 'manga_translation_floating_control.dart';
+import 'paper_turn_pager.dart';
 
 /// Image reader for manga chapters — the paged/webtoon counterpart of
 /// [package:watch_app/features/reader/novel_reader_screen.dart]'s text
@@ -1940,6 +1943,7 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
           showUrl: widget.showUrl,
         ),
         title: widget.showTitle,
+        malId: widget.malId,
         cover: widget.cover,
         chapterId: ep.id,
         chapterNumber: ep.number,
@@ -2341,17 +2345,15 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
     }
     // Read by the arriving page's DesktopPageScroller as it is built.
     _desktopArrivedBackward = !forward;
+    // A paper turn needs longer than a slide for the fold to read as one.
+    final paper = _paperTurn;
+    final duration = Duration(milliseconds: paper ? 420 : 140);
+    final curve = paper ? Curves.easeInOut : Curves.easeOut;
     final Future<void> turn;
     if (forward) {
-      turn = _pageController.nextPage(
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOut,
-      );
+      turn = _pageController.nextPage(duration: duration, curve: curve);
     } else {
-      turn = _pageController.previousPage(
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOut,
-      );
+      turn = _pageController.previousPage(duration: duration, curve: curve);
     }
     // Only the page this step arrives at may open at its bottom.
     // Cleared after the frame that lays the arriving page out: a short turn
@@ -3044,18 +3046,29 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
     final extra = _hasTransitionPage ? 1 : 0;
     if (spreads == null) {
       return _pagedGestureLayer(
-        PageView.builder(
-          key: const ValueKey('manga-pageview'),
+        PaperTurnPager(
+          pageViewKey: const ValueKey('manga-pageview'),
           controller: _pageController,
+          enabled: _paperTurn,
           reverse: direction == 'rtl',
           physics: _lockPagedScroll ? const _PagedPinchLockPhysics() : null,
+          pageCount: pages.length,
           itemCount: pages.length + extra,
           onPageChanged: _onPageChanged,
-          itemBuilder: (context, index) => index >= pages.length
-              ? _chapterEndPage()
-              : _desktopOverflow
-              ? _desktopPagedSlot(index, [index], pages)
-              : _pagedItem(pages[index], index),
+          itemBuilder: (context, index) {
+            final item = index >= pages.length
+                ? _chapterEndPage()
+                : _desktopOverflow
+                ? _desktopPagedSlot(index, [index], pages)
+                : _pagedItem(pages[index], index);
+            // A folding sheet needs a solid back, or the margins beside the
+            // artwork curl as see-through gaps.
+            if (!_paperTurn) return item;
+            return ColoredBox(
+              color: readerBgColor(sl<ReaderPrefs>().mangaBackground),
+              child: item,
+            );
+          },
         ),
       );
     }
@@ -3077,6 +3090,13 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
       ),
     );
   }
+
+  /// Paper turns are on for single-page paged reading, unless the system asks
+  /// for reduced motion.
+  bool get _paperTurn =>
+      sl<ReaderPrefs>().paperPageTurn &&
+      _activeSpreads() == null &&
+      !MediaQuery.disableAnimationsOf(context);
 
   /// Windows with Width, Smart or Original fit: pages are laid out at their
   /// real size inside a scroll view instead of being squeezed into the window.
@@ -4668,6 +4688,12 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
                   ),
                   const SizedBox(width: 9),
                   ReaderPillIconButton(
+                    icon: CupertinoIcons.chat_bubble_2,
+                    tooltip: context.l10n.watchComments,
+                    onTap: _openComments,
+                  ),
+                  const SizedBox(width: 9),
+                  ReaderPillIconButton(
                     key: _menuButtonKey,
                     icon: Icons.more_vert_rounded,
                     tooltip: context.l10n.readerSettings,
@@ -4864,6 +4890,21 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
       );
     }
     if (_chromeVisible) setState(() => _chromeVisible = false);
+  }
+
+  /// Comments for the chapter on screen. In continuous mode that can be the
+  /// next chapter already scrolling in, so ask the page strip, not [_index].
+  void _openComments() {
+    final idx = _slotAt(_pageIndexVN.value)?.chapterIdx ?? _index;
+    showReaderComments(
+      context,
+      title: widget.showTitle,
+      malId: widget.malId,
+      novel: false,
+      chapterNumber: idx >= 0 && idx < _chapters.length
+          ? _chapters[idx].number
+          : null,
+    );
   }
 
   void _openAutoScrollSheet() {
@@ -5411,6 +5452,16 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
                                 );
                                 _syncControllersAfterDirectionChange();
                               }),
+                            ),
+                          ),
+                          readerSheetRow(
+                            icon: Icons.auto_stories_outlined,
+                            label: context.l10n.paperPageTurn,
+                            trailing: Switch(
+                              value: prefs.paperPageTurn,
+                              activeThumbColor: AppColors.accent,
+                              onChanged: (v) =>
+                                  apply(() => prefs.setPaperPageTurn(v)),
                             ),
                           ),
                           readerSheetRow(
