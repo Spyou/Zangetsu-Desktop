@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cue/cue.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -145,6 +146,13 @@ import '../reader/novel_reader_screen.dart';
 import '../trailer/trailer_screen.dart';
 import 'cubit/detail_cubit.dart';
 import 'wrong_title_sheet.dart';
+import '../../core/profiles/viewer_profile.dart';
+import '../comments/comment_counts.dart';
+import '../comments/comment_imdb.dart';
+import '../comments/comment_mangabaka.dart';
+import '../comments/comments_api.dart';
+import '../comments/comments_subject.dart';
+import '../comments/comments_tab.dart';
 import 'desktop_detail_actions.dart';
 import '../../core/download/downloaded_show_details.dart';
 // Windows desktop helpers: right-click menus, confirm dialogs, Explorer
@@ -936,13 +944,28 @@ class _DetailViewState extends State<_DetailView>
             _pullFrom * (1 - Curves.easeOutCubic.transform(_pullBack.value));
       });
 
+  /// Comment totals per episode, shown as badges on the episode rows.
+  final CommentCounts _commentCounts = CommentCounts();
+
+  /// The IMDb id already looked up for the comments thread, if any.
+  String? _commentImdbAsked;
+
+  /// The TMDB title found for the IMDb id, when the title has no TMDB id.
+  ({int id, bool isTv})? _commentImdbTmdb;
+
+  /// Manga/novel with no MAL id: the title already looked up on MangaBaka.
+  String? _commentMbAsked;
+
+  /// The MangaBaka series matched for this exact title.
+  MangabakaMatch? _commentMb;
+
   late final ScrollController _scrollController = ScrollController()
     ..addListener(_onScroll);
 
-  // Episodes / Cast / Relations / Details. Downloaded mode has only
-  // Episodes + Details (no Cast / Relations).
+  // Episodes / Cast / Relations / Details / Comments. Downloaded mode has only
+  // Episodes + Details (no Cast / Relations / Comments).
   late final TabController _tabController = TabController(
-    length: _fromDownloads ? 2 : 4,
+    length: _fromDownloads ? 2 : 5,
     vsync: this,
   );
 
@@ -1352,6 +1375,7 @@ class _DetailViewState extends State<_DetailView>
     ThemeController.revision.removeListener(_onThemeRevision);
     _tint.dispose();
     _batchEpisodesLive.dispose();
+    _commentCounts.dispose();
     _tabController.dispose();
     // R1: stop offering this scope to the focus repair.
     DesktopFocusRepair.unregister(_pageKeysFocus);
@@ -1393,7 +1417,8 @@ class _DetailViewState extends State<_DetailView>
       return KeyEventResult.handled;
     }
     // Ctrl+1..4: Episodes / More like this / Cast / Details tabs.
-    for (var i = 1; i <= _tabController.length; i++) {
+    // The Comments tab (5th) has no shortcut of its own.
+    for (var i = 1; i <= _tabController.length && i <= 4; i++) {
       if (DesktopShortcuts.matches('show.tab$i', event)) {
         _revealTab(i - 1);
         return KeyEventResult.handled;
@@ -2419,6 +2444,9 @@ class _DetailViewState extends State<_DetailView>
                       ? context.l10n.external
                       : prefs.externalPlayerLabel)),
       isWatched: markedDone(ep),
+      chapterBookmarked: detail.type == ProviderType.manga
+          ? read.isBookmarked(readSource, readShowId, ep.id)
+          : null,
       tracksToServices: hub.anyConnected,
       // Metadata titles only, and only when there is something to survey: a
       // source-backed title already IS one source, and a row that opens an
@@ -2434,6 +2462,14 @@ class _DetailViewState extends State<_DetailView>
     if (action == null || !mounted) return;
 
     switch (action) {
+      case EpisodeAction.toggleBookmark:
+        await read.setBookmarked(
+          readSource,
+          readShowId,
+          ep.id,
+          bookmarked: !read.isBookmarked(readSource, readShowId, ep.id),
+        );
+        if (mounted) setState(() {});
       // ── Windows menu rows ─────────────────────────────────────────────────
       case EpisodeAction.play:
         // Exactly what a click on the row does (downloaded show page: the
@@ -4873,17 +4909,66 @@ class _DetailViewState extends State<_DetailView>
                 Tab(text: context.l10n.relations),
               ],
               Tab(text: context.l10n.details),
+              if (!_fromDownloads) Tab(text: context.l10n.watchComments),
             ],
           ),
           tint: ThemeController.adaptiveColour ? _tint : null,
         ),
       ),
     ];
+    final ownTmdb = detail.tmdbId ?? item.tmdbId;
+    final imdb = detail.imdbId ?? item.imdbId;
+    if (ownTmdb == null &&
+        (detail.malId ?? item.malId) == null &&
+        imdb != null &&
+        _commentImdbAsked != imdb) {
+      _commentImdbAsked = imdb;
+      tmdbForImdb(imdb).then((r) {
+        if (mounted && r != null) setState(() => _commentImdbTmdb = r);
+      });
+    }
+    final viaImdb = ownTmdb == null ? _commentImdbTmdb : null;
+    final ownMal = detail.malId ?? item.malId;
+    if (isReading &&
+        ownMal == null &&
+        _commentMbAsked != detail.title &&
+        sl<AuthCubit>().state.isLoggedIn) {
+      final asked = _commentMbAsked = detail.title;
+      _commentMb = null;
+      mangabakaForTitle(asked, novel: detail.type == ProviderType.novel).then((
+        r,
+      ) {
+        if (mounted && r != null && _commentMbAsked == asked) {
+          setState(() => _commentMb = r);
+        }
+      });
+    }
+    final viaMb = isReading && ownMal == null && _commentMbAsked == detail.title
+        ? _commentMb
+        : null;
+    final commentTarget = CommentTarget(
+      type: detail.type,
+      malId: ownMal ?? viaMb?.malId,
+      mangabakaId: viaMb?.id,
+      tmdbId: ownTmdb ?? viaImdb?.id,
+      isFilm: viaImdb != null ? !viaImdb.isTv : detail.isFilm,
+    );
+    if (!_fromDownloads &&
+        commentTarget.showKey != null &&
+        sl<AuthCubit>().state.isLoggedIn) {
+      _commentCounts.load(sl<CommentsApi>(), commentTarget.showKey!);
+    }
+
     final contentTabs = TabBarView(
       controller: _tabController,
       children: [
         // ── Episodes ──────────────────────────────────────────────────────
         _EpisodesTab(
+          commentCounts: _commentCounts,
+          commentKeyOf: commentTarget.showKey == null
+              ? null
+              : (e) =>
+                    commentTarget.subject(number: e.number, season: e.season),
           category: category,
           // Windows: an empty list falls back to this show's downloads.
           downloadedFallback: offlineSaved,
@@ -4940,6 +5025,7 @@ class _DetailViewState extends State<_DetailView>
               ? _switchSource
               : null,
           isReading: isReading,
+          canBookmarkChapters: detail.type == ProviderType.manga,
           filmMeta: _filmMeta(detail),
           filmTitle: detail.title,
           // B1: the ticks use the same any-cut lookup (and MAL id) as the
@@ -4982,6 +5068,22 @@ class _DetailViewState extends State<_DetailView>
           description: cleanSynopsis(detail.description),
           detail: detail,
         ),
+        // ── Comments ───────────────────────────────────────────────────────
+        if (!_fromDownloads)
+          CommentsTab(
+            key: ValueKey('comments-${commentTarget.showKey}'),
+            target: commentTarget,
+            episodes: [
+              for (final e in eps) (number: e.number, season: e.season),
+            ],
+            // Open on the episode they're up to, not always the first.
+            initialNumber: eps.isEmpty
+                ? null
+                : eps[resumeIdx.clamp(0, eps.length - 1)].number,
+            profileId: sl<ViewerProfileStore>().activeProfile.id,
+            isKids: sl<ViewerProfileStore>().activeProfile.isKids,
+            signedIn: sl<AuthCubit>().state.isLoggedIn,
+          ),
       ],
     );
     return LayoutBuilder(

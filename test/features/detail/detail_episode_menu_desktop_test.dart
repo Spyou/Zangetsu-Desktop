@@ -90,6 +90,33 @@ void main() {
         'Open in browser',
       ]);
     });
+
+    test('a manga chapter offers Bookmark chapter before the marking rows', () {
+      final items = episodeDesktopMenuItems(
+        isWatched: false,
+        reading: true,
+        chapterBookmarked: false,
+      );
+      expect(_labels(items), [
+        'Bookmark chapter',
+        'Mark as read',
+        'Mark this and all above as read',
+      ]);
+      expect(
+        items.firstWhere((i) => i.label == 'Bookmark chapter').value,
+        EpisodeAction.toggleBookmark,
+      );
+    });
+
+    test('a bookmarked chapter offers Remove chapter bookmark', () {
+      final items = episodeDesktopMenuItems(
+        isWatched: false,
+        reading: true,
+        chapterBookmarked: true,
+      );
+      expect(_labels(items), contains('Remove chapter bookmark'));
+      expect(_labels(items), isNot(contains('Bookmark chapter')));
+    });
   });
 
   testWidgets('Windows opens a context menu and returns the picked action', (
