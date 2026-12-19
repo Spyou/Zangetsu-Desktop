@@ -45,16 +45,24 @@ void main() {
     },
   };
 
-  test('appearance off keeps ordinary settings only', () {
+  test('appearance off keeps ordinary settings and the source choices', () {
     final out = settingsForWindowsRestore(
       phoneSettings,
       includeAppearance: false,
     );
     expect(
       out.keys,
-      unorderedEquals(['app_prefs', 'playback_prefs', 'zmode_matches']),
+      unorderedEquals([
+        'app_prefs',
+        'playback_prefs',
+        'zmode_matches',
+        'zmode_source',
+      ]),
     );
-    expect(out['app_prefs'], {'onboarded': true});
+    // Zangetsu Mode's source and the active source decide what plays, so a
+    // phone backup restored with Appearance unticked still brings them.
+    expect(out['zmode_source'], {'video': 'anikoto'});
+    expect(out['app_prefs'], {'active_source': 'x', 'onboarded': true});
     expect(out['playback_prefs'], {'defaultSpeed': 1.5});
     expect(out['zmode_matches'], phoneSettings['zmode_matches']);
   });
@@ -97,5 +105,36 @@ void main() {
       'playback_prefs': {'tvSeekSeconds': 15, 'keepScreenOn': false},
     }, includeAppearance: false);
     expect(out['playback_prefs'], {'tvSeekSeconds': 15, 'keepScreenOn': false});
+  });
+
+  test('a Windows backup keeps its look out of the settings bundle', () {
+    // The phone applies every key of the settings bundle, so the PC's theme,
+    // tabs and home rows go beside it and only Windows reads them back.
+    final settings = <String, dynamic>{
+      'theme_prefs': {'accent': 1},
+      'nav_prefs': {
+        'tabs': ['home'],
+      },
+      'zmode_source': {'video': 'anikoto'},
+      'app_prefs': {'homeBannerStyle': 'cinema', 'active_source': 'x'},
+    };
+    final split = splitAppearanceSettings(settings);
+    expect(split.shared, {
+      'zmode_source': {'video': 'anikoto'},
+      'app_prefs': {'active_source': 'x'},
+    });
+    expect(split.appearance, {
+      'theme_prefs': {'accent': 1},
+      'nav_prefs': {
+        'tabs': ['home'],
+      },
+      'app_prefs': {'homeBannerStyle': 'cinema'},
+    });
+    final back = withWindowsAppearance(split.shared, {
+      kWindowsAppearanceKey: split.appearance,
+    });
+    expect(back, settings);
+    // A phone backup has no such key and is left as it is.
+    expect(withWindowsAppearance(split.shared, const {}), split.shared);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart';
 
 import '../stremio/stremio_backup.dart';
 
@@ -67,20 +68,28 @@ class BackupService {
     if (bundles.contains(BackupBundle.library)) {
       out[BackupBundle.library] = _library.build();
     }
+    Map<String, dynamic>? appearance;
     if (bundles.contains(BackupBundle.settings)) {
-      out[BackupBundle.settings] = _settings.build();
+      // The PC's look (theme, font, tabs, home rows) goes beside the
+      // bundle, so a phone restoring this backup keeps its own look.
+      final split = splitAppearanceSettings(_settings.build());
+      out[BackupBundle.settings] = split.shared;
+      if (split.appearance.isNotEmpty) appearance = split.appearance;
     }
     if (bundles.contains(BackupBundle.notifications) &&
         _notifications != null) {
       out[BackupBundle.notifications] = _notifications.build();
     }
-    return wrapPayload(
-      out,
-      createdAtIso: _now().toUtc().toIso8601String(),
-      // Records the device type so a restore can tell a PC backup from a
-      // phone one. This app only runs on Windows, so it is always set.
-      device: kBackupDeviceWindows,
-    );
+    return {
+      ...wrapPayload(
+        out,
+        createdAtIso: _now().toUtc().toIso8601String(),
+        // Records the device type so a restore can tell a PC backup from a
+        // phone one. This app only runs on Windows, so it is always set.
+        device: kBackupDeviceWindows,
+      ),
+      kWindowsAppearanceKey: ?appearance,
+    };
   }
 
   Future<Map<String, dynamic>> buildProtected(
@@ -89,6 +98,9 @@ class BackupService {
     bool forFile = false,
   }) async {
     final payload = build(bundles);
+    if (bundles.contains(BackupBundle.sources)) {
+      await _addCarriedSourceParts(payload['bundles']['sources'] as Map);
+    }
     if (bundles.contains(BackupBundle.sources) && _stremio != null) {
       final envelope = await _stremio().encode(
         password: password,
@@ -132,6 +144,7 @@ class BackupService {
       if (d == null) continue;
       switch (b) {
         case BackupBundle.sources:
+          await _keepCarriedSourceParts(d);
           failures.addAll(await _sources.merge(d));
           if (addonConfiguration != null) {
             try {
@@ -174,7 +187,7 @@ class BackupService {
   ///
   /// Settings never take phone-only values (Android player options and the
   /// like), and appearance settings (theme, font, poster style, home rows,
-  /// tabs, active source, preferred source) only when [includeAppearance].
+  /// tabs) only when [includeAppearance]. The source choices always restore.
   Future<RestoreReport> restoreStaged(
     Map<String, dynamic> payload,
     Set<BackupBundle> bundles, {
@@ -212,6 +225,7 @@ class BackupService {
       if (d == null) continue;
       switch (b) {
         case BackupBundle.sources:
+          await _keepCarriedSourceParts(d);
           failures.addAll(await _sources.mergeWithoutInstalls(d));
           if (addonConfiguration != null) {
             try {
@@ -251,6 +265,53 @@ class BackupService {
       failures: failures,
       deferredSources: deferred,
     );
+  }
+
+  /// Sources-bundle parts that only the phone app uses (its JS scraper
+  /// plugins and their saved passwords). Windows can't use them, but keeps
+  /// them from the last restore and writes them into its own backups, so a
+  /// phone that restores a PC backup gets them back.
+  static const Set<String> kCarriedSourceParts = {'nuvioState', 'nuvioSecrets'};
+
+  /// Hive box holding the parts in [kCarriedSourceParts].
+  static const String carriedBox = 'backup_carried_parts';
+
+  /// The [carriedBox], opened on first use; null while Hive is not set up
+  /// (no app box open yet, as in unit tests).
+  Future<Box<dynamic>?> _carried() async {
+    if (Hive.isBoxOpen(carriedBox)) return Hive.box(carriedBox);
+    if (!Hive.isBoxOpen('app_prefs')) return null;
+    return Hive.openBox(carriedBox);
+  }
+
+  /// Saves the [kCarriedSourceParts] found in a restored sources bundle.
+  Future<void> _keepCarriedSourceParts(Map<String, dynamic> sources) async {
+    final parts = {
+      for (final k in kCarriedSourceParts)
+        if (sources[k] != null) k: sources[k],
+    };
+    if (parts.isEmpty) return;
+    try {
+      final box = await _carried();
+      if (box == null) return;
+      await box.putAll(parts);
+    } catch (e) {
+      debugPrint('[backup] could not keep phone-only source parts: $e');
+    }
+  }
+
+  /// Adds the kept [kCarriedSourceParts] to a sources bundle being backed up.
+  Future<void> _addCarriedSourceParts(Map sources) async {
+    try {
+      final box = await _carried();
+      if (box == null) return;
+      for (final k in kCarriedSourceParts) {
+        final v = box.get(k);
+        if (v != null && !sources.containsKey(k)) sources[k] = v;
+      }
+    } catch (_) {
+      // Optional extra: never fail a backup over it.
+    }
   }
 
   /// Windows: the extension installs left by [restoreStaged], looked up in

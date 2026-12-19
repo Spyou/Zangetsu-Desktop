@@ -20,6 +20,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestClient;
 import 'package:zangetsu_source_bridge/zangetsu_source_bridge.dart';
 
+import '../debrid/torbox_instant_service.dart';
+import '../debrid/torbox_prefs.dart';
 import '../announce/announcement.dart';
 import '../backup/backup_cloud.dart';
 import '../logging/log_report_service.dart';
@@ -52,6 +54,7 @@ import '../profiles/viewer_profile.dart';
 import '../profiles/profile_lock_store.dart';
 import '../profiles/profile_lock_remote.dart';
 import '../profiles/synced_profile_lock_store.dart';
+import '../profiles/profile_local_data.dart';
 import '../profiles/profile_avatar_uploader.dart';
 import '../search/title_suggestion_service.dart';
 import '../ui/animation_prefs.dart';
@@ -59,6 +62,9 @@ import '../ui/detail_prefs.dart';
 import '../playback/parental_guide_service.dart';
 import '../playback/skip_service.dart';
 import '../playback/resume_store.dart';
+import '../anilist/anilist_api.dart';
+import '../stats/activity_log.dart';
+import '../stats/genre_cache.dart';
 import '../reading/read_history.dart';
 import '../reading/read_store.dart';
 import '../reading/reader_overrides.dart';
@@ -147,6 +153,10 @@ import '../../features/home/lists_hub_models.dart';
 import '../../features/watch_together/watch_room_service.dart';
 import '../../features/watch_together/watch_together_controller.dart';
 import '../supabase/supabase_service.dart';
+import '../../features/comments/admin_panel.dart';
+import '../../features/comments/comments_api.dart';
+import '../../features/comments/comments_cubit.dart';
+import '../../features/comments/moderation.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -284,6 +294,30 @@ Future<void> initDependencies({
   );
   unawaited(reloadPins());
 
+  sl.registerLazySingleton<CommentsApi>(
+    () => PostgrestCommentsApi(
+      vpsClient,
+      cloudAccessToken,
+      refreshToken: _refreshCloudToken,
+    ),
+  );
+  sl.registerLazySingleton<ModerationApi>(
+    () => PostgrestModerationApi(
+      vpsClient,
+      cloudAccessToken,
+      refreshToken: _refreshCloudToken,
+    ),
+  );
+  sl.registerLazySingleton<AdminApi>(
+    () => PostgrestAdminApi(
+      vpsClient,
+      cloudAccessToken,
+      refreshToken: _refreshCloudToken,
+    ),
+  );
+  sl.registerLazySingleton<CommentsAccountCubit>(
+    () => CommentsAccountCubit(sl<CommentsApi>()),
+  );
   sl.registerSingleton<ProfileLockStore>(
     SyncedProfileLockStore(
       remote: PostgrestProfileLockRemote(vpsClient, cloudAccessToken),
@@ -297,6 +331,7 @@ Future<void> initDependencies({
         }
       },
       isolateGuestData: () => sl<ViewerProfileStore>().isolateGuestData(),
+      hasLocalData: profileHasLocalData,
     ),
   );
   String currentProfileId() => sl<ViewerProfileStore>().dataProfileId;
@@ -311,13 +346,25 @@ Future<void> initDependencies({
     profileSources.profileChanged,
   );
 
+  await StatsActivityLog.init();
+  await StatsGenreCache.init();
+  sl.registerSingleton<StatsActivityLog>(
+    StatsActivityLog(currentProfileId: currentProfileId),
+  );
   await ResumeStore.init();
   sl.registerSingleton<ResumeStore>(
-    ResumeStore(currentProfileId: currentProfileId),
+    ResumeStore(
+      currentProfileId: currentProfileId,
+      onEpisodeFinished: (d) =>
+          sl<StatsActivityLog>().record(episode: true, ms: d.inMilliseconds),
+    ),
   );
   await ReadStore.init();
   sl.registerSingleton<ReadStore>(
-    ReadStore(currentProfileId: currentProfileId),
+    ReadStore(
+      currentProfileId: currentProfileId,
+      onChapterFinished: () => sl<StatsActivityLog>().record(episode: false),
+    ),
   );
   await WatchHistory.init();
   sl.registerSingleton<WatchHistory>(
@@ -577,6 +624,12 @@ Future<void> initDependencies({
   // movie/TV). Keys off the malId/tmdbId the providers already expose.
   // Pass the AniList token (lazily — AniListService is registered below) so the
   // enrichment's searches authenticate; AniList now 403s anonymous API calls.
+  sl.registerSingleton<StatsGenreCache>(
+    StatsGenreCache(
+      AniListApi(dio, () => sl<AniListService>().store.token),
+      dio,
+    ),
+  );
   sl.registerSingleton<MetadataEnrichment>(
     MetadataEnrichment(dio, () => sl<AniListService>().store.token),
   );
@@ -823,7 +876,7 @@ Future<void> initDependencies({
         mangayomi: mangayomiManager,
       ),
       LibraryBackup(),
-      SettingsBackup(),
+      SettingsBackup(currentUserId: currentUserId),
       notifications: NotificationsBackup(
         subscriptions: () => sl<SubscriptionStore>(),
         announcements: () => sl<AnnouncementStore>(),
@@ -856,52 +909,11 @@ Future<void> initDependencies({
   // legacy `bundled://` entries left by older installs, then load the
   // repo-installed providers persisted from previous launches.
   await registry.purgeBundled();
-  // Load repo-installed JS providers into the runtime. Bounded so a provider
-  // whose JS HANGS (flutter_js can deadlock) can't trap the splash — the
-  // reported "stuck on the splash for minutes":
-  //   • per-entry cap → one bad source is skipped, never fatal to the rest;
-  //   • total cap → if the whole step is still running (e.g. a runtime
-  //     deadlock), boot NOW and let the rest finish in the BACKGROUND, then
-  //     restore the saved active source + refresh Home so their content shows
-  //     without a relaunch.
-  // Normal boots load in ~1-2s, well under both caps, so this is a no-op there.
-  void onProviderLoadFinished() {
-    void apply() {
-      if (sl.isRegistered<ActiveSourceCubit>()) {
-        sl<ActiveSourceCubit>().reapplySaved(
-          (id) => manager.installedIds.contains(id),
-        );
-      }
-      if (sl.isRegistered<HomeCubit>() &&
-          sl.isRegistered<SourceRepository>() &&
-          sl<SourceRepository>().hasSource(sl<ActiveSourceCubit>().state)) {
-        sl<HomeCubit>().load();
-      }
-    }
-
-    apply();
-  }
-
-  Future<void> loadProviders() async {
-    final providerLoad = registry.loadAll(
-      perEntryTimeout: const Duration(seconds: 6),
-    );
-    providerLoad.whenComplete(onProviderLoadFinished);
-    await providerLoad.timeout(
-      const Duration(seconds: 8),
-      onTimeout: () {
-        debugPrint(
-          '[boot] provider load exceeded 8s — booting now; '
-          'remaining providers finish in the background',
-        );
-        return const <String>[];
-      },
-    );
-  }
-
-  // Load every enabled provider during splash.
-  onProgress?.call('loading enabled JavaScript sources');
-  await loadProviders();
+  // JS providers are NOT loaded here: the splash used to wait up to 8 s for
+  // them. Home opens first and WatchApp warms them up in the background
+  // (the saved source first); a source opened before then loads on demand
+  // via ProviderRegistry.ensureRuntimeLoaded.
+  onProgress?.call('applying source settings');
 
   // Push every saved per-provider settings row into the runtime so the
   // first provider call sees the user's choices. Strip the repoUrl prefix
@@ -1075,21 +1087,22 @@ Future<void> initDependencies({
 
   // Global cubit so any widget can read/write the active source id and
   // descendants can react via BlocBuilder/BlocListener. Persists the pick to a
-  // Hive box and restores it on launch, validated against the providers that
-  // actually loaded (so a removed/disabled source falls back to allanime).
+  // Hive box and restores it on launch, validated against the installed
+  // sources (so a removed/disabled source falls back to allanime).
   await ActiveSourceCubit.init();
   onProgress?.call('restoring content mode');
   sl.registerSingleton<ActiveSourceCubit>(
     ActiveSourceCubit(
       box: Hive.box(ActiveSourceCubit.boxName),
-      // Valid ids = JS providers + LNReader novel sources (both load on the
-      // boot path — lnrManager.installedSources is synchronous). CloudStream,
-      // Aniyomi and Mihon load off the boot path, so a saved `cs:`/`ani:`/
-      // `mihon:` active source is restored a moment later via reapplySaved
-      // rather than being in this initial set. lnr had neither, so a saved
-      // novel source fell back to allanime on every restart — include it here.
+      // Valid ids = enabled installed JS providers (their JS loads after Home
+      // opens, or on demand, so a saved pick must not fall back while it is
+      // still loading) + LNReader novel sources (lnrManager.installedSources
+      // is synchronous). CloudStream, Aniyomi and Mihon load off the boot
+      // path, so a saved `cs:`/`ani:`/`mihon:` active source is restored a
+      // moment later via reapplySaved rather than being in this initial set.
       valid: {
-        ...manager.installedIds,
+        for (final entry in registry.getAllInstalled())
+          if (entry.enabled) entry.name,
         ...csManager.all.map((p) => p.sourceId),
         ...lnrManager.installedSources.map((s) => s.id),
         ...mangayomiManager.all.map((p) => p.sourceId),
@@ -1105,9 +1118,19 @@ Future<void> initDependencies({
     await ContentModeCubit.create(sl<ActiveSourceCubit>()),
   );
 
+  final torboxPrefs = TorboxPrefs(
+    await openBoxSafely<dynamic>(TorboxPrefs.boxName),
+  );
+  await torboxPrefs.load();
+  sl.registerLazySingleton<TorboxInstantService>(
+    () => TorboxInstantService(torboxPrefs),
+  );
+
   // Configured addon URLs stay in secure storage on this device.
   final stremioManager = StremioManager(
     profiles: sl.isRegistered<ProfileSources>() ? sl<ProfileSources>() : null,
+    // Plain-http addons (home server, LAN) are allowed, same as http streams.
+    allowHttp: true,
   );
   await stremioManager.init();
   await stremioManager.ensureDefaultMetadata();
@@ -1143,7 +1166,9 @@ Future<void> initDependencies({
         .map((state) => state.isLoggedIn ? state.user?.id : null),
   );
   sl.registerSingleton<StremioHomeCache>(StremioHomeCache());
-  sl.registerSingleton<StremioProvider>(StremioProvider(stremioManager));
+  sl.registerSingleton<StremioProvider>(
+    StremioProvider(stremioManager, torbox: () => sl<TorboxInstantService>()),
+  );
 
   sl.registerSingleton<SourceRepository>(
     SourceRepository(
@@ -1295,4 +1320,10 @@ Future<Map<String, String>> _desktopSessionHeaders(Uri url) async {
     if (match.cookie.isNotEmpty) 'Cookie': match.cookie,
     if (match.ua != null && match.ua!.isNotEmpty) 'User-Agent': match.ua!,
   };
+}
+
+/// A fresh access token for the signed-in account (null if the session is gone).
+Future<String?> _refreshCloudToken() async {
+  final res = await sl<SupabaseService>().client.auth.refreshSession();
+  return res.session?.accessToken;
 }

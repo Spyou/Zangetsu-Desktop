@@ -1,6 +1,7 @@
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/hive/hive_key.dart';
 
+import '../playback/library_repair.dart';
 import 'backup_boxes.dart';
 
 /// Backs up the user's library — My List, watch history, and manga/novel
@@ -145,6 +146,14 @@ class LibraryBackup {
     await _mergeKeyed(_resumeBox, data['resumePositions'], asMap: true);
     await _mergeFieldMaps(_readerOverridesBox, data['readerOverrides']);
     await _mergeFieldMaps(_trackerBindingsBox, data['trackerBindings']);
+    // A phone backup keeps titles under the old `sourceId::id` keys, while
+    // Windows stores many of them under repaired keys (`zm::`, `ani:`,
+    // `mihon:`). Repair now, for every profile, so a restored title joins the
+    // entry Windows already has (with its status and categories) instead of
+    // showing twice in My List.
+    if (libraryRepairEnabled && Hive.isBoxOpen(_myListBox)) {
+      await repairLibraryBoxAllProfiles(Hive.box<Map>(_myListBox));
+    }
   }
 
   /// Merges My List categories. Category lists (keys ending in

@@ -8,7 +8,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 
-
 // ── Pure helpers (tested) ─────────────────────────────────────────────────────
 
 /// Returns a file name like `zangetsu-backup-20260702-0905.json`.
@@ -262,15 +261,16 @@ class BackupFile {
   Future<Map<String, dynamic>> readBackup(File file) async =>
       parseBackupJson(await file.readAsString());
 
-  /// Opens the system file picker (JSON filter), reads the chosen file, and
+  /// Opens the system file picker (all files), reads the chosen file, and
   /// returns the parsed map. Returns `null` if the user cancels.
   Future<Map<String, dynamic>?> import() async {
-    // Titled Windows Open dialog filtered to .json backups (acct-12). The
-    // content is still validated by parseBackupJson right after reading.
+    // Titled Windows Open dialog showing every file, as the phone app does: a
+    // backup sent from a phone often arrives as .txt or with no extension,
+    // and a .json-only filter hid it. The content is still validated by
+    // parseBackupJson right after reading.
     final picked = await FilePicker.pickFile(
       dialogTitle: 'Choose a Zangetsu backup file',
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
+      type: FileType.any,
     );
     if (picked == null) return null;
 
