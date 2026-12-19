@@ -144,6 +144,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get filter => 'Filtre';
 
   @override
+  String get bookmarked => 'Bookmarked';
+
+  @override
+  String get bookmarkChapter => 'Bookmark chapter';
+
+  @override
+  String get removeChapterBookmark => 'Remove chapter bookmark';
+
+  @override
+  String get noBookmarkedChapters => 'No bookmarked chapters';
+
+  @override
   String get connect => 'Bağlan';
 
   @override
@@ -886,6 +898,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fit => 'Sığdır';
+
+  @override
+  String get paperPageTurn => 'Paper turn (single-page only)';
 
   @override
   String get background => 'Arka plan';
@@ -5100,6 +5115,43 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String backupCountSubscribedShows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followed shows',
+      one: '1 followed show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCountNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications',
+      one: '1 notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreNeedsExtensionEngine =>
+      'extension engine not downloaded: get it in Settings > About, then restore again';
+
+  @override
+  String get replacePhoneCloudBackupTitle =>
+      'Replace your phone\'s cloud backup?';
+
+  @override
+  String get replacePhoneCloudBackupBody =>
+      'Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone\'s. To keep it, restore it here first or save this PC\'s backup to a file instead.';
+
+  @override
+  String get replaceCloudBackup => 'Replace';
+
+  @override
   String backupCountTitleMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6980,11 +7032,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get restoreAppearanceSubtitle =>
-      'Tema, yazı tipi, afiş stili, ana sayfa satırları, sekmeler ve etkin kaynak';
+      'Tema, yazı tipi, afiş stili, ana sayfa satırları ve sekmeler';
 
   @override
   String get restoreAppearanceNotFromPc =>
-      'Tema, yazı tipi, afiş stili, ana sayfa satırları, sekmeler ve etkin kaynak. Bu yedek PC\'de oluşturulmadığı için kapalı.';
+      'Tema, yazı tipi, afiş stili, ana sayfa satırları ve sekmeler. Bu yedek PC\'de oluşturulmadığı için kapalı.';
 
   @override
   String restoreInstalledSources(int installed, int total) {
@@ -7105,4 +7157,266 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ratingSaved => 'Puan kaydedildi';
+
+  @override
+  String get ttsListen => 'Listen';
+
+  @override
+  String get ttsBackToReading => 'Back to reading';
+
+  @override
+  String get ttsPreviousSentence => 'Previous sentence';
+
+  @override
+  String get ttsNextSentence => 'Next sentence';
+
+  @override
+  String get ttsPlaybackSpeed => 'Playback speed';
+
+  @override
+  String ttsMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get ttsEndOfChapter => 'End of chapter';
+
+  @override
+  String get ttsNamePronunciations => 'Name pronunciations';
+
+  @override
+  String get ttsNameHint => 'Name=pronunciation';
+
+  @override
+  String get ttsVoiceFailed => 'Couldn’t start the system voice.';
+
+  @override
+  String get ttsVoiceFailedRetry =>
+      'Couldn’t start the system voice. Press Play to retry.';
+
+  @override
+  String get ttsNoText => 'This chapter has no text to read aloud.';
+
+  @override
+  String get ttsVoice => 'Voice';
+
+  @override
+  String get ttsSystemVoice => 'Windows voice';
+
+  @override
+  String get ttsVoiceDownloadFailed =>
+      'Couldn’t download the voice. Check your connection and try again.';
+
+  @override
+  String get ttsVoiceUnavailable =>
+      'This voice isn’t available on this PC. Using the Windows voice.';
+
+  @override
+  String get ttsFemale => 'Female';
+
+  @override
+  String get ttsMale => 'Male';
+
+  @override
+  String get ttsNeutral => 'Neutral';
+
+  @override
+  String get ttsAllVoices => 'All';
+
+  @override
+  String get ttsRemoveVoice => 'Remove download';
+
+  @override
+  String ttsVoiceSheetHint(int mb) {
+    return 'Each voice downloads once (about $mb MB) and then works offline.';
+  }
+
+  @override
+  String ttsEngineNote(int mb) {
+    return 'The first one also downloads a $mb MB engine.';
+  }
+
+  @override
+  String get ttsDownload => 'Download';
+
+  @override
+  String get ttsNames => 'Names';
+
+  @override
+  String get ttsReader => 'Reader';
+
+  @override
+  String get ttsUnpacking => 'Unpacking…';
+
+  @override
+  String get ttsStartingVoice => 'Starting voice…';
+
+  @override
+  String ttsDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get torboxAccount => 'Hesap';
+
+  @override
+  String get torboxCached => 'ÖNBELLEKTE';
+
+  @override
+  String get torboxChecking => 'TorBox önbelleği kontrol ediliyor…';
+
+  @override
+  String get torboxCodec => 'Video kodeği';
+
+  @override
+  String get torboxCompactPreset => 'Kısa';
+
+  @override
+  String get torboxConnectedInstant => 'Bağlı · Anında';
+
+  @override
+  String get torboxConnectionFailed =>
+      'TorBox hizmetine ulaşılamadı. Tekrar deneyin.';
+
+  @override
+  String get torboxCopyLink => 'Bağlantıyı kopyala';
+
+  @override
+  String get torboxDefaultPreview => 'Eklentinin özgün metnini kullanır';
+
+  @override
+  String get torboxDescriptionTemplate => 'Açıklama şablonu';
+
+  @override
+  String get torboxDetailedPreset => 'Ayrıntılı';
+
+  @override
+  String get torboxDeviceExpired => 'Kodun süresi doldu. Yeniden oturum açın.';
+
+  @override
+  String get torboxDeviceInstructions =>
+      'Bu bağlantıyı bu cihazda veya başka bir cihazda açıp aşağıdaki kodu girin.';
+
+  @override
+  String get torboxDeviceWaiting => 'TorBox onayı bekleniyor…';
+
+  @override
+  String get torboxEnable => 'TorBox Instant özelliğini etkinleştir';
+
+  @override
+  String get torboxEnterKey => 'API anahtarını gir';
+
+  @override
+  String get torboxExcludeP2p =>
+      'Önbelleğe alınmamış P2P yayınlarını hariç tut';
+
+  @override
+  String get torboxExcludeP2pDescription =>
+      'TorBox önbelleğe alındığını doğrulamadıkça torrentleri gizle. Doğrudan bağlantılar kullanılabilir.';
+
+  @override
+  String get torboxFilterExclude => 'Hariç tut';
+
+  @override
+  String get torboxFilterOnly => 'Yalnızca';
+
+  @override
+  String get torboxFilterPrefer => 'Tercih et';
+
+  @override
+  String get torboxFormatting => 'Biçimlendirme';
+
+  @override
+  String get torboxFormattingReset => 'Biçimlendirme sıfırlandı';
+
+  @override
+  String get torboxInstant => 'TorBox Instant';
+
+  @override
+  String get torboxInstantBadge => 'INSTANT';
+
+  @override
+  String get torboxInstantPlayback => 'Anında oynatma';
+
+  @override
+  String get torboxInvalidKey =>
+      'TorBox API anahtarını reddetti. Anahtarı kontrol edin veya yeniden bağlanın.';
+
+  @override
+  String get torboxLargestFirst => 'Önce en büyük';
+
+  @override
+  String get torboxLinkCopied => 'Bağlantı kopyalandı';
+
+  @override
+  String get torboxLinkNotCached => 'Bu yayın artık TorBox önbelleğinde değil.';
+
+  @override
+  String get torboxLivePreview => 'Canlı önizleme';
+
+  @override
+  String get torboxMaxResults => 'Eklenti başına en fazla sonuç';
+
+  @override
+  String get torboxMinQuality => 'En düşük kalite';
+
+  @override
+  String get torboxNameTemplate => 'Ad şablonu';
+
+  @override
+  String get torboxPlanFree => 'Ücretsiz';
+
+  @override
+  String get torboxPrepareLinks => 'İlk bağlantıları önceden hazırla';
+
+  @override
+  String get torboxResetFormatting => 'Biçimlendirmeyi sıfırla';
+
+  @override
+  String get torboxSignIn => 'TorBox ile oturum aç';
+
+  @override
+  String get torboxSmallestFirst => 'Önce en küçük';
+
+  @override
+  String get torboxStreamFilters => 'Yayın filtreleri';
+
+  @override
+  String get torboxTestConnection => 'Bağlantıyı test et';
+
+  @override
+  String get torboxUncached => 'ÖNBELLEKTE DEĞİL';
+
+  @override
+  String get torboxUnknown => 'BİLİNMİYOR';
+
+  @override
+  String get torboxUnlimited => 'Sınırsız';
+
+  @override
+  String nextUpHeader(int seconds) {
+    return 'SIRADAKİ · ${seconds}sn';
+  }
+
+  @override
+  String nextUpEpisodePrefix(String number) {
+    return 'Bölüm $number';
+  }
+
+  @override
+  String get nextEpisodeCountdown => 'Sonraki Bölüm geri sayımı';
+
+  @override
+  String get showNextEpisodePopup => 'Sonraki Bölüm açılır penceresini göster';
+
+  @override
+  String get showNextEpisodePopupDescription =>
+      'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.';
+
+  @override
+  String get cacheNextEpisodeEarly => 'Cache next episode early';
+
+  @override
+  String get cacheNextEpisodeEarlyDescription =>
+      'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
 }
