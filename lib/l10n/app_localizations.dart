@@ -387,6 +387,30 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get filter;
 
+  /// No description provided for @bookmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked'**
+  String get bookmarked;
+
+  /// No description provided for @bookmarkChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark chapter'**
+  String get bookmarkChapter;
+
+  /// No description provided for @removeChapterBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove chapter bookmark'**
+  String get removeChapterBookmark;
+
+  /// No description provided for @noBookmarkedChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarked chapters'**
+  String get noBookmarkedChapters;
+
   /// No description provided for @connect.
   ///
   /// In en, this message translates to:
@@ -1718,6 +1742,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fit'**
   String get fit;
+
+  /// No description provided for @paperPageTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper turn (single-page only)'**
+  String get paperPageTurn;
 
   /// No description provided for @background.
   ///
@@ -8877,6 +8907,42 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 setting group} other{{count} setting groups}}'**
   String backupCountSettingGroups(int count);
 
+  /// No description provided for @backupCountSubscribedShows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 followed show} other{{count} followed shows}}'**
+  String backupCountSubscribedShows(int count);
+
+  /// No description provided for @backupCountNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 notification} other{{count} notifications}}'**
+  String backupCountNotifications(int count);
+
+  /// Windows restore: why a CloudStream plugin or Aniyomi/Mihon extension was not installed.
+  ///
+  /// In en, this message translates to:
+  /// **'extension engine not downloaded: get it in Settings > About, then restore again'**
+  String get restoreNeedsExtensionEngine;
+
+  /// No description provided for @replacePhoneCloudBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your phone\'s cloud backup?'**
+  String get replacePhoneCloudBackupTitle;
+
+  /// Windows: asked before a PC cloud backup overwrites one made on a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone\'s. To keep it, restore it here first or save this PC\'s backup to a file instead.'**
+  String get replacePhoneCloudBackupBody;
+
+  /// No description provided for @replaceCloudBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceCloudBackup;
+
   /// No description provided for @backupCountTitleMatches.
   ///
   /// In en, this message translates to:
@@ -11800,13 +11866,13 @@ abstract class AppLocalizations {
   /// No description provided for @restoreAppearanceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Theme, font, poster style, home rows, tabs and active source'**
+  /// **'Theme, font, poster style, home rows and tabs'**
   String get restoreAppearanceSubtitle;
 
   /// No description provided for @restoreAppearanceNotFromPc.
   ///
   /// In en, this message translates to:
-  /// **'Theme, font, poster style, home rows, tabs and active source. Off because this backup was not made on a PC.'**
+  /// **'Theme, font, poster style, home rows and tabs. Off because this backup was not made on a PC.'**
   String get restoreAppearanceNotFromPc;
 
   /// No description provided for @restoreInstalledSources.
@@ -12006,6 +12072,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rating saved'**
   String get ratingSaved;
+
+  /// No description provided for @ttsListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get ttsListen;
+
+  /// No description provided for @ttsBackToReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to reading'**
+  String get ttsBackToReading;
+
+  /// No description provided for @ttsPreviousSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous sentence'**
+  String get ttsPreviousSentence;
+
+  /// No description provided for @ttsNextSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Next sentence'**
+  String get ttsNextSentence;
+
+  /// No description provided for @ttsPlaybackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get ttsPlaybackSpeed;
+
+  /// No description provided for @ttsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String ttsMinutes(int count);
+
+  /// No description provided for @ttsEndOfChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'End of chapter'**
+  String get ttsEndOfChapter;
+
+  /// No description provided for @ttsNamePronunciations.
+  ///
+  /// In en, this message translates to:
+  /// **'Name pronunciations'**
+  String get ttsNamePronunciations;
+
+  /// No description provided for @ttsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name=pronunciation'**
+  String get ttsNameHint;
+
+  /// No description provided for @ttsVoiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t start the system voice.'**
+  String get ttsVoiceFailed;
+
+  /// No description provided for @ttsVoiceFailedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t start the system voice. Press Play to retry.'**
+  String get ttsVoiceFailedRetry;
+
+  /// No description provided for @ttsNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This chapter has no text to read aloud.'**
+  String get ttsNoText;
+
+  /// No description provided for @ttsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get ttsVoice;
+
+  /// No description provided for @ttsSystemVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows voice'**
+  String get ttsSystemVoice;
+
+  /// No description provided for @ttsVoiceDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download the voice. Check your connection and try again.'**
+  String get ttsVoiceDownloadFailed;
+
+  /// No description provided for @ttsVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This voice isn’t available on this PC. Using the Windows voice.'**
+  String get ttsVoiceUnavailable;
+
+  /// No description provided for @ttsFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get ttsFemale;
+
+  /// No description provided for @ttsMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get ttsMale;
+
+  /// No description provided for @ttsNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get ttsNeutral;
+
+  /// No description provided for @ttsAllVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ttsAllVoices;
+
+  /// No description provided for @ttsRemoveVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get ttsRemoveVoice;
+
+  /// No description provided for @ttsVoiceSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each voice downloads once (about {mb} MB) and then works offline.'**
+  String ttsVoiceSheetHint(int mb);
+
+  /// No description provided for @ttsEngineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The first one also downloads a {mb} MB engine.'**
+  String ttsEngineNote(int mb);
+
+  /// No description provided for @ttsDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get ttsDownload;
+
+  /// No description provided for @ttsNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get ttsNames;
+
+  /// No description provided for @ttsReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader'**
+  String get ttsReader;
+
+  /// No description provided for @ttsUnpacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpacking…'**
+  String get ttsUnpacking;
+
+  /// No description provided for @ttsStartingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting voice…'**
+  String get ttsStartingVoice;
+
+  /// No description provided for @ttsDownloadingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String ttsDownloadingPercent(int percent);
+
+  /// No description provided for @torboxAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get torboxAccount;
+
+  /// No description provided for @torboxCached.
+  ///
+  /// In en, this message translates to:
+  /// **'CACHED'**
+  String get torboxCached;
+
+  /// No description provided for @torboxChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking TorBox cache…'**
+  String get torboxChecking;
+
+  /// No description provided for @torboxCodec.
+  ///
+  /// In en, this message translates to:
+  /// **'Video codec'**
+  String get torboxCodec;
+
+  /// No description provided for @torboxCompactPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get torboxCompactPreset;
+
+  /// No description provided for @torboxConnectedInstant.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · Instant'**
+  String get torboxConnectedInstant;
+
+  /// No description provided for @torboxConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach TorBox. Try again.'**
+  String get torboxConnectionFailed;
+
+  /// No description provided for @torboxCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get torboxCopyLink;
+
+  /// No description provided for @torboxDefaultPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the original addon text'**
+  String get torboxDefaultPreview;
+
+  /// No description provided for @torboxDescriptionTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Description template'**
+  String get torboxDescriptionTemplate;
+
+  /// No description provided for @torboxDetailedPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get torboxDetailedPreset;
+
+  /// No description provided for @torboxDeviceExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired. Start sign-in again.'**
+  String get torboxDeviceExpired;
+
+  /// No description provided for @torboxDeviceInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link on this or another device and enter the code shown below.'**
+  String get torboxDeviceInstructions;
+
+  /// No description provided for @torboxDeviceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for TorBox approval…'**
+  String get torboxDeviceWaiting;
+
+  /// No description provided for @torboxEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable TorBox Instant'**
+  String get torboxEnable;
+
+  /// No description provided for @torboxEnterKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API key'**
+  String get torboxEnterKey;
+
+  /// No description provided for @torboxExcludeP2p.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude uncached P2P streams'**
+  String get torboxExcludeP2p;
+
+  /// No description provided for @torboxExcludeP2pDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide torrents unless TorBox confirms they are cached. Direct links remain available.'**
+  String get torboxExcludeP2pDescription;
+
+  /// No description provided for @torboxFilterExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude'**
+  String get torboxFilterExclude;
+
+  /// No description provided for @torboxFilterOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only'**
+  String get torboxFilterOnly;
+
+  /// No description provided for @torboxFilterPrefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer'**
+  String get torboxFilterPrefer;
+
+  /// No description provided for @torboxFormatting.
+  ///
+  /// In en, this message translates to:
+  /// **'Formatting'**
+  String get torboxFormatting;
+
+  /// No description provided for @torboxFormattingReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Formatting reset'**
+  String get torboxFormattingReset;
+
+  /// No description provided for @torboxInstant.
+  ///
+  /// In en, this message translates to:
+  /// **'TorBox Instant'**
+  String get torboxInstant;
+
+  /// No description provided for @torboxInstantBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'INSTANT'**
+  String get torboxInstantBadge;
+
+  /// No description provided for @torboxInstantPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant playback'**
+  String get torboxInstantPlayback;
+
+  /// No description provided for @torboxInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'TorBox rejected the API key. Check it or reconnect.'**
+  String get torboxInvalidKey;
+
+  /// No description provided for @torboxLargestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest first'**
+  String get torboxLargestFirst;
+
+  /// No description provided for @torboxLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get torboxLinkCopied;
+
+  /// No description provided for @torboxLinkNotCached.
+  ///
+  /// In en, this message translates to:
+  /// **'This stream is no longer cached on TorBox.'**
+  String get torboxLinkNotCached;
+
+  /// No description provided for @torboxLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get torboxLivePreview;
+
+  /// No description provided for @torboxMaxResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum results per addon'**
+  String get torboxMaxResults;
+
+  /// No description provided for @torboxMinQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum quality'**
+  String get torboxMinQuality;
+
+  /// No description provided for @torboxNameTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Name template'**
+  String get torboxNameTemplate;
+
+  /// No description provided for @torboxPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get torboxPlanFree;
+
+  /// No description provided for @torboxPrepareLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-prepare top links'**
+  String get torboxPrepareLinks;
+
+  /// No description provided for @torboxResetFormatting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset formatting'**
+  String get torboxResetFormatting;
+
+  /// No description provided for @torboxSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with TorBox'**
+  String get torboxSignIn;
+
+  /// No description provided for @torboxSmallestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest first'**
+  String get torboxSmallestFirst;
+
+  /// No description provided for @torboxStreamFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream filters'**
+  String get torboxStreamFilters;
+
+  /// No description provided for @torboxTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get torboxTestConnection;
+
+  /// No description provided for @torboxUncached.
+  ///
+  /// In en, this message translates to:
+  /// **'UNCACHED'**
+  String get torboxUncached;
+
+  /// No description provided for @torboxUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'UNKNOWN'**
+  String get torboxUnknown;
+
+  /// No description provided for @torboxUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get torboxUnlimited;
+
+  /// No description provided for @nextUpHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'UP NEXT · {seconds}s'**
+  String nextUpHeader(int seconds);
+
+  /// No description provided for @nextUpEpisodePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Ep {number}'**
+  String nextUpEpisodePrefix(String number);
+
+  /// No description provided for @nextEpisodeCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Episode countdown'**
+  String get nextEpisodeCountdown;
+
+  /// No description provided for @showNextEpisodePopup.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Next Episode popup'**
+  String get showNextEpisodePopup;
+
+  /// No description provided for @showNextEpisodePopupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.'**
+  String get showNextEpisodePopupDescription;
+
+  /// No description provided for @cacheNextEpisodeEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache next episode early'**
+  String get cacheNextEpisodeEarly;
+
+  /// No description provided for @cacheNextEpisodeEarlyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the next episode ready near the end of this one so it starts faster. Uses a little data.'**
+  String get cacheNextEpisodeEarlyDescription;
 }
 
 class _AppLocalizationsDelegate

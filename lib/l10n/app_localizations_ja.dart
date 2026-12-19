@@ -144,6 +144,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filter => 'フィルター';
 
   @override
+  String get bookmarked => 'Bookmarked';
+
+  @override
+  String get bookmarkChapter => 'Bookmark chapter';
+
+  @override
+  String get removeChapterBookmark => 'Remove chapter bookmark';
+
+  @override
+  String get noBookmarkedChapters => 'No bookmarked chapters';
+
+  @override
   String get connect => '接続';
 
   @override
@@ -873,6 +885,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fit => 'フィット';
+
+  @override
+  String get paperPageTurn => 'Paper turn (single-page only)';
 
   @override
   String get background => '背景';
@@ -5023,6 +5038,43 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String backupCountSubscribedShows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followed shows',
+      one: '1 followed show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCountNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications',
+      one: '1 notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreNeedsExtensionEngine =>
+      'extension engine not downloaded: get it in Settings > About, then restore again';
+
+  @override
+  String get replacePhoneCloudBackupTitle =>
+      'Replace your phone\'s cloud backup?';
+
+  @override
+  String get replacePhoneCloudBackupBody =>
+      'Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone\'s. To keep it, restore it here first or save this PC\'s backup to a file instead.';
+
+  @override
+  String get replaceCloudBackup => 'Replace';
+
+  @override
   String backupCountTitleMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6900,11 +6952,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get restoreAppearanceSubtitle => 'テーマ、フォント、ポスターのスタイル、ホームの列、タブ、使用中のソース';
+  String get restoreAppearanceSubtitle => 'テーマ、フォント、ポスターのスタイル、ホームの列、タブ';
 
   @override
   String get restoreAppearanceNotFromPc =>
-      'テーマ、フォント、ポスターのスタイル、ホームの列、タブ、使用中のソース。このバックアップは PC で作成されていないためオフです。';
+      'テーマ、フォント、ポスターのスタイル、ホームの列、タブ。このバックアップは PC で作成されていないためオフです。';
 
   @override
   String restoreInstalledSources(int installed, int total) {
@@ -7021,4 +7073,262 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ratingSaved => '評価を保存しました';
+
+  @override
+  String get ttsListen => 'Listen';
+
+  @override
+  String get ttsBackToReading => 'Back to reading';
+
+  @override
+  String get ttsPreviousSentence => 'Previous sentence';
+
+  @override
+  String get ttsNextSentence => 'Next sentence';
+
+  @override
+  String get ttsPlaybackSpeed => 'Playback speed';
+
+  @override
+  String ttsMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get ttsEndOfChapter => 'End of chapter';
+
+  @override
+  String get ttsNamePronunciations => 'Name pronunciations';
+
+  @override
+  String get ttsNameHint => 'Name=pronunciation';
+
+  @override
+  String get ttsVoiceFailed => 'Couldn’t start the system voice.';
+
+  @override
+  String get ttsVoiceFailedRetry =>
+      'Couldn’t start the system voice. Press Play to retry.';
+
+  @override
+  String get ttsNoText => 'This chapter has no text to read aloud.';
+
+  @override
+  String get ttsVoice => 'Voice';
+
+  @override
+  String get ttsSystemVoice => 'Windows voice';
+
+  @override
+  String get ttsVoiceDownloadFailed =>
+      'Couldn’t download the voice. Check your connection and try again.';
+
+  @override
+  String get ttsVoiceUnavailable =>
+      'This voice isn’t available on this PC. Using the Windows voice.';
+
+  @override
+  String get ttsFemale => 'Female';
+
+  @override
+  String get ttsMale => 'Male';
+
+  @override
+  String get ttsNeutral => 'Neutral';
+
+  @override
+  String get ttsAllVoices => 'All';
+
+  @override
+  String get ttsRemoveVoice => 'Remove download';
+
+  @override
+  String ttsVoiceSheetHint(int mb) {
+    return 'Each voice downloads once (about $mb MB) and then works offline.';
+  }
+
+  @override
+  String ttsEngineNote(int mb) {
+    return 'The first one also downloads a $mb MB engine.';
+  }
+
+  @override
+  String get ttsDownload => 'Download';
+
+  @override
+  String get ttsNames => 'Names';
+
+  @override
+  String get ttsReader => 'Reader';
+
+  @override
+  String get ttsUnpacking => 'Unpacking…';
+
+  @override
+  String get ttsStartingVoice => 'Starting voice…';
+
+  @override
+  String ttsDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get torboxAccount => 'アカウント';
+
+  @override
+  String get torboxCached => 'キャッシュ済み';
+
+  @override
+  String get torboxChecking => 'TorBox のキャッシュを確認中…';
+
+  @override
+  String get torboxCodec => '動画コーデック';
+
+  @override
+  String get torboxCompactPreset => '簡潔';
+
+  @override
+  String get torboxConnectedInstant => '接続済み · 即時再生';
+
+  @override
+  String get torboxConnectionFailed => 'TorBox に接続できませんでした。もう一度お試しください。';
+
+  @override
+  String get torboxCopyLink => 'リンクをコピー';
+
+  @override
+  String get torboxDefaultPreview => 'アドオンの元のテキストを使用します';
+
+  @override
+  String get torboxDescriptionTemplate => '説明のテンプレート';
+
+  @override
+  String get torboxDetailedPreset => '詳細';
+
+  @override
+  String get torboxDeviceExpired => 'コードの有効期限が切れました。もう一度サインインを開始してください。';
+
+  @override
+  String get torboxDeviceInstructions => 'この端末または別の端末でリンクを開き、下のコードを入力してください。';
+
+  @override
+  String get torboxDeviceWaiting => 'TorBox の承認を待っています…';
+
+  @override
+  String get torboxEnable => 'TorBox Instant を有効にする';
+
+  @override
+  String get torboxEnterKey => 'API キーを入力';
+
+  @override
+  String get torboxExcludeP2p => 'キャッシュされていない P2P ストリームを除外';
+
+  @override
+  String get torboxExcludeP2pDescription =>
+      'TorBox がキャッシュを確認できたトレントだけを表示します。直接リンクは引き続き利用できます。';
+
+  @override
+  String get torboxFilterExclude => '除外';
+
+  @override
+  String get torboxFilterOnly => 'のみ';
+
+  @override
+  String get torboxFilterPrefer => '優先';
+
+  @override
+  String get torboxFormatting => '表示形式';
+
+  @override
+  String get torboxFormattingReset => '表示形式をリセットしました';
+
+  @override
+  String get torboxInstant => 'TorBox Instant';
+
+  @override
+  String get torboxInstantBadge => 'INSTANT';
+
+  @override
+  String get torboxInstantPlayback => '即時再生';
+
+  @override
+  String get torboxInvalidKey => 'TorBox が API キーを拒否しました。キーを確認するか、再接続してください。';
+
+  @override
+  String get torboxLargestFirst => 'サイズが大きい順';
+
+  @override
+  String get torboxLinkCopied => 'リンクをコピーしました';
+
+  @override
+  String get torboxLinkNotCached => 'このストリームは TorBox のキャッシュから削除されました。';
+
+  @override
+  String get torboxLivePreview => 'ライブプレビュー';
+
+  @override
+  String get torboxMaxResults => 'アドオンごとの最大結果数';
+
+  @override
+  String get torboxMinQuality => '最低画質';
+
+  @override
+  String get torboxNameTemplate => '名前のテンプレート';
+
+  @override
+  String get torboxPlanFree => '無料';
+
+  @override
+  String get torboxPrepareLinks => '上位リンクを事前に準備';
+
+  @override
+  String get torboxResetFormatting => '表示形式をリセット';
+
+  @override
+  String get torboxSignIn => 'TorBox でサインイン';
+
+  @override
+  String get torboxSmallestFirst => 'サイズが小さい順';
+
+  @override
+  String get torboxStreamFilters => 'ストリームフィルター';
+
+  @override
+  String get torboxTestConnection => '接続をテスト';
+
+  @override
+  String get torboxUncached => '未キャッシュ';
+
+  @override
+  String get torboxUnknown => '不明';
+
+  @override
+  String get torboxUnlimited => '無制限';
+
+  @override
+  String nextUpHeader(int seconds) {
+    return '次は · $seconds秒';
+  }
+
+  @override
+  String nextUpEpisodePrefix(String number) {
+    return '第$number話';
+  }
+
+  @override
+  String get nextEpisodeCountdown => '次のエピソードのカウントダウン';
+
+  @override
+  String get showNextEpisodePopup => '次のエピソードポップアップを表示';
+
+  @override
+  String get showNextEpisodePopupDescription =>
+      'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.';
+
+  @override
+  String get cacheNextEpisodeEarly => 'Cache next episode early';
+
+  @override
+  String get cacheNextEpisodeEarlyDescription =>
+      'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
 }

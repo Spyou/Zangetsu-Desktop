@@ -144,6 +144,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filter => 'Filtro';
 
   @override
+  String get bookmarked => 'Bookmarked';
+
+  @override
+  String get bookmarkChapter => 'Bookmark chapter';
+
+  @override
+  String get removeChapterBookmark => 'Remove chapter bookmark';
+
+  @override
+  String get noBookmarkedChapters => 'No bookmarked chapters';
+
+  @override
   String get connect => 'Conectar';
 
   @override
@@ -892,6 +904,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fit => 'Ajustar';
+
+  @override
+  String get paperPageTurn => 'Paper turn (single-page only)';
 
   @override
   String get background => 'Fundo';
@@ -5129,6 +5144,43 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String backupCountSubscribedShows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followed shows',
+      one: '1 followed show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCountNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications',
+      one: '1 notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreNeedsExtensionEngine =>
+      'extension engine not downloaded: get it in Settings > About, then restore again';
+
+  @override
+  String get replacePhoneCloudBackupTitle =>
+      'Replace your phone\'s cloud backup?';
+
+  @override
+  String get replacePhoneCloudBackupBody =>
+      'Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone\'s. To keep it, restore it here first or save this PC\'s backup to a file instead.';
+
+  @override
+  String get replaceCloudBackup => 'Replace';
+
+  @override
   String backupCountTitleMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7009,11 +7061,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreAppearanceSubtitle =>
-      'Tema, fonte, estilo dos pôsteres, fileiras do início, abas e fonte ativa';
+      'Tema, fonte, estilo dos pôsteres, fileiras do início e abas';
 
   @override
   String get restoreAppearanceNotFromPc =>
-      'Tema, fonte, estilo dos pôsteres, fileiras do início, abas e fonte ativa. Desligado porque este backup não foi feito em um PC.';
+      'Tema, fonte, estilo dos pôsteres, fileiras do início e abas. Desligado porque este backup não foi feito em um PC.';
 
   @override
   String restoreInstalledSources(int installed, int total) {
@@ -7132,4 +7184,267 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ratingSaved => 'Avaliação salva';
+
+  @override
+  String get ttsListen => 'Listen';
+
+  @override
+  String get ttsBackToReading => 'Back to reading';
+
+  @override
+  String get ttsPreviousSentence => 'Previous sentence';
+
+  @override
+  String get ttsNextSentence => 'Next sentence';
+
+  @override
+  String get ttsPlaybackSpeed => 'Playback speed';
+
+  @override
+  String ttsMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get ttsEndOfChapter => 'End of chapter';
+
+  @override
+  String get ttsNamePronunciations => 'Name pronunciations';
+
+  @override
+  String get ttsNameHint => 'Name=pronunciation';
+
+  @override
+  String get ttsVoiceFailed => 'Couldn’t start the system voice.';
+
+  @override
+  String get ttsVoiceFailedRetry =>
+      'Couldn’t start the system voice. Press Play to retry.';
+
+  @override
+  String get ttsNoText => 'This chapter has no text to read aloud.';
+
+  @override
+  String get ttsVoice => 'Voice';
+
+  @override
+  String get ttsSystemVoice => 'Windows voice';
+
+  @override
+  String get ttsVoiceDownloadFailed =>
+      'Couldn’t download the voice. Check your connection and try again.';
+
+  @override
+  String get ttsVoiceUnavailable =>
+      'This voice isn’t available on this PC. Using the Windows voice.';
+
+  @override
+  String get ttsFemale => 'Female';
+
+  @override
+  String get ttsMale => 'Male';
+
+  @override
+  String get ttsNeutral => 'Neutral';
+
+  @override
+  String get ttsAllVoices => 'All';
+
+  @override
+  String get ttsRemoveVoice => 'Remove download';
+
+  @override
+  String ttsVoiceSheetHint(int mb) {
+    return 'Each voice downloads once (about $mb MB) and then works offline.';
+  }
+
+  @override
+  String ttsEngineNote(int mb) {
+    return 'The first one also downloads a $mb MB engine.';
+  }
+
+  @override
+  String get ttsDownload => 'Download';
+
+  @override
+  String get ttsNames => 'Names';
+
+  @override
+  String get ttsReader => 'Reader';
+
+  @override
+  String get ttsUnpacking => 'Unpacking…';
+
+  @override
+  String get ttsStartingVoice => 'Starting voice…';
+
+  @override
+  String ttsDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get torboxAccount => 'Conta';
+
+  @override
+  String get torboxCached => 'EM CACHE';
+
+  @override
+  String get torboxChecking => 'Verificando o cache do TorBox…';
+
+  @override
+  String get torboxCodec => 'Codec de vídeo';
+
+  @override
+  String get torboxCompactPreset => 'Compacto';
+
+  @override
+  String get torboxConnectedInstant => 'Conectado · Instantâneo';
+
+  @override
+  String get torboxConnectionFailed =>
+      'Não foi possível conectar ao TorBox. Tente novamente.';
+
+  @override
+  String get torboxCopyLink => 'Copiar link';
+
+  @override
+  String get torboxDefaultPreview => 'Usa o texto original do complemento';
+
+  @override
+  String get torboxDescriptionTemplate => 'Modelo de descrição';
+
+  @override
+  String get torboxDetailedPreset => 'Detalhado';
+
+  @override
+  String get torboxDeviceExpired =>
+      'O código expirou. Inicie a sessão novamente.';
+
+  @override
+  String get torboxDeviceInstructions =>
+      'Abra este link neste ou em outro dispositivo e insira o código abaixo.';
+
+  @override
+  String get torboxDeviceWaiting => 'Aguardando a aprovação do TorBox…';
+
+  @override
+  String get torboxEnable => 'Ativar TorBox Instant';
+
+  @override
+  String get torboxEnterKey => 'Inserir chave de API';
+
+  @override
+  String get torboxExcludeP2p => 'Excluir transmissões P2P fora do cache';
+
+  @override
+  String get torboxExcludeP2pDescription =>
+      'Oculta torrents até o TorBox confirmar que estão no cache. Os links diretos continuam disponíveis.';
+
+  @override
+  String get torboxFilterExclude => 'Excluir';
+
+  @override
+  String get torboxFilterOnly => 'Somente';
+
+  @override
+  String get torboxFilterPrefer => 'Priorizar';
+
+  @override
+  String get torboxFormatting => 'Formatação';
+
+  @override
+  String get torboxFormattingReset => 'Formatação redefinida';
+
+  @override
+  String get torboxInstant => 'TorBox Instant';
+
+  @override
+  String get torboxInstantBadge => 'INSTANT';
+
+  @override
+  String get torboxInstantPlayback => 'Reprodução instantânea';
+
+  @override
+  String get torboxInvalidKey =>
+      'O TorBox rejeitou a chave de API. Verifique-a ou reconecte.';
+
+  @override
+  String get torboxLargestFirst => 'Maiores primeiro';
+
+  @override
+  String get torboxLinkCopied => 'Link copiado';
+
+  @override
+  String get torboxLinkNotCached =>
+      'Esta transmissão não está mais no cache do TorBox.';
+
+  @override
+  String get torboxLivePreview => 'Prévia em tempo real';
+
+  @override
+  String get torboxMaxResults => 'Máximo de resultados por complemento';
+
+  @override
+  String get torboxMinQuality => 'Qualidade mínima';
+
+  @override
+  String get torboxNameTemplate => 'Modelo de nome';
+
+  @override
+  String get torboxPlanFree => 'Grátis';
+
+  @override
+  String get torboxPrepareLinks => 'Preparar os melhores links';
+
+  @override
+  String get torboxResetFormatting => 'Redefinir formatação';
+
+  @override
+  String get torboxSignIn => 'Entrar com TorBox';
+
+  @override
+  String get torboxSmallestFirst => 'Menores primeiro';
+
+  @override
+  String get torboxStreamFilters => 'Filtros de transmissão';
+
+  @override
+  String get torboxTestConnection => 'Testar conexão';
+
+  @override
+  String get torboxUncached => 'FORA DO CACHE';
+
+  @override
+  String get torboxUnknown => 'DESCONHECIDO';
+
+  @override
+  String get torboxUnlimited => 'Ilimitado';
+
+  @override
+  String nextUpHeader(int seconds) {
+    return 'A SEGUIR · ${seconds}s';
+  }
+
+  @override
+  String nextUpEpisodePrefix(String number) {
+    return 'Ep $number';
+  }
+
+  @override
+  String get nextEpisodeCountdown => 'Contagem regressiva do próximo episódio';
+
+  @override
+  String get showNextEpisodePopup => 'Mostrar popup de Próximo Episódio';
+
+  @override
+  String get showNextEpisodePopupDescription =>
+      'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.';
+
+  @override
+  String get cacheNextEpisodeEarly => 'Cache next episode early';
+
+  @override
+  String get cacheNextEpisodeEarlyDescription =>
+      'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
 }
