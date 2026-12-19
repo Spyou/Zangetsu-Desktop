@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/backup/source_install_runner.dart';
+import '../../core/desktop/desktop_engine_files.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/desktop_docked_panel.dart';
@@ -45,6 +46,7 @@ class SourceInstallProgressDialog extends StatefulWidget {
     super.key,
     required this.plan,
     this.perItemTimeout = const Duration(seconds: 90),
+    this.engineInstalled,
   });
 
   /// Looks the sources to install up in their repos; stops looking once the
@@ -53,6 +55,12 @@ class SourceInstallProgressDialog extends StatefulWidget {
 
   /// Time limit for each install.
   final Duration perItemTimeout;
+
+  /// Whether the extension engine is downloaded; null reads
+  /// [DesktopEngineFiles.extensionEngineInstalled]. Without it the CloudStream
+  /// plugins and Aniyomi / Mihon extensions are not tried, and the result says
+  /// the engine is missing.
+  final bool Function()? engineInstalled;
 
   @override
   State<SourceInstallProgressDialog> createState() =>
@@ -101,6 +109,10 @@ class _SourceInstallProgressDialogState
       plan.tasks,
       perItemTimeout: widget.perItemTimeout,
       cancel: _cancel,
+      unavailableKinds: _engineInstalled()
+          ? const {}
+          : kEngineSourceInstallKinds,
+      unavailableReason: appL10n.restoreNeedsExtensionEngine,
       onProgress: (p) {
         if (mounted) setState(() => _progress = p);
       },
@@ -115,6 +127,12 @@ class _SourceInstallProgressDialogState
       ),
     );
   }
+
+  /// Whether the extension engine is downloaded (see
+  /// [SourceInstallProgressDialog.engineInstalled]).
+  bool _engineInstalled() =>
+      (widget.engineInstalled ??
+      () => DesktopEngineFiles.extensionEngineInstalled)();
 
   /// Stops the queue; the dialog closes when the runner returns.
   void _onCancel() {

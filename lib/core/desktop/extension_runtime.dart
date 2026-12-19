@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 
 import '../logging/app_logger.dart';
 import '../platform/app_paths.dart';
+import 'desktop_engine_files.dart';
 import 'desktop_extension_unsupported.dart';
 import 'desktop_flaresolverr.dart';
 import 'desktop_memory.dart';
@@ -21,9 +22,11 @@ class DesktopExtensionRuntime {
   DesktopExtensionRuntime._();
   static final instance = DesktopExtensionRuntime._();
 
-  /// Companion assets stay beside the executable so releases are portable.
+  /// Folder of the engine: beside the executable when the app ships it,
+  /// otherwise the copy fetched by "Download engines" (see
+  /// [DesktopEngineFiles]).
   static String get engineDirectory =>
-      p.join(p.dirname(Platform.resolvedExecutable), 'extension-engine');
+      DesktopEngineFiles.extensionEngineDirectory;
 
   /// Checks the required jar and Java launcher before desktop startup.
   /// The disk check runs once and is cached: this getter is read on every
@@ -41,14 +44,17 @@ class DesktopExtensionRuntime {
 
   /// The actual disk check behind [isAvailable].
   static bool _probeEngineFiles() =>
-      Platform.isWindows &&
-      File(p.join(engineDirectory, 'miwayomi-all.jar')).existsSync() &&
-      File(p.join(engineDirectory, 'runtime', 'bin', 'javaw.exe')).existsSync();
+      Platform.isWindows && DesktopEngineFiles.extensionEngineInstalled;
 
   /// Forgets the cached disk check so the next [isAvailable] reads the disk
-  /// again. Called when the engine fails to start and before a user Retry,
-  /// e.g. after the app folder was re-extracted while the app was open.
-  static void recheckAvailability() => _available = null;
+  /// again. Called when the engine fails to start, before a user Retry and
+  /// after "Download engines" finished, e.g. after the app folder was
+  /// re-extracted while the app was open. The remembered engine folder is
+  /// looked up again too, so a fresh download is found.
+  static void recheckAvailability() {
+    _available = null;
+    DesktopEngineFiles.refresh();
+  }
 
   /// True on Windows when the bundled engine files are missing, so the UI
   /// can explain why Aniyomi/Mihon cannot work instead of hiding them.
@@ -174,9 +180,7 @@ class DesktopExtensionRuntime {
     }
     if (_process != null && _port != null) return Future.value();
     _quietStart = quiet;
-    return _starting ??= _startAfterStop().whenComplete(
-      () => _starting = null,
-    );
+    return _starting ??= _startAfterStop().whenComplete(() => _starting = null);
   }
 
   /// Lets an idle shutdown's old process exit first, then starts.
@@ -338,7 +342,8 @@ class DesktopExtensionRuntime {
       throw PlatformException(
         code: 'DESKTOP_RUNTIME',
         message:
-            'The Windows extension engine is missing. Extract the complete app folder.',
+            'The Windows extension engine is missing. Download the engines '
+            'in Settings > About.',
       );
     }
     final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -555,10 +560,7 @@ class DesktopExtensionRuntime {
         return null;
       }
       // Hand the browser session to the engine for every host involved.
-      for (final request in verifiedSessionImports(
-        '${args['url']}',
-        session,
-      )) {
+      for (final request in verifiedSessionImports('${args['url']}', session)) {
         await invoke(kind, 'importCookies', request);
       }
       DesktopFlareSolverr.rememberVerifiedUrl('${session['url']}');
@@ -577,7 +579,11 @@ class DesktopExtensionRuntime {
 
   /// The engine part of [invoke]: starts the engine when needed, sends the
   /// action and records extension folders for later restarts.
-  Future<Object?> _invokeEngine(String kind, String method, Object? args) async {
+  Future<Object?> _invokeEngine(
+    String kind,
+    String method,
+    Object? args,
+  ) async {
     await ensureStarted();
     final Object? result;
     try {

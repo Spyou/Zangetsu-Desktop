@@ -43,6 +43,7 @@ import '../../core/models/media_detail.dart';
 import '../../core/models/provider_info.dart';
 import '../../core/models/video_source.dart';
 import '../../core/playback/hls.dart';
+import '../../core/playback/link_warmup.dart';
 import '../../core/playback/list_auto_status.dart';
 import '../../core/models/watch_status.dart';
 import '../../core/playback/playback_prefs.dart';
@@ -81,6 +82,7 @@ import 'playback_failover.dart';
 // resume mark), kept as plain functions for tests.
 import 'desktop_playback_recovery.dart';
 import 'desktop_late_mirrors.dart';
+import 'frame_check.dart';
 import 'player_engine_fallback.dart';
 import '../../l10n/l10n.dart';
 
@@ -663,6 +665,11 @@ class PlayerCubit extends Cubit<PlayerState> {
   // of the last USER seek, which is a legitimate jump we must not reject.
   Duration _goodPos = Duration.zero;
   int _goodPosMs = 0;
+
+  /// True from the moment we switch episodes until the new file is opened. The old
+  /// video keeps playing while the new one's sources load, and its position
+  /// events must not be saved under (or drive the prefetch of) the new episode.
+  bool _oldFileStillPlaying = false;
   int _userSeekMs = 0;
   int _lastResumeSeekMs = 0; // throttle for the resume re-seek (anti-thrash)
   int _lastHistoryMs = 0; // throttle: last wall-clock ms we wrote progress
@@ -824,6 +831,11 @@ class PlayerCubit extends Cubit<PlayerState> {
   // Windows only: the no-picture-no-sound watch of the link being opened
   // (see [_armDesktopSilentWatch]). Null elsewhere and once it has decided.
   Timer? _desktopSilentTimer;
+  // Windows only: the frame check of the video playing now (see
+  // [_armFrameCheck]). Reads mpv's dropped / late frame and buffer counters
+  // every few seconds and logs a line only when playback stuttered.
+  Timer? _frameCheckTimer;
+  final FrameCheck _frameCheck = FrameCheck();
   // Windows only: mpv error lines printed while that watch runs, for its log
   // line. Bounded, cleared on every open.
   final List<String> _desktopSilentErrors = [];
@@ -1740,6 +1752,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     );
     _subs.add(
       player.stream.position.listen((p) {
+        if (_oldFileStillPlaying) return;
         final jumped = (p - _lastPos).abs() > const Duration(seconds: 3);
         _lastPos = p;
         // Keep the resume target as a FLOOR for re-opens until we're safely past
@@ -1819,7 +1832,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         if (_prefetchedNextForIndex != idx &&
             idx + 1 < episodes.length &&
             _lastDur > Duration.zero &&
-            p >= prefetchAt) {
+            (_prefetchNextForIdx == idx || p >= prefetchAt)) {
           _prefetchedNextForIndex = idx;
           final nextUrl = _episodeUrl(episodes[idx + 1]);
           // The Android-only Stremio torrent prefetch is gone: on Windows a
@@ -1837,6 +1850,9 @@ class PlayerCubit extends Cubit<PlayerState> {
                 .catchError((_) => <VideoSource>[]);
           } else {
             sl<SourceRepository>().prefetch(nextUrl, sourceId: sourceId);
+            if (sl<PlaybackPrefs>().cacheNextEpisodeEarly) {
+              unawaited(_warmNextLink(nextUrl));
+            }
           }
         }
       }),
@@ -3023,7 +3039,16 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _persist(flush: true);
     // Only drop the pending resume when actually switching episodes — a
     // same-episode re-open (recovery/failover) must keep targeting it.
-    if (index != state.currentIndex) _pendingResume = Duration.zero;
+    if (index != state.currentIndex) {
+      _pendingResume = Duration.zero;
+      // The old episode was just saved above. From here until the new file opens,
+      // positions still arriving belong to the old one: without this the new
+      // episode got the old position as its resume mark and started there.
+      _oldFileStillPlaying = true;
+      _lastPos = Duration.zero;
+      _goodPos = Duration.zero;
+      _goodPosMs = 0;
+    }
     _tried.clear();
     _stopDesktopLatePoll(); // Windows R5: the old open's poll ends here
     _freshLinksTried = false; // Windows R3: one fresh-links try per episode / cut
@@ -3472,6 +3497,16 @@ class PlayerCubit extends Cubit<PlayerState> {
   /// (independent of which source plays by default). Fire-and-forget; the menu
   /// appears once the master is fetched + parsed. Resets prior quality state.
   void _buildQualityMenu(int gen) {
+    unawaited(_probeQualityMenu(gen));
+  }
+
+  @visibleForTesting
+  Future<void> buildQualityMenuForTest() => _probeQualityMenu(_gen);
+
+  @visibleForTesting
+  VideoSource? get hlsMasterForTest => _hlsMaster;
+
+  Future<void> _probeQualityMenu(int gen) async {
     emit(state.copyWith(qualities: const [], activeQuality: () => null));
     _hlsMaster = null;
 
@@ -3487,51 +3522,79 @@ class PlayerCubit extends Cubit<PlayerState> {
         s.container != SourceContainer.torrent &&
         (s.drmKid == null || s.drmKid!.isEmpty);
 
-    VideoSource? tagged;
-    VideoSource? byUrl;
+    final active = state.active;
+    final seenUrls = <String>{};
+    final candidates = <({VideoSource source, bool sniff})>[];
+
+    void addCandidate(VideoSource s, {required bool sniff}) {
+      if (!playable(s)) return;
+      if (seenUrls.add(s.url)) {
+        candidates.add((source: s, sniff: sniff));
+      }
+    }
+
+    // Prefer the actively playing HLS source first so the quality menu tracks
+    // its ladder, then fall through remaining HLS mirrors if an earlier link
+    // turns out to be a single-variant media playlist.
+    if (active != null && active.container == SourceContainer.hls) {
+      addCandidate(active, sniff: false);
+    }
     for (final s in state.sources) {
-      if (!playable(s)) continue;
-      if (tagged == null && s.container == SourceContainer.hls) tagged = s;
-      if (byUrl == null && looksLikeHlsUrl(s.url)) byUrl = s;
+      if (s.container == SourceContainer.hls) {
+        addCandidate(s, sniff: false);
+      }
+    }
+    if (active != null && looksLikeHlsUrl(active.url)) {
+      addCandidate(active, sniff: false);
+    }
+    for (final s in state.sources) {
+      if (looksLikeHlsUrl(s.url)) {
+        addCandidate(s, sniff: false);
+      }
     }
     // Last resort: whatever is actually playing. Sniffed, so a non-playlist
     // costs one ranged request and is dropped.
-    final active = state.active;
-    final guess = (active != null && playable(active))
-        ? active
-        : state.sources.where(playable).firstOrNull;
+    if (candidates.isEmpty) {
+      final guess = (active != null && playable(active))
+          ? active
+          : state.sources.where(playable).firstOrNull;
+      if (guess != null) addCandidate(guess, sniff: true);
+    }
+    if (candidates.isEmpty) return;
 
-    final candidate = tagged ?? byUrl ?? guess;
-    if (candidate == null) return;
-    _hlsMaster = candidate;
-    // Only the last rung is a guess; the first two are known playlists and
-    // keep issuing exactly the request they always did.
-    final sniff = tagged == null && byUrl == null;
-    // Once per episode open. Kept because this line (plus the status below)
-    // is what identified a DASH stream being fed to an HLS-only parser —
-    // reading the code twice had produced two wrong answers.
-    debugPrint(
-      '[quality] candidate=${candidate.label ?? candidate.url} '
-      'container=${candidate.container.name} sniff=$sniff',
-    );
-    fetchHlsVariants(candidate.url, candidate.headers, _dio, sniff: sniff).then(
-      (vs) {
-        debugPrint(
-          '[quality] variants=${vs.length} '
-          '${vs.map((v) => v.quality).join(",")}',
-        );
-        if (gen == _gen && vs.length > 1) {
-          emit(state.copyWith(qualities: vs));
-          // Variants arrive async (after the initial open), so re-apply the
-          // default-quality pref now that the HLS ladder is known.
-          _applyDefaultQuality();
-        } else if (vs.length <= 1) {
-          // Not a ladder after all — don't leave a non-HLS source pinned as the
-          // master, or selectQuality would reopen the wrong thing.
-          if (gen == _gen && sniff) _hlsMaster = null;
-        }
-      },
-    );
+    for (final entry in candidates) {
+      if (gen != _gen || isClosed) return;
+      final candidate = entry.source;
+      // Once per candidate. Kept because this line (plus the status below)
+      // is what identified a DASH stream being fed to an HLS-only parser —
+      // reading the code twice had produced two wrong answers.
+      debugPrint(
+        '[quality] candidate=${candidate.label ?? candidate.url} '
+        'container=${candidate.container.name} sniff=${entry.sniff}',
+      );
+      final vs = await fetchHlsVariants(
+        candidate.url,
+        candidate.headers,
+        _dio,
+        sniff: entry.sniff,
+      );
+      debugPrint(
+        '[quality] variants=${vs.length} '
+        '${vs.map((v) => v.quality).join(",")}',
+      );
+      if (gen != _gen || isClosed) return;
+      if (vs.length > 1) {
+        _hlsMaster = candidate;
+        emit(state.copyWith(qualities: vs));
+        // Variants arrive async (after the initial open), so re-apply the
+        // default-quality pref now that the HLS ladder is known.
+        _applyDefaultQuality();
+        return;
+      }
+    }
+    // No candidate exposed a multi-variant ladder — keep _hlsMaster cleared so
+    // selectQuality never reopens a single-variant media playlist.
+    if (gen == _gen && !isClosed) _hlsMaster = null;
   }
 
   /// Switch the HLS resolution. [v] == null → Auto (highest); otherwise the
@@ -3967,6 +4030,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       _failoverToNext();
     });
     _armDesktopSilentWatch(s, openGen);
+    _armFrameCheck(openGen);
     emit(
       state.copyWith(
         active: () => s,
@@ -4157,6 +4221,7 @@ class PlayerCubit extends Cubit<PlayerState> {
           : s.headers;
       DesktopHangWatch.step('player open');
       await player.open(Media(playUrl, httpHeaders: headers));
+      if (g == _gen) _oldFileStillPlaying = false; // the new file is loaded now
       if (g == _gen && !isClosed) {
         _simklOpening = false;
         _syncSimkl();
@@ -4900,6 +4965,80 @@ class PlayerCubit extends Cubit<PlayerState> {
         busy = false;
       }
     });
+  }
+
+  /// Windows only: starts the frame check for the video opened under
+  /// generation [openGen]. Every 5 s it reads mpv's own counters (dropped
+  /// and late frames, waiting for the stream, seconds buffered) and hands
+  /// them to [FrameCheck], which decides whether anything is worth a log
+  /// line. Healthy playback writes nothing. Reads made before the first
+  /// frame, while paused or while seeking only reset the starting point.
+  /// The previous video's unsent summary is written first, then everything
+  /// starts over. Stopped by the next open and by [close].
+  void _armFrameCheck(int openGen) {
+    _stopFrameCheck();
+    if (!Platform.isWindows || player.platform is! NativePlayer) return;
+    var busy = false;
+    _frameCheckTimer = Timer.periodic(const Duration(seconds: 5), (t) async {
+      if (isClosed || openGen != _gen) {
+        t.cancel();
+        return;
+      }
+      // The previous read is still waiting on mpv: skip this one.
+      if (busy) return;
+      busy = true;
+      try {
+        final playing = player.state.playing;
+        final dropsVo = int.tryParse(await mpvStat('frame-drop-count') ?? '');
+        final dropsDec = int.tryParse(
+          await mpvStat('decoder-frame-drop-count') ?? '',
+        );
+        final late = int.tryParse(
+          await mpvStat('vo-delayed-frame-count') ?? '',
+        );
+        final cacheWait = await mpvStat('paused-for-cache');
+        final seeking = await mpvStat('seeking');
+        final cache = double.tryParse(
+          await mpvStat('demuxer-cache-duration') ?? '',
+        );
+        if (isClosed || openGen != _gen || !t.isActive) return;
+        // The buffer is not judged for a local file (mpv barely buffers
+        // those) or in the last 30 s, where it runs out on purpose.
+        final nearEnd =
+            _lastDur > Duration.zero &&
+            _lastDur - _lastPos < const Duration(seconds: 30);
+        final lines = _frameCheck.add(
+          FrameSample(
+            counting: _startedThisSource && playing && seeking != 'yes',
+            frameDrops: dropsVo,
+            decoderDrops: dropsDec,
+            lateFrames: late,
+            waitingForCache: cacheWait == 'yes',
+            cacheSeconds: _openedLocalFile || nearEnd ? null : cache,
+            position: _lastPos,
+            rate: player.state.rate,
+          ),
+          DateTime.now(),
+        );
+        for (final line in lines) {
+          AppLogger.instance.log(line, level: 'W');
+        }
+      } catch (_) {
+        // A failed read just means no line this time.
+      } finally {
+        busy = false;
+      }
+    });
+  }
+
+  /// Stops the frame check, writes the summary it still holds (if anything
+  /// went wrong) and clears it for the next video.
+  void _stopFrameCheck() {
+    _frameCheckTimer?.cancel();
+    _frameCheckTimer = null;
+    final pending = _frameCheck.flush(DateTime.now());
+    if (pending != null) AppLogger.instance.log(pending, level: 'W');
+    _frameCheck.reset();
   }
 
   /// Windows only: writes one app-log line on why link [s] was given up:
@@ -5654,6 +5793,43 @@ class PlayerCubit extends Cubit<PlayerState> {
   // following episode's stream is already resolved when binge-advancing. Tracks
   // the index it fired for so it re-arms whenever the episode/index changes.
   int _prefetchedNextForIndex = -1;
+
+  /// The episode the viewer tapped Next on: its next-episode prefetch runs on
+  /// the next position tick instead of waiting for the usual mark. Tied to the
+  /// index, so it can't carry over to another episode.
+  int _prefetchNextForIdx = -1;
+
+  /// Starts the next-episode prefetch now (the Next button opened the Up Next
+  /// card, so the countdown isn't dead time).
+  void prefetchNextNow() => _prefetchNextForIdx = state.currentIndex;
+
+  /// Optional early start: once the next episode's links are in, send a tiny
+  /// request to the link Play will pick (same picker) so the server and DNS
+  /// are warm when it opens. Plain sources only; Stremio and Z Mode keep their
+  /// own path. Never changes what plays and never throws.
+  Future<void> _warmNextLink(String nextUrl) async {
+    try {
+      final sources = await sl<SourceRepository>().sources(
+        nextUrl,
+        sourceId: sourceId,
+        fast: true,
+      );
+      if (isClosed) return;
+      final target = LinkWarmup.targetFor(
+        pickDefault(
+          sources,
+          prefer: _activeCategory == 'dub' ? AudioKind.dub : AudioKind.sub,
+          preferQuality: _preferredQuality(),
+        ),
+      );
+      if (target == null) return;
+      final ok = await LinkWarmup.warm(target.url, target.headers);
+      debugPrint('[next-episode] early start ${ok ? "ready" : "skipped"}');
+    } catch (_) {
+      // Best effort: the next episode opens exactly as it would without this.
+    }
+  }
+
   List<SkipInterval> get currentSkips => _skips;
 
   /// Interval starts (ms) already auto-skipped for the current episode.
@@ -6102,6 +6278,7 @@ class PlayerCubit extends Cubit<PlayerState> {
 
   Future<void> _persist({bool flush = false}) async {
     if (peek) return; // just looking — leave saved progress alone
+    if (_oldFileStillPlaying) return; // that position is the previous episode's
     // Windows: a link that has not shown a picture or sound yet never saves
     // (its clock can run on subtitles alone over a dead video host).
     if (!shouldSaveDesktopResume(
@@ -6465,6 +6642,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     _startTimer?.cancel();
     _neverStartedTimer?.cancel();
     _desktopSilentTimer?.cancel();
+    _stopFrameCheck(); // also writes its last summary, if any
     _desktopTorrentStartTimer?.cancel();
     _toastTimer?.cancel();
     _discordPauseTimer?.cancel();

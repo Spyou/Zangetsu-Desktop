@@ -144,6 +144,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get filter => 'Filter';
 
   @override
+  String get bookmarked => 'Bookmarked';
+
+  @override
+  String get bookmarkChapter => 'Bookmark chapter';
+
+  @override
+  String get removeChapterBookmark => 'Remove chapter bookmark';
+
+  @override
+  String get noBookmarkedChapters => 'No bookmarked chapters';
+
+  @override
   String get connect => 'Hubungkan';
 
   @override
@@ -885,6 +897,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fit => 'Pas';
+
+  @override
+  String get paperPageTurn => 'Paper turn (single-page only)';
 
   @override
   String get background => 'Latar';
@@ -5105,6 +5120,43 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String backupCountSubscribedShows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followed shows',
+      one: '1 followed show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCountNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications',
+      one: '1 notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreNeedsExtensionEngine =>
+      'extension engine not downloaded: get it in Settings > About, then restore again';
+
+  @override
+  String get replacePhoneCloudBackupTitle =>
+      'Replace your phone\'s cloud backup?';
+
+  @override
+  String get replacePhoneCloudBackupBody =>
+      'Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone\'s. To keep it, restore it here first or save this PC\'s backup to a file instead.';
+
+  @override
+  String get replaceCloudBackup => 'Replace';
+
+  @override
   String backupCountTitleMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6984,11 +7036,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get restoreAppearanceSubtitle =>
-      'Tema, font, gaya poster, baris beranda, tab, dan sumber aktif';
+      'Tema, font, gaya poster, baris beranda, dan tab';
 
   @override
   String get restoreAppearanceNotFromPc =>
-      'Tema, font, gaya poster, baris beranda, tab, dan sumber aktif. Mati karena cadangan ini tidak dibuat di PC.';
+      'Tema, font, gaya poster, baris beranda, dan tab. Mati karena cadangan ini tidak dibuat di PC.';
 
   @override
   String restoreInstalledSources(int installed, int total) {
@@ -7062,4 +7114,315 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => 'Mesin ekstensi dan FFmpeg';
+
+  @override
+  String get enginesDownload => 'Unduh mesin';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return 'Unduh mesin ($size)';
+  }
+
+  @override
+  String get enginesDownloadAgain => 'Unduh lagi';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return 'Mengunduh mesin… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => 'Memasang mesin…';
+
+  @override
+  String get enginesInstalled => 'Terpasang';
+
+  @override
+  String get enginesIncludedWithApp => 'Disertakan dengan aplikasi';
+
+  @override
+  String get enginesNotInstalled =>
+      'Belum terpasang. Diperlukan untuk sumber Aniyomi, Mihon, dan CloudStream serta beberapa unduhan.';
+
+  @override
+  String get enginesReady => 'Mesin terpasang';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return 'Beri nilai $title?';
+  }
+
+  @override
+  String get rateTitleMessage =>
+      'Kamu sudah selesai menontonnya. Pilih skor 1 sampai 10 untuk disimpan ke pelacak yang terhubung.';
+
+  @override
+  String get ratingSaved => 'Nilai disimpan';
+
+  @override
+  String get ttsListen => 'Listen';
+
+  @override
+  String get ttsBackToReading => 'Back to reading';
+
+  @override
+  String get ttsPreviousSentence => 'Previous sentence';
+
+  @override
+  String get ttsNextSentence => 'Next sentence';
+
+  @override
+  String get ttsPlaybackSpeed => 'Playback speed';
+
+  @override
+  String ttsMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get ttsEndOfChapter => 'End of chapter';
+
+  @override
+  String get ttsNamePronunciations => 'Name pronunciations';
+
+  @override
+  String get ttsNameHint => 'Name=pronunciation';
+
+  @override
+  String get ttsVoiceFailed => 'Couldn’t start the system voice.';
+
+  @override
+  String get ttsVoiceFailedRetry =>
+      'Couldn’t start the system voice. Press Play to retry.';
+
+  @override
+  String get ttsNoText => 'This chapter has no text to read aloud.';
+
+  @override
+  String get ttsVoice => 'Voice';
+
+  @override
+  String get ttsSystemVoice => 'Windows voice';
+
+  @override
+  String get ttsVoiceDownloadFailed =>
+      'Couldn’t download the voice. Check your connection and try again.';
+
+  @override
+  String get ttsVoiceUnavailable =>
+      'This voice isn’t available on this PC. Using the Windows voice.';
+
+  @override
+  String get ttsFemale => 'Female';
+
+  @override
+  String get ttsMale => 'Male';
+
+  @override
+  String get ttsNeutral => 'Neutral';
+
+  @override
+  String get ttsAllVoices => 'All';
+
+  @override
+  String get ttsRemoveVoice => 'Remove download';
+
+  @override
+  String ttsVoiceSheetHint(int mb) {
+    return 'Each voice downloads once (about $mb MB) and then works offline.';
+  }
+
+  @override
+  String ttsEngineNote(int mb) {
+    return 'The first one also downloads a $mb MB engine.';
+  }
+
+  @override
+  String get ttsDownload => 'Download';
+
+  @override
+  String get ttsNames => 'Names';
+
+  @override
+  String get ttsReader => 'Reader';
+
+  @override
+  String get ttsUnpacking => 'Unpacking…';
+
+  @override
+  String get ttsStartingVoice => 'Starting voice…';
+
+  @override
+  String ttsDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get torboxAccount => 'Akun';
+
+  @override
+  String get torboxCached => 'ADA DI CACHE';
+
+  @override
+  String get torboxChecking => 'Memeriksa cache TorBox…';
+
+  @override
+  String get torboxCodec => 'Kodek video';
+
+  @override
+  String get torboxCompactPreset => 'Ringkas';
+
+  @override
+  String get torboxConnectedInstant => 'Terhubung · Instan';
+
+  @override
+  String get torboxConnectionFailed =>
+      'Tidak dapat menghubungi TorBox. Coba lagi.';
+
+  @override
+  String get torboxCopyLink => 'Salin tautan';
+
+  @override
+  String get torboxDefaultPreview => 'Menggunakan teks asli add-on';
+
+  @override
+  String get torboxDescriptionTemplate => 'Templat deskripsi';
+
+  @override
+  String get torboxDetailedPreset => 'Terperinci';
+
+  @override
+  String get torboxDeviceExpired =>
+      'Kode kedaluwarsa. Mulai proses masuk lagi.';
+
+  @override
+  String get torboxDeviceInstructions =>
+      'Buka tautan ini di perangkat ini atau perangkat lain dan masukkan kode di bawah.';
+
+  @override
+  String get torboxDeviceWaiting => 'Menunggu persetujuan TorBox…';
+
+  @override
+  String get torboxEnable => 'Aktifkan TorBox Instant';
+
+  @override
+  String get torboxEnterKey => 'Masukkan kunci API';
+
+  @override
+  String get torboxExcludeP2p =>
+      'Kecualikan stream P2P yang tidak ada di cache';
+
+  @override
+  String get torboxExcludeP2pDescription =>
+      'Sembunyikan torrent kecuali TorBox mengonfirmasi bahwa torrent ada di cache. Tautan langsung tetap tersedia.';
+
+  @override
+  String get torboxFilterExclude => 'Kecualikan';
+
+  @override
+  String get torboxFilterOnly => 'Hanya';
+
+  @override
+  String get torboxFilterPrefer => 'Utamakan';
+
+  @override
+  String get torboxFormatting => 'Pemformatan';
+
+  @override
+  String get torboxFormattingReset => 'Format disetel ulang';
+
+  @override
+  String get torboxInstant => 'TorBox Instant';
+
+  @override
+  String get torboxInstantBadge => 'INSTANT';
+
+  @override
+  String get torboxInstantPlayback => 'Pemutaran instan';
+
+  @override
+  String get torboxInvalidKey =>
+      'TorBox menolak kunci API. Periksa kunci atau sambungkan kembali.';
+
+  @override
+  String get torboxLargestFirst => 'Terbesar dahulu';
+
+  @override
+  String get torboxLinkCopied => 'Tautan disalin';
+
+  @override
+  String get torboxLinkNotCached =>
+      'Stream ini tidak lagi ada di cache TorBox.';
+
+  @override
+  String get torboxLivePreview => 'Pratinjau langsung';
+
+  @override
+  String get torboxMaxResults => 'Jumlah hasil maksimum per add-on';
+
+  @override
+  String get torboxMinQuality => 'Kualitas minimum';
+
+  @override
+  String get torboxNameTemplate => 'Templat nama';
+
+  @override
+  String get torboxPlanFree => 'Gratis';
+
+  @override
+  String get torboxPrepareLinks => 'Siapkan tautan teratas';
+
+  @override
+  String get torboxResetFormatting => 'Setel ulang format';
+
+  @override
+  String get torboxSignIn => 'Masuk dengan TorBox';
+
+  @override
+  String get torboxSmallestFirst => 'Terkecil dahulu';
+
+  @override
+  String get torboxStreamFilters => 'Filter stream';
+
+  @override
+  String get torboxTestConnection => 'Uji koneksi';
+
+  @override
+  String get torboxUncached => 'TIDAK ADA DI CACHE';
+
+  @override
+  String get torboxUnknown => 'TIDAK DIKETAHUI';
+
+  @override
+  String get torboxUnlimited => 'Tanpa batas';
+
+  @override
+  String nextUpHeader(int seconds) {
+    return 'BERIKUTNYA · ${seconds}d';
+  }
+
+  @override
+  String nextUpEpisodePrefix(String number) {
+    return 'Ep $number';
+  }
+
+  @override
+  String get nextEpisodeCountdown => 'Hitung mundur Episode Berikutnya';
+
+  @override
+  String get showNextEpisodePopup => 'Tampilkan popup Episode Berikutnya';
+
+  @override
+  String get showNextEpisodePopupDescription =>
+      'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.';
+
+  @override
+  String get cacheNextEpisodeEarly => 'Cache next episode early';
+
+  @override
+  String get cacheNextEpisodeEarlyDescription =>
+      'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
 }

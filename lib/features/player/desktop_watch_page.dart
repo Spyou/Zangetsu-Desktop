@@ -603,6 +603,16 @@ class DesktopWatchPageState extends State<PlayerWatchPage> {
                         );
                       },
                     ),
+                  // Up Next pill, bottom-left, just above the transport bar.
+                  if (widget.nextUpOverlay case final overlay?)
+                    ValueListenableBuilder<double>(
+                      valueListenable: _transportHeight,
+                      builder: (context, barH, _) => Positioned(
+                        left: 16,
+                        bottom: barH > 0 ? barH + 8 : 72,
+                        child: overlay(barH > 0),
+                      ),
+                    ),
                 ],
               ),
             );
@@ -956,8 +966,9 @@ class DesktopWatchPageState extends State<PlayerWatchPage> {
 
   /// Comments section under the video in the left column: a graphite card
   /// (same surface, hairline border and 14px radius as the description card)
-  /// with a header row. Still a "Coming soon" placeholder, as the side panel
-  /// tab it replaces was.
+  /// with a header row, then the live comments of the playing episode. Without
+  /// a [PlayerWatchPage.commentsBuilder] (the loading page) it shows "Coming
+  /// soon".
   Widget _comments(AppLocalizations l10n) {
     return Container(
       key: const ValueKey('watch-comments'),
@@ -981,24 +992,35 @@ class DesktopWatchPageState extends State<PlayerWatchPage> {
             ),
           ),
           const Divider(height: 1, color: AppColors.hairline),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
-            child: Column(
-              children: [
-                _lucide(
-                  'message-square',
-                  size: 26,
-                  color: AppColors.textSecondary,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  l10n.watchComingSoon,
-                  textAlign: TextAlign.center,
-                  style: AppText.body.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
+          if (widget.commentsBuilder != null)
+            SizedBox(
+              height: 620,
+              child: Material(
+                color: Colors.transparent,
+                child: widget.commentsBuilder!(),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+              child: Column(
+                children: [
+                  _lucide(
+                    'message-square',
+                    size: 26,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.watchComingSoon,
+                    textAlign: TextAlign.center,
+                    style: AppText.body.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -39,6 +39,7 @@ import 'sources_desktop_kit.dart'
     show DesktopProviderScope, desktopPanelsEnabled, dismissDesktopTooltips;
 import 'zangetsu_sources_screen.dart';
 import '../../l10n/l10n.dart';
+import '../update/engines_download_widgets.dart';
 
 /// Windows-only hub behaviour (src-10/13/15/16) is gated on this, so phone
 /// keeps its exact layout and numbers.
@@ -707,14 +708,11 @@ class _EcoRow extends StatelessWidget {
   }
 
   /// Windows row for an ecosystem that cannot run (engine files missing):
-  /// greyed out, not tappable, with the reason and an Open folder button.
+  /// greyed out, not tappable, with the reason and a "Download engines"
+  /// button (size and progress included). Open folder stays in the
+  /// right-click menu for people who extract the engines by hand.
   Widget _disabledRow(BuildContext context, String reason) {
-    final button = OutlinedButton.icon(
-      key: ValueKey('eco-open-folder-$title'),
-      onPressed: () => unawaited(_openAppFolder()),
-      icon: const Icon(Icons.folder_open_rounded, size: 18),
-      label: Text(appL10n.openFolder),
-    );
+    final button = EnginesDownloadButton(key: ValueKey('eco-download-$title'));
     if (DesktopSettingsScope.contains(context)) {
       return GraphiteSettingsPanel(
         margin: EdgeInsets.zero,

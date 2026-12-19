@@ -430,9 +430,20 @@ class SourceCatalogueHomeContentState
     // Windows Home's hero already shows the first section, so it is not
     // repeated as a row there; elsewhere every row the source returned shows.
     final rows = _rowSections(sections);
+    // A source can return several rows from one home entry (AllMovieLand
+    // returns eight from "Home"), and every row then carries the same
+    // categoryId. Count repeats so each row still gets its own key.
+    final seen = <String, int>{};
     final keys = [
       for (var i = 0; i < rows.length; i++)
-        ValueKey(rows[i].more?.categoryId ?? '${rows[i].title}:$i'),
+        ValueKey((
+          rows[i].more?.categoryId ?? '${rows[i].title}:$i',
+          seen.update(
+            rows[i].more?.categoryId ?? '${rows[i].title}:$i',
+            (n) => n + 1,
+            ifAbsent: () => 0,
+          ),
+        )),
     ];
     final indices = {for (var i = 0; i < keys.length; i++) keys[i]: i};
     return SliverMainAxisGroup(

@@ -1,18 +1,19 @@
 import '../../core/models/home_section.dart';
 import '../../core/models/media_item.dart';
 
-/// How many titles of a one-section source catalogue go to the banner.
+/// How many titles of a source catalogue go to the banner.
 const desktopSourceBannerCount = 5;
 
 /// Windows Home (home-11 A): splits an extension's catalogue into the banner
-/// titles and the shelves below it, so the banner's titles are not repeated
-/// as the first shelf.
+/// titles and the shelves below it.
 ///
-/// With several sections the first one feeds the banner and is left out of
-/// the shelves (as the phone does). A lone section lends only its first
-/// [desktopSourceBannerCount] titles to the banner and its shelf keeps the
-/// rest; [trimmedFrom] then names the original section so See all can still
-/// open all of it (with its paging).
+/// With several sections the first one lends its first
+/// [desktopSourceBannerCount] titles to the banner and still shows as a normal
+/// shelf, as the phone's source catalogue does (a source like AniWorld puts
+/// its "Beliebte Animes" row first, and it must stay a row). A lone section
+/// lends only its first [desktopSourceBannerCount] titles to the banner and
+/// its shelf keeps the rest; [trimmedFrom] then names the original section so
+/// See all can still open all of it (with its paging).
 ({
   List<MediaItem> featured,
   List<HomeSection> shelves,
@@ -24,8 +25,8 @@ desktopSourceCatalogueSplit(List<HomeSection> sections) {
   }
   if (sections.length > 1) {
     return (
-      featured: sections.first.items,
-      shelves: sections.sublist(1),
+      featured: sections.first.items.take(desktopSourceBannerCount).toList(),
+      shelves: sections,
       trimmedFrom: null,
     );
   }

@@ -101,4 +101,23 @@ void main() {
     ], onProgress: (p) => seen.add('${p.done}/${p.total} ${p.current}'));
     expect(seen, ['0/2 Anikoto', '1/2 Other', '2/2 null']);
   });
+
+  test('engine kinds are not tried while the engine is missing', () async {
+    final started = <String>[];
+    final summary = await runSourceInstalls(
+      [
+        _task('Cs', kind: SourceInstallKind.cloudStream, started: started),
+        _task('Ani', started: started),
+        _task('Novel', kind: SourceInstallKind.novel, started: started),
+      ],
+      unavailableKinds: kEngineSourceInstallKinds,
+      unavailableReason: 'engine missing',
+    );
+    expect(started, ['Novel']);
+    expect(summary.installed, 1);
+    expect(summary.failures, [
+      'Ext: Cs (engine missing)',
+      'Ext: Ani (engine missing)',
+    ]);
+  });
 }

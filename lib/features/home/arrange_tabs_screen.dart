@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/models/watch_status.dart';
+import '../../core/playback/category_store.dart';
+import '../../core/profiles/profile_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/desktop_settings_surface.dart'
@@ -9,13 +11,24 @@ import '../../l10n/l10n.dart';
 import 'library_filter.dart';
 
 /// Lets the user put My List's tabs (All, Watching, Completed...) in their own
-/// order. Drag by the handle, or use the arrows (focusable, so a TV remote
-/// works too).
+/// order, the user's own lists included. Drag by the handle, or use the
+/// arrows (focusable, so a TV remote works too).
 class ArrangeTabsScreen extends StatefulWidget {
-  const ArrangeTabsScreen({super.key, required this.reading});
+  const ArrangeTabsScreen({
+    super.key,
+    required this.reading,
+    required this.categories,
+    this.profileId = kDefaultProfileId,
+  });
 
   /// Whether the tabs are named for reading (manga / novels) or watching.
   final bool reading;
+
+  /// The user's own lists shown for the kind on screen.
+  final List<ListCategory> categories;
+
+  /// The profile whose tab order is edited.
+  final String profileId;
 
   @override
   State<ArrangeTabsScreen> createState() => _ArrangeTabsScreenState();
@@ -23,11 +36,15 @@ class ArrangeTabsScreen extends StatefulWidget {
 
 /// State of [ArrangeTabsScreen]: the order being edited.
 class _ArrangeTabsScreenState extends State<ArrangeTabsScreen> {
-  final List<String> _ids = LibraryTabPrefs.order;
+  late final Map<String, String> _labels = _categoryLabels(widget.categories);
+  late final List<String> _ids = _arrangeableTabIds(
+    widget.categories,
+    widget.profileId,
+  );
 
   /// Saves the order and closes the page.
   Future<void> _done() async {
-    await LibraryTabPrefs.save(_ids);
+    await LibraryTabPrefs.save(_ids, profileId: widget.profileId);
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -39,6 +56,7 @@ class _ArrangeTabsScreenState extends State<ArrangeTabsScreen> {
     ),
     body: _ArrangeTabsList(
       ids: _ids,
+      labels: _labels,
       reading: widget.reading,
       onChanged: () => setState(() {}),
     ),
@@ -47,12 +65,16 @@ class _ArrangeTabsScreenState extends State<ArrangeTabsScreen> {
 
 /// Windows: the same tab arranging as [ArrangeTabsScreen], drawn as a
 /// graphite settings dialog (the Windows style) instead of a full page.
-/// Saves the order on Done; Cancel leaves it as it was.
+/// Saves the order on Done; Cancel leaves it as it was. [categories] are the
+/// user's own lists for the kind on screen; the order is kept per [profileId].
 Future<void> showArrangeTabsDialog(
   BuildContext context, {
   required bool reading,
+  List<ListCategory> categories = const [],
+  String profileId = kDefaultProfileId,
 }) async {
-  final ids = LibraryTabPrefs.order;
+  final labels = _categoryLabels(categories);
+  final ids = _arrangeableTabIds(categories, profileId);
   final saved = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
@@ -75,6 +97,7 @@ Future<void> showArrangeTabsDialog(
         child: StatefulBuilder(
           builder: (context, setState) => _ArrangeTabsList(
             ids: ids,
+            labels: labels,
             reading: reading,
             onChanged: () => setState(() {}),
           ),
@@ -99,20 +122,39 @@ Future<void> showArrangeTabsDialog(
       ],
     ),
   );
-  if (saved == true) await LibraryTabPrefs.save(ids);
+  if (saved == true) await LibraryTabPrefs.save(ids, profileId: profileId);
 }
+
+/// Tab ids for the user's own lists (`cat:<id>`) mapped to their names.
+Map<String, String> _categoryLabels(List<ListCategory> categories) => {
+  for (final category in categories) 'cat:${category.id}': category.name,
+};
+
+/// The built-in tabs plus [categories], in the profile's saved order.
+List<String> _arrangeableTabIds(
+  List<ListCategory> categories,
+  String profileId,
+) => orderLibraryTabs(
+  [...defaultLibraryTabIds, ..._categoryLabels(categories).keys],
+  (id) => id,
+  profileId: profileId,
+);
 
 /// The reorderable tab list shared by the phone page and the Windows dialog.
 /// Moves happen in [ids] in place; [onChanged] redraws the owner.
 class _ArrangeTabsList extends StatelessWidget {
   const _ArrangeTabsList({
     required this.ids,
+    required this.labels,
     required this.reading,
     required this.onChanged,
   });
 
   /// The tab ids in their current order (edited in place).
   final List<String> ids;
+
+  /// Names of the user's own lists, by tab id.
+  final Map<String, String> labels;
 
   /// Whether the tabs are named for reading or watching.
   final bool reading;
@@ -123,10 +165,11 @@ class _ArrangeTabsList extends StatelessWidget {
   /// The tab's visible name.
   String _label(BuildContext context, String id) => id == 'all'
       ? context.l10n.all
-      : shortLabelFor(
-          WatchStatus.values.firstWhere((s) => 'status:${s.name}' == id),
-          reading: reading,
-        );
+      : labels[id] ??
+            shortLabelFor(
+              WatchStatus.values.firstWhere((s) => 'status:${s.name}' == id),
+              reading: reading,
+            );
 
   /// Moves the tab at [from] to [to] (ignored when [to] is out of range).
   void _move(int from, int to) {

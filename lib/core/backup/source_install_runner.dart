@@ -5,6 +5,14 @@ import 'dart:async';
 /// times out twice in a row, its remaining installs are skipped.
 enum SourceInstallKind { cloudStream, aniyomi, mihon, novel, mangayomi }
 
+/// Kinds that run inside the downloadable extension engine (Java runtime and
+/// Miwayomi): they can't install while it is missing.
+const Set<SourceInstallKind> kEngineSourceInstallKinds = {
+  SourceInstallKind.cloudStream,
+  SourceInstallKind.aniyomi,
+  SourceInstallKind.mihon,
+};
+
 /// One source install queued by `SourcesBackup.planInstalls`.
 ///
 /// [run] performs the install and returns true on success; returning false
@@ -118,12 +126,19 @@ enum _Attempt { ok, failed, timedOut, cancelled }
 /// runtime would otherwise cost the full time limit for every item).
 /// [cancel] stops the queue; [onProgress] is called before each install and
 /// once at the end. Never throws.
+///
+/// Installs of a kind in [unavailableKinds] are not tried: they fail at once
+/// with [unavailableReason] after their label (the CloudStream plugins and
+/// Aniyomi / Mihon extensions when the extension engine isn't downloaded, so
+/// the result says why instead of listing bare failures).
 Future<SourceInstallSummary> runSourceInstalls(
   List<SourceInstallTask> tasks, {
   Duration perItemTimeout = const Duration(seconds: 90),
   int maxConsecutiveTimeouts = 2,
   SourceInstallCancel? cancel,
   void Function(SourceInstallProgress progress)? onProgress,
+  Set<SourceInstallKind> unavailableKinds = const {},
+  String unavailableReason = '',
 }) async {
   final failures = <String>[];
   final timeoutsInARow = <SourceInstallKind, int>{};
@@ -136,6 +151,10 @@ Future<SourceInstallSummary> runSourceInstalls(
     if (cancelled || (cancel?.isCancelled ?? false)) {
       cancelled = true;
       failures.add('${task.failureLabel} (cancelled)');
+      continue;
+    }
+    if (unavailableKinds.contains(task.kind)) {
+      failures.add('${task.failureLabel} ($unavailableReason)');
       continue;
     }
     if (stoppedKinds.contains(task.kind)) {

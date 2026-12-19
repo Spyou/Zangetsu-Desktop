@@ -44,8 +44,12 @@ class ResumeMark {
 
 /// Hive-backed per-(sourceId, episodeId) resume positions.
 class ResumeStore {
-  ResumeStore({String? Function()? currentProfileId})
+  ResumeStore({String? Function()? currentProfileId, this.onEpisodeFinished})
     : _currentProfileId = currentProfileId;
+
+  /// Called once, the moment an episode first plays through to the end (never
+  /// for hand-marked ones). Feeds the Stats activity log.
+  final void Function(Duration duration)? onEpisodeFinished;
 
   final String? Function()? _currentProfileId;
   String get _profileId => _currentProfileId?.call() ?? kDefaultProfileId;
@@ -108,6 +112,10 @@ class ResumeStore {
     final key = _key(sourceId, showId, episodeId);
     final prev = _box.get(key);
     final manuallyWatched = prev?['markedWatched'] == true;
+    final wasFinished = _playedThrough(
+      (prev?['positionMs'] as num?)?.toInt() ?? 0,
+      (prev?['durationMs'] as num?)?.toInt() ?? 0,
+    );
     // An unwatched override survives partial replays (so the tracker can't
     // re-tick an episode being rewatched) and is dropped once playback
     // actually reaches the end, same 92% rule as [ResumeMark.finished].
@@ -121,6 +129,11 @@ class ResumeStore {
       if (manuallyWatched) 'markedWatched': true,
       if (keepUnwatched) 'markedUnwatched': true,
     });
+    if (!manuallyWatched &&
+        !wasFinished &&
+        _playedThrough(position.inMilliseconds, duration.inMilliseconds)) {
+      onEpisodeFinished?.call(duration);
+    }
     // Logged because its ABSENCE is the interesting case. The flush runs from
     // the player's dispose(), so when Android kills the app straight out of
     // picture-in-picture it never happens and the position is silently lost —
@@ -131,6 +144,39 @@ class ResumeStore {
       '· $sourceId $episodeId',
     );
   }
+
+  /// One pass over this profile's marks: how many episodes were played to
+  /// the end, their total runtime in ms, and the `sourceId::showId` of every
+  /// title with at least one. Hand-marked episodes don't count, so the stats
+  /// can't be pumped by marking a whole season watched. Keys too long to read
+  /// back (hashed) still count, but can't name their title.
+  ({int count, int ms, Set<String> shows}) finishedSummary() {
+    if (!Hive.isBoxOpen(boxName)) return (count: 0, ms: 0, shows: <String>{});
+    final prefix = _profileId == kDefaultProfileId
+        ? ''
+        : profileScopePrefix(_profileId);
+    var count = 0;
+    var ms = 0;
+    final shows = <String>{};
+    for (final key in _box.keys) {
+      if (!profileOwnsKey(key, _profileId)) continue;
+      final m = _box.get(key);
+      if (m == null || m['markedWatched'] == true) continue;
+      final dur = (m['durationMs'] as num?)?.toInt() ?? 0;
+      if (!_playedThrough((m['positionMs'] as num?)?.toInt() ?? 0, dur)) {
+        continue;
+      }
+      count++;
+      ms += dur;
+      final parts = (key as String).substring(prefix.length).split('::');
+      if (parts.length >= 3) shows.add('${parts[0]}::${parts[1]}');
+    }
+    return (count: count, ms: ms, shows: shows);
+  }
+
+  /// A 1 minute floor: a bogus 1 ms "duration" can't count as an episode.
+  static bool _playedThrough(int posMs, int durMs) =>
+      durMs >= 60000 && posMs >= durMs * 0.92;
 
   ResumeMark? get(String sourceId, String showId, String episodeId) {
     // A mark saved under the TMDB key before the anime link was known is

@@ -8,6 +8,98 @@ import '../aniyomi/aniyomi_image_provider.dart';
 import '../mihon/mihon_image_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import 'poster_palette.dart';
+
+/// Poster-derived colours for a poster-tinted badge or scrim: the scrim tint,
+/// the pill fill and text, and the subtitle colour.
+@immutable
+class ContinueCardColors {
+  /// Creates the colour set.
+  const ContinueCardColors({
+    required this.scrimColor,
+    required this.pillBackground,
+    required this.pillForeground,
+    required this.subtitleColor,
+  });
+
+  final Color scrimColor;
+  final Color pillBackground;
+  final Color pillForeground;
+  final Color subtitleColor;
+}
+
+/// Derives a dark bottom scrim tint, solid soft pastel pill fill with crisp
+/// dark text, and light pastel subtitle colour from [dominant].
+///
+/// Falls back to dark obsidian and neutral pastel tones when [dominant] is null
+/// or nearly achromatic.
+ContinueCardColors continueCardColorsFor(Color? dominant) {
+  const neutral = ContinueCardColors(
+    scrimColor: AppColors.defaultBg,
+    pillBackground: Color(0xFFE6E8F0),
+    pillForeground: Color(0xFF101116),
+    subtitleColor: Color(0xC7FFFFFF),
+  );
+  if (dominant == null) return neutral;
+  final hsl = HSLColor.fromColor(dominant);
+  if (hsl.saturation < 0.06) return neutral;
+  final scrimAccent = hsl
+      .withSaturation(hsl.saturation.clamp(0.25, 0.75))
+      .withLightness(0.18)
+      .toColor();
+  return ContinueCardColors(
+    scrimColor: Color.lerp(AppColors.defaultBg, scrimAccent, 0.55)!,
+    pillBackground: hsl
+        .withSaturation(hsl.saturation.clamp(0.45, 0.80))
+        .withLightness(0.84)
+        .toColor(),
+    pillForeground: hsl
+        .withSaturation(hsl.saturation.clamp(0.30, 0.65))
+        .withLightness(0.11)
+        .toColor(),
+    subtitleColor: hsl
+        .withSaturation(hsl.saturation.clamp(0.35, 0.78))
+        .withLightness(0.76)
+        .toColor(),
+  );
+}
+
+/// Poster colour cache shared by poster cards, including in-flight work.
+abstract final class PosterPaletteCache {
+  static const int _maxEntries = 200;
+  static final _colors = <String, Color>{};
+  static final _pending = <String, Future<Color?>>{};
+
+  /// The cached colour for [url] (marking it recently used), or null.
+  static Color? lookup(String url) {
+    final color = _colors.remove(url);
+    if (color != null) _colors[url] = color;
+    return color;
+  }
+
+  /// The colour for [url]: cached, or extracted once and shared by callers
+  /// that ask while the work is running.
+  static Future<Color?> load(String url, Map<String, String>? headers) {
+    final cached = lookup(url);
+    if (cached != null) return Future.value(cached);
+    return _pending.putIfAbsent(url, () async {
+      try {
+        final color = await extractAdaptiveColor(url, headers);
+        if (color != null) {
+          if (_colors.length >= _maxEntries) _colors.remove(_colors.keys.first);
+          _colors[url] = color;
+        }
+        return color;
+      } finally {
+        _pending.remove(url);
+      }
+    });
+  }
+
+  /// Empties the cache; for widget tests.
+  @visibleForTesting
+  static void clear() => _colors.clear();
+}
 
 /// Landscape (16:9) "Continue Watching" card — the episode thumbnail with the
 /// title + episode label overlaid bottom-left on a scrim, and a resume progress

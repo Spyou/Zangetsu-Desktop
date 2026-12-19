@@ -4,18 +4,15 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
+import '../desktop/desktop_engine_files.dart';
+
 /// Extracts offline artwork from app-owned saved videos. Only cache files are
 /// written; source videos are read-only and network protocols are disallowed.
 class DesktopDownloadThumbnails {
+  /// [engine] is ffmpeg.exe; by default the app's own (bundled beside the
+  /// app, or fetched by "Download engines").
   DesktopDownloadThumbnails({String? engine})
-    : engine =
-          engine ??
-          p.join(
-            File(Platform.resolvedExecutable).parent.path,
-            'engines',
-            'ffmpeg',
-            'ffmpeg.exe',
-          );
+    : engine = engine ?? DesktopEngineFiles.ffmpegExe;
   final String engine;
 
   /// Cache identity includes file size/modification time, so replacement media

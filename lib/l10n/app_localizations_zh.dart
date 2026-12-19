@@ -144,6 +144,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filter => '筛选';
 
   @override
+  String get bookmarked => 'Bookmarked';
+
+  @override
+  String get bookmarkChapter => 'Bookmark chapter';
+
+  @override
+  String get removeChapterBookmark => 'Remove chapter bookmark';
+
+  @override
+  String get noBookmarkedChapters => 'No bookmarked chapters';
+
+  @override
   String get connect => '连接';
 
   @override
@@ -869,6 +881,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fit => '适应';
+
+  @override
+  String get paperPageTurn => 'Paper turn (single-page only)';
 
   @override
   String get background => '背景';
@@ -4993,6 +5008,43 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String backupCountSubscribedShows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followed shows',
+      one: '1 followed show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCountNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications',
+      one: '1 notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreNeedsExtensionEngine =>
+      'extension engine not downloaded: get it in Settings > About, then restore again';
+
+  @override
+  String get replacePhoneCloudBackupTitle =>
+      'Replace your phone\'s cloud backup?';
+
+  @override
+  String get replacePhoneCloudBackupBody =>
+      'Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone\'s. To keep it, restore it here first or save this PC\'s backup to a file instead.';
+
+  @override
+  String get replaceCloudBackup => 'Replace';
+
+  @override
   String backupCountTitleMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6868,11 +6920,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get restoreAppearanceSubtitle => '主题、字体、海报样式、首页行、标签页和当前来源';
+  String get restoreAppearanceSubtitle => '主题、字体、海报样式、首页行和标签页';
 
   @override
   String get restoreAppearanceNotFromPc =>
-      '主题、字体、海报样式、首页行、标签页和当前来源。此备份不是在电脑上创建的，因此已关闭。';
+      '主题、字体、海报样式、首页行和标签页。此备份不是在电脑上创建的，因此已关闭。';
 
   @override
   String restoreInstalledSources(int installed, int total) {
@@ -6943,6 +6995,309 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get listIdleDropUnit => 'more days in Paused';
+
+  @override
+  String get enginesTitle => '扩展引擎和 FFmpeg';
+
+  @override
+  String get enginesDownload => '下载引擎';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return '下载引擎（$size）';
+  }
+
+  @override
+  String get enginesDownloadAgain => '重新下载';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return '正在下载引擎… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => '正在安装引擎…';
+
+  @override
+  String get enginesInstalled => '已安装';
+
+  @override
+  String get enginesIncludedWithApp => '随应用附带';
+
+  @override
+  String get enginesNotInstalled =>
+      '未安装。Aniyomi、Mihon 和 CloudStream 来源及部分下载需要它。';
+
+  @override
+  String get enginesReady => '引擎已安装';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '给 $title 评分？';
+  }
+
+  @override
+  String get rateTitleMessage => '你已看完。选择 1 到 10 的评分，将保存到已连接的追踪服务。';
+
+  @override
+  String get ratingSaved => '评分已保存';
+
+  @override
+  String get ttsListen => 'Listen';
+
+  @override
+  String get ttsBackToReading => 'Back to reading';
+
+  @override
+  String get ttsPreviousSentence => 'Previous sentence';
+
+  @override
+  String get ttsNextSentence => 'Next sentence';
+
+  @override
+  String get ttsPlaybackSpeed => 'Playback speed';
+
+  @override
+  String ttsMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get ttsEndOfChapter => 'End of chapter';
+
+  @override
+  String get ttsNamePronunciations => 'Name pronunciations';
+
+  @override
+  String get ttsNameHint => 'Name=pronunciation';
+
+  @override
+  String get ttsVoiceFailed => 'Couldn’t start the system voice.';
+
+  @override
+  String get ttsVoiceFailedRetry =>
+      'Couldn’t start the system voice. Press Play to retry.';
+
+  @override
+  String get ttsNoText => 'This chapter has no text to read aloud.';
+
+  @override
+  String get ttsVoice => 'Voice';
+
+  @override
+  String get ttsSystemVoice => 'Windows voice';
+
+  @override
+  String get ttsVoiceDownloadFailed =>
+      'Couldn’t download the voice. Check your connection and try again.';
+
+  @override
+  String get ttsVoiceUnavailable =>
+      'This voice isn’t available on this PC. Using the Windows voice.';
+
+  @override
+  String get ttsFemale => 'Female';
+
+  @override
+  String get ttsMale => 'Male';
+
+  @override
+  String get ttsNeutral => 'Neutral';
+
+  @override
+  String get ttsAllVoices => 'All';
+
+  @override
+  String get ttsRemoveVoice => 'Remove download';
+
+  @override
+  String ttsVoiceSheetHint(int mb) {
+    return 'Each voice downloads once (about $mb MB) and then works offline.';
+  }
+
+  @override
+  String ttsEngineNote(int mb) {
+    return 'The first one also downloads a $mb MB engine.';
+  }
+
+  @override
+  String get ttsDownload => 'Download';
+
+  @override
+  String get ttsNames => 'Names';
+
+  @override
+  String get ttsReader => 'Reader';
+
+  @override
+  String get ttsUnpacking => 'Unpacking…';
+
+  @override
+  String get ttsStartingVoice => 'Starting voice…';
+
+  @override
+  String ttsDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get torboxAccount => '账户';
+
+  @override
+  String get torboxCached => '已缓存';
+
+  @override
+  String get torboxChecking => '正在检查 TorBox 缓存…';
+
+  @override
+  String get torboxCodec => '视频编码';
+
+  @override
+  String get torboxCompactPreset => '精简';
+
+  @override
+  String get torboxConnectedInstant => '已连接 · 即时播放';
+
+  @override
+  String get torboxConnectionFailed => '无法连接到 TorBox。请重试。';
+
+  @override
+  String get torboxCopyLink => '复制链接';
+
+  @override
+  String get torboxDefaultPreview => '使用插件的原始文本';
+
+  @override
+  String get torboxDescriptionTemplate => '描述模板';
+
+  @override
+  String get torboxDetailedPreset => '详细';
+
+  @override
+  String get torboxDeviceExpired => '代码已过期。请重新登录。';
+
+  @override
+  String get torboxDeviceInstructions => '在此设备或另一台设备上打开链接，并输入下方代码。';
+
+  @override
+  String get torboxDeviceWaiting => '正在等待 TorBox 授权…';
+
+  @override
+  String get torboxEnable => '启用 TorBox Instant';
+
+  @override
+  String get torboxEnterKey => '输入 API 密钥';
+
+  @override
+  String get torboxExcludeP2p => '排除未缓存的 P2P 流';
+
+  @override
+  String get torboxExcludeP2pDescription => '只有 TorBox 确认已缓存的种子才会显示。直连链接仍可使用。';
+
+  @override
+  String get torboxFilterExclude => '排除';
+
+  @override
+  String get torboxFilterOnly => '仅限';
+
+  @override
+  String get torboxFilterPrefer => '优先';
+
+  @override
+  String get torboxFormatting => '格式设置';
+
+  @override
+  String get torboxFormattingReset => '格式已重置';
+
+  @override
+  String get torboxInstant => 'TorBox Instant';
+
+  @override
+  String get torboxInstantBadge => 'INSTANT';
+
+  @override
+  String get torboxInstantPlayback => '即时播放';
+
+  @override
+  String get torboxInvalidKey => 'TorBox 拒绝了 API 密钥。请检查密钥或重新连接。';
+
+  @override
+  String get torboxLargestFirst => '大小从大到小';
+
+  @override
+  String get torboxLinkCopied => '链接已复制';
+
+  @override
+  String get torboxLinkNotCached => '此视频流已不在 TorBox 缓存中。';
+
+  @override
+  String get torboxLivePreview => '实时预览';
+
+  @override
+  String get torboxMaxResults => '每个插件的结果上限';
+
+  @override
+  String get torboxMinQuality => '最低画质';
+
+  @override
+  String get torboxNameTemplate => '名称模板';
+
+  @override
+  String get torboxPlanFree => '免费';
+
+  @override
+  String get torboxPrepareLinks => '预先准备靠前的链接';
+
+  @override
+  String get torboxResetFormatting => '重置格式';
+
+  @override
+  String get torboxSignIn => '使用 TorBox 登录';
+
+  @override
+  String get torboxSmallestFirst => '大小从小到大';
+
+  @override
+  String get torboxStreamFilters => '流筛选';
+
+  @override
+  String get torboxTestConnection => '测试连接';
+
+  @override
+  String get torboxUncached => '未缓存';
+
+  @override
+  String get torboxUnknown => '未知';
+
+  @override
+  String get torboxUnlimited => '不限';
+
+  @override
+  String nextUpHeader(int seconds) {
+    return '即将播放 · $seconds秒';
+  }
+
+  @override
+  String nextUpEpisodePrefix(String number) {
+    return '第$number集';
+  }
+
+  @override
+  String get nextEpisodeCountdown => '下一集倒计时';
+
+  @override
+  String get showNextEpisodePopup => '显示下一集弹窗';
+
+  @override
+  String get showNextEpisodePopupDescription =>
+      'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.';
+
+  @override
+  String get cacheNextEpisodeEarly => 'Cache next episode early';
+
+  @override
+  String get cacheNextEpisodeEarlyDescription =>
+      'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -10593,11 +10948,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get restoreAppearanceSubtitle => '主題、字型、海報樣式、首頁列、分頁和目前來源';
+  String get restoreAppearanceSubtitle => '主題、字型、海報樣式、首頁列和分頁';
 
   @override
   String get restoreAppearanceNotFromPc =>
-      '主題、字型、海報樣式、首頁列、分頁和目前來源。此備份不是在電腦上建立的，因此已關閉。';
+      '主題、字型、海報樣式、首頁列和分頁。此備份不是在電腦上建立的，因此已關閉。';
 
   @override
   String restoreInstalledSources(int installed, int total) {
@@ -10646,4 +11001,206 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String zSrcInstalledOfTotal(int installed, int total) {
     return '已安裝 $installed 個，共 $total 個';
   }
+
+  @override
+  String get enginesTitle => '擴充引擎和 FFmpeg';
+
+  @override
+  String get enginesDownload => '下載引擎';
+
+  @override
+  String enginesDownloadSize(String size) {
+    return '下載引擎（$size）';
+  }
+
+  @override
+  String get enginesDownloadAgain => '重新下載';
+
+  @override
+  String enginesDownloadingPercent(String percent) {
+    return '正在下載引擎… $percent%';
+  }
+
+  @override
+  String get enginesInstalling => '正在安裝引擎…';
+
+  @override
+  String get enginesInstalled => '已安裝';
+
+  @override
+  String get enginesIncludedWithApp => '隨應用程式附帶';
+
+  @override
+  String get enginesNotInstalled =>
+      '未安裝。Aniyomi、Mihon 和 CloudStream 來源及部分下載需要它。';
+
+  @override
+  String get enginesReady => '引擎已安裝';
+
+  @override
+  String rateTitleQuestion(String title) {
+    return '為 $title 評分？';
+  }
+
+  @override
+  String get rateTitleMessage => '你已看完。選擇 1 到 10 的評分，將儲存到已連結的追蹤服務。';
+
+  @override
+  String get ratingSaved => '評分已儲存';
+
+  @override
+  String get torboxAccount => '帳戶';
+
+  @override
+  String get torboxCached => '已快取';
+
+  @override
+  String get torboxChecking => '正在檢查 TorBox 快取…';
+
+  @override
+  String get torboxCodec => '視訊編碼';
+
+  @override
+  String get torboxCompactPreset => '精簡';
+
+  @override
+  String get torboxConnectedInstant => '已連線 · 即時播放';
+
+  @override
+  String get torboxConnectionFailed => '無法連線至 TorBox。請再試一次。';
+
+  @override
+  String get torboxCopyLink => '複製連結';
+
+  @override
+  String get torboxDefaultPreview => '使用附加元件的原始文字';
+
+  @override
+  String get torboxDescriptionTemplate => '描述範本';
+
+  @override
+  String get torboxDetailedPreset => '詳細';
+
+  @override
+  String get torboxDeviceExpired => '代碼已過期。請重新登入。';
+
+  @override
+  String get torboxDeviceInstructions => '在此裝置或其他裝置開啟連結，再輸入下方代碼。';
+
+  @override
+  String get torboxDeviceWaiting => '正在等待 TorBox 授權…';
+
+  @override
+  String get torboxEnable => '啟用 TorBox Instant';
+
+  @override
+  String get torboxEnterKey => '輸入 API 金鑰';
+
+  @override
+  String get torboxExcludeP2p => '排除未快取的 P2P 串流';
+
+  @override
+  String get torboxExcludeP2pDescription => '只顯示經 TorBox 確認已快取的種子。直接連結仍可使用。';
+
+  @override
+  String get torboxFilterExclude => '排除';
+
+  @override
+  String get torboxFilterOnly => '僅限';
+
+  @override
+  String get torboxFilterPrefer => '優先';
+
+  @override
+  String get torboxFormatting => '格式設定';
+
+  @override
+  String get torboxFormattingReset => '格式已重設';
+
+  @override
+  String get torboxInstant => 'TorBox Instant';
+
+  @override
+  String get torboxInstantPlayback => '即時播放';
+
+  @override
+  String get torboxInvalidKey => 'TorBox 拒絕了 API 金鑰。請檢查金鑰或重新連線。';
+
+  @override
+  String get torboxLargestFirst => '大小由大至小';
+
+  @override
+  String get torboxLinkCopied => '已複製連結';
+
+  @override
+  String get torboxLinkNotCached => '此串流已不在 TorBox 快取中。';
+
+  @override
+  String get torboxLivePreview => '即時預覽';
+
+  @override
+  String get torboxMaxResults => '每個附加元件的結果上限';
+
+  @override
+  String get torboxMinQuality => '最低畫質';
+
+  @override
+  String get torboxNameTemplate => '名稱範本';
+
+  @override
+  String get torboxPlanFree => '免費';
+
+  @override
+  String get torboxPrepareLinks => '預先準備前幾個連結';
+
+  @override
+  String get torboxResetFormatting => '重設格式';
+
+  @override
+  String get torboxSignIn => '使用 TorBox 登入';
+
+  @override
+  String get torboxSmallestFirst => '大小由小至大';
+
+  @override
+  String get torboxStreamFilters => '串流篩選';
+
+  @override
+  String get torboxTestConnection => '測試連線';
+
+  @override
+  String get torboxUncached => '未快取';
+
+  @override
+  String get torboxUnknown => '未知';
+
+  @override
+  String get torboxUnlimited => '不限';
+
+  @override
+  String nextUpHeader(int seconds) {
+    return '即將播放 · $seconds秒';
+  }
+
+  @override
+  String nextUpEpisodePrefix(String number) {
+    return '第$number集';
+  }
+
+  @override
+  String get nextEpisodeCountdown => '下一集倒數時間';
+
+  @override
+  String get showNextEpisodePopup => '顯示下一集彈窗';
+
+  @override
+  String get showNextEpisodePopupDescription =>
+      'Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.';
+
+  @override
+  String get cacheNextEpisodeEarly => 'Cache next episode early';
+
+  @override
+  String get cacheNextEpisodeEarlyDescription =>
+      'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
 }

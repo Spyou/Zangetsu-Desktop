@@ -151,6 +151,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
               style: AppText.caption,
             ),
           ),
+          const _ModerationEntry(),
           SettingsCard(
             children: [
               SettingsTile(
@@ -314,4 +315,46 @@ class _ApiKeyDialogState extends State<_ApiKeyDialog> {
       ),
     ],
   );
+}
+
+/// "Moderation" row: only for a mod or admin, and only on the main profile.
+class _ModerationEntry extends StatefulWidget {
+  /// Creates the row; it stays hidden unless the account is staff.
+  const _ModerationEntry();
+
+  @override
+  State<_ModerationEntry> createState() => _ModerationEntryState();
+}
+
+/// Refreshes the comments account and shows the row for staff.
+class _ModerationEntryState extends State<_ModerationEntry> {
+  @override
+  void initState() {
+    super.initState();
+    if (sl<AuthCubit>().state.isLoggedIn) sl<CommentsAccountCubit>().refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!sl<AuthCubit>().state.isLoggedIn ||
+        !sl<ViewerProfileStore>().activeProfile.isDefault) {
+      return const SizedBox.shrink();
+    }
+    return BlocBuilder<CommentsAccountCubit, CommentsAccountState>(
+      bloc: sl<CommentsAccountCubit>(),
+      builder: (context, a) {
+        if (a.me?.isStaff != true) return const SizedBox.shrink();
+        return SettingsCard(
+          children: [
+            SettingsTile(
+              icon: Icons.gavel_rounded,
+              title: 'Moderation',
+              subtitle: 'Reports, hidden comments and bans',
+              onTap: () => Navigator.of(context).push(ModerationScreen.route()),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

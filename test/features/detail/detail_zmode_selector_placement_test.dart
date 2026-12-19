@@ -13,9 +13,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/ui/route_observer.dart';
+import 'package:watch_app/core/profiles/viewer_profile.dart';
+import 'package:watch_app/features/auth/auth_cubit.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/download/chapter_download_store.dart';
 import 'package:watch_app/core/download/chapter_downloader.dart';
@@ -331,6 +334,13 @@ const _plainDetail = MediaDetail(
   episodes: [Episode(id: 'e1', title: 'Episode 1', url: '/e1', number: 1)],
 );
 
+class _FakeAuthCubit extends Cubit<AuthState> implements AuthCubit {
+  _FakeAuthCubit() : super(const AuthState());
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late ZSourcePrefs prefs;
   late Directory tempDir;
@@ -350,6 +360,8 @@ void main() {
         );
 
     await sl.reset();
+    sl.registerSingleton<ViewerProfileStore>(ViewerProfileStore());
+    sl.registerSingleton<AuthCubit>(_FakeAuthCubit());
     sl.registerSingleton<MyListStore>(_FakeMyListStore());
     sl.registerSingleton<ListStatusStore>(_FakeListStatusStore());
     sl.registerSingleton<ResumeStore>(_FakeResumeStore());

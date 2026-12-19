@@ -8,7 +8,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../ui/desktop_docked_panel.dart';
 import '../ui/global_messenger.dart';
+import '../../features/update/engines_download_widgets.dart';
 import '../../l10n/l10n.dart';
+import 'extension_runtime.dart';
 
 /// One extension, plugin or engine that could not be loaded on Windows.
 @immutable
@@ -151,9 +153,7 @@ abstract final class ExtensionLoadFailures {
         // With an action this Flutter keeps the SnackBar up until it is
         // tapped; the failure notice must leave by itself after [duration].
         persist: false,
-        content: Text(
-          appL10n.extensionsFailedToLoad(count),
-        ),
+        content: Text(appL10n.extensionsFailedToLoad(count)),
         action: SnackBarAction(
           label: appL10n.details,
           onPressed: () {
@@ -201,98 +201,109 @@ class _FailureListState extends State<_FailureList> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<List<ExtensionLoadFailure>>(
-        valueListenable: ExtensionLoadFailures.failures,
-        builder: (context, items, _) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DesktopPanelTitleBar(
-              title: context.l10n.someExtensionsDidNotLoad,
-              subtitle: context.l10n.extensionSourcesMissingUntilLoad,
-            ),
-            Flexible(
-              child: items.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        context.l10n.everythingLoaded,
-                        style: AppText.body.copyWith(
-                          color: AppColors.textSecondary,
+  Widget build(
+    BuildContext context,
+  ) => ValueListenableBuilder<List<ExtensionLoadFailure>>(
+    valueListenable: ExtensionLoadFailures.failures,
+    builder: (context, items, _) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DesktopPanelTitleBar(
+          title: context.l10n.someExtensionsDidNotLoad,
+          subtitle: context.l10n.extensionSourcesMissingUntilLoad,
+        ),
+        Flexible(
+          child: items.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    context.l10n.everythingLoaded,
+                    style: AppText.body.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  children: [
+                    for (final f in items)
+                      ListTile(
+                        dense: true,
+                        leading: Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.accent,
+                        ),
+                        title: Text(
+                          '${extensionFailureText(context.l10n, f.ecosystem)}: '
+                          '${extensionFailureText(context.l10n, f.name)}',
+                          style: AppText.body.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        subtitle: Text(
+                          extensionFailureText(context.l10n, f.message),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      children: [
-                        for (final f in items)
-                          ListTile(
-                            dense: true,
-                            leading: Icon(
-                              Icons.error_outline_rounded,
-                              color: AppColors.accent,
-                            ),
-                            title: Text(
-                              '${extensionFailureText(context.l10n, f.ecosystem)}: '
-                              '${extensionFailureText(context.l10n, f.name)}',
-                              style: AppText.body.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            subtitle: Text(
-                              extensionFailureText(context.l10n, f.message),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.caption.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: Text(context.l10n.close),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.icon(
-                    key: const ValueKey('extension-load-failures-retry'),
-                    onPressed: _retrying || items.isEmpty ? null : _retry,
-                    icon: _retrying
-                        ? const SizedBox.square(
-                            dimension: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.refresh_rounded),
-                    label: Text(context.l10n.retry),
-                  ),
-                ],
-              ),
-            ),
-          ],
+                  ],
+                ),
         ),
-      );
+        // When the engine files themselves are missing, Retry cannot
+        // help: offer to fetch them right here (they start by
+        // themselves once installed).
+        if (DesktopExtensionRuntime.engineMissing)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: EnginesDownloadButton(),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(context.l10n.close),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                key: const ValueKey('extension-load-failures-retry'),
+                onPressed: _retrying || items.isEmpty ? null : _retry,
+                icon: _retrying
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded),
+                label: Text(context.l10n.retry),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Translates the fixed engine/notice names and messages kept as English ids
 /// (they are cleared by name, so they cannot change with the language).
 /// Extension and plugin names and their error text are shown as they are.
-String extensionFailureText(AppLocalizations l10n, String raw) =>
-    switch (raw) {
-      'Extension engine' => l10n.extensionEngine,
-      'Installed extensions' => l10n.installedExtensions,
-      'Startup' => l10n.startupEntry,
-      'CloudStream engine' => l10n.cloudStreamEngine,
-      'Aniyomi / Mihon engine' => l10n.aniyomiMihonEngine,
-      'Extension engine not found. Re-extract the app folder.' =>
-        l10n.extensionEngineNotFound,
-      _ => raw,
-    };
+String extensionFailureText(AppLocalizations l10n, String raw) => switch (raw) {
+  'Extension engine' => l10n.extensionEngine,
+  'Installed extensions' => l10n.installedExtensions,
+  'Startup' => l10n.startupEntry,
+  'CloudStream engine' => l10n.cloudStreamEngine,
+  'Aniyomi / Mihon engine' => l10n.aniyomiMihonEngine,
+  'Extension engine not found. Re-extract the app folder.' =>
+    l10n.extensionEngineNotFound,
+  _ => raw,
+};
