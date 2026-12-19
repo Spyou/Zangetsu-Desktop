@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:watch_app/core/profiles/viewer_profile.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/download/chapter_download_store.dart';
 import 'package:watch_app/core/download/chapter_downloader.dart';
@@ -188,6 +189,26 @@ class _FakeResumeStore implements ResumeStore {
 class _FakeReadStore extends ReadStore {
   _FakeReadStore(this.marks);
   final Map<String, ({int pos, int total})> marks;
+  final _bookmarks = <(String, String, String)>{};
+
+  @override
+  bool isBookmarked(String sourceId, String showId, String chapterId) =>
+      _bookmarks.contains((sourceId, showId, chapterId));
+
+  @override
+  Future<void> setBookmarked(
+    String sourceId,
+    String showId,
+    String chapterId, {
+    required bool bookmarked,
+  }) async {
+    final key = (sourceId, showId, chapterId);
+    if (bookmarked) {
+      _bookmarks.add(key);
+    } else {
+      _bookmarks.remove(key);
+    }
+  }
 
   @override
   ({int pos, int total})? get(
@@ -203,6 +224,7 @@ class _FakeReadStore extends ReadStore {
     String chapterId, {
     required int pos,
     required int total,
+    int? sentenceIndex,
   }) async {
     marks[chapterId] = (pos: pos, total: total);
   }
@@ -599,6 +621,7 @@ void main() {
         );
 
     await sl.reset();
+    sl.registerSingleton<ViewerProfileStore>(ViewerProfileStore());
     sl.registerSingleton<AuthCubit>(_FakeAuthCubit());
     sl.registerSingleton<MyListStore>(_FakeMyListStore());
     sl.registerSingleton<ListStatusStore>(_FakeListStatusStore());

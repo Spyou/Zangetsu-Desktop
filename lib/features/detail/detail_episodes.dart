@@ -94,11 +94,14 @@ class _EpisodesTab extends StatefulWidget {
     this.onEpisodeMenu,
     this.onRefresh,
     required this.onDownload,
+    this.commentCounts,
+    this.commentKeyOf,
     this.onDownloadMany,
     this.onDeleteMany,
     this.resumeChapter,
     this.onSwitchSource,
     this.isReading = false,
+    this.canBookmarkChapters = false,
     this.filmMeta,
     this.filmTitle,
     this.hasScheduledVideos = false,
@@ -191,6 +194,12 @@ class _EpisodesTab extends StatefulWidget {
   /// enqueue for a chapter.
   final void Function(Episode ep) onDownload;
 
+  /// Comments per thread key, and which key an episode has. Both optional.
+  final ValueListenable<Map<String, int>>? commentCounts;
+
+  /// The comment thread key of an episode, or null when it has none.
+  final String? Function(Episode ep)? commentKeyOf;
+
   /// Queue a run of chapters in one go. Null for video, where downloading is
   /// per-episode through the source picker.
   final Future<void> Function(List<Episode> eps)? onDownloadMany;
@@ -203,6 +212,9 @@ class _EpisodesTab extends StatefulWidget {
   /// of "Episodes" (single-season case only; multi-season keeps the season
   /// pill either way).
   final bool isReading;
+
+  /// Manga only: chapters can be bookmarked and the list filtered to them.
+  final bool canBookmarkChapters;
 
   /// Non-null when this title is a film: the episodes tab becomes a single
   /// "Movie · 1h 52m" line. Null keeps the normal episode/chapter list.
@@ -257,6 +269,9 @@ class _EpisodesTabState extends State<_EpisodesTab> {
   /// same chapter number, so an unfiltered list legitimately reads 1, 1, 2, 2
   /// — picking a group is what makes it a single readable run.
   String? _scanlator;
+
+  /// Shows only bookmarked chapters (the header menu's "Bookmarked" row).
+  bool _bookmarkedOnly = false;
   int _rangeIndex = 0;
   String? _highlightEpId; // outlines a grid tile right after a jump
 
@@ -288,6 +303,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
   @override
   void didUpdateWidget(covariant _EpisodesTab old) {
     super.didUpdateWidget(old);
+    if (!widget.canBookmarkChapters) _bookmarkedOnly = false;
     // Season switched (or the episode set changed) → reset to the resume chunk.
     if (old.currentSeason != widget.currentSeason ||
         old.seasonEps.length != widget.seasonEps.length) {
@@ -610,8 +626,6 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     );
   }
 
-  int get _rangeCount => episodeRangeCount(_filteredEps.length);
-
   /// Scanlation groups on offer, first-seen order (which is the source's own
   /// ordering, so the group a reader is following tends to come first).
   List<String> get _scanlators {
@@ -623,9 +637,9 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     return seen;
   }
 
-  /// The chapters actually shown. Identical to the source list when no group
-  /// is picked, so nothing changes for the titles that have only one.
-  List<Episode> get _filteredEps {
+  /// The chapters of the picked scanlation group. Identical to the source
+  /// list when no group is picked.
+  List<Episode> get _groupEps {
     final want = _scanlator;
     if (want == null) return widget.seasonEps;
     return [
@@ -634,9 +648,42 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     ];
   }
 
+  /// The chapters actually shown: the group's, narrowed to bookmarks when
+  /// the bookmarked-only view is on.
+  List<Episode> get _filteredEps => _applyBookmarkFilter(_groupEps);
+
+  /// [chapters] narrowed to the bookmarked ones while [_bookmarkedOnly] is on.
+  List<Episode> _applyBookmarkFilter(List<Episode> chapters) =>
+      _bookmarkedOnly ? chapters.where(_isBookmarked).toList() : chapters;
+
+  /// 1-based place of [chapter] in the full list, the number shown for an
+  /// unnumbered chapter while only bookmarks are listed.
+  int _chapterPosition(Episode chapter) => widget.eps.indexOf(chapter) + 1;
+
   List<Episode> get _displayEps {
     final episodes = _filteredEps;
     return _reverseList ? episodes.reversed.toList(growable: false) : episodes;
+  }
+
+  /// The source the reader writes progress and bookmarks under: the real
+  /// extension, not the `zm` pseudo-source of a metadata title.
+  String get _readingSource => widget.downloadSourceId.isNotEmpty
+      ? widget.downloadSourceId
+      : widget.sourceId;
+
+  /// Whether [chapter] carries a bookmark in [ReadStore].
+  bool _isBookmarked(Episode chapter) =>
+      sl<ReadStore>().isBookmarked(_readingSource, widget.showId, chapter.id);
+
+  /// Adds or removes the bookmark on [chapter] and repaints the list.
+  Future<void> _toggleBookmark(Episode chapter) async {
+    await sl<ReadStore>().setBookmarked(
+      _readingSource,
+      widget.showId,
+      chapter.id,
+      bookmarked: !_isBookmarked(chapter),
+    );
+    if (mounted) setState(() {});
   }
 
   /// Reading progress lives in [ReadStore] (page index / scroll permille),
@@ -655,11 +702,8 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     // metadata title is the `zm` pseudo-source. The reader writes under the
     // real source for the same reason it fetches pages with it, so looking
     // them up under `zm` found nothing and a finished chapter never dimmed.
-    final readSource = widget.downloadSourceId.isNotEmpty
-        ? widget.downloadSourceId
-        : widget.sourceId;
-    final mark = store.get(readSource, widget.showId, ep.id);
-    final done = store.finished(readSource, widget.showId, ep.id);
+    final mark = store.get(_readingSource, widget.showId, ep.id);
+    final done = store.finished(_readingSource, widget.showId, ep.id);
     final inProgress = mark != null && !done && mark.total > 0;
     final watched =
         done ||
@@ -721,8 +765,18 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     // group's chapter rather than a position in the unfiltered run.
     final eps = _displayEps;
     var local = eps.indexWhere((e) => e.number?.toInt() == n);
-    if (local < 0 && n >= 1 && n <= eps.length) {
-      local = episodePositionForNumber(n, eps.length, reversed: _reverseList);
+    if (local < 0) {
+      if (_bookmarkedOnly) {
+        // Bookmarked view: an unnumbered chapter is found by its place in the
+        // full list, since the filtered positions mean nothing to the reader.
+        if (n >= 1 &&
+            n <= widget.eps.length &&
+            widget.eps[n - 1].number == null) {
+          local = eps.indexOf(widget.eps[n - 1]);
+        }
+      } else if (n >= 1 && n <= eps.length) {
+        local = episodePositionForNumber(n, eps.length, reversed: _reverseList);
+      }
     }
     if (local < 0) return;
     final rangeIndex = episodeRangeIndex(
@@ -785,12 +839,16 @@ class _EpisodesTabState extends State<_EpisodesTab> {
       );
     }
     final store = sl<ResumeStore>();
-    final eps = _filteredEps;
-    final displayEps = _displayEps;
+    final groupEps = _groupEps;
+    final eps = _applyBookmarkFilter(groupEps);
+    final displayEps = _reverseList
+        ? eps.reversed.toList(growable: false)
+        : eps;
     final total = eps.length;
     // A group with fewer chapters than the one before it can leave the range
     // index past the end, so clamp before slicing.
-    final maxRange = _rangeCount == 0 ? 0 : _rangeCount - 1;
+    final rangeCount = episodeRangeCount(total);
+    final maxRange = rangeCount == 0 ? 0 : rangeCount - 1;
     final rangeIndex = _rangeIndex.clamp(0, maxRange);
     final slice = episodeRangeSlice(rangeIndex, total, reversed: _reverseList);
     // Windows filter (show-7): every match across all chunks, in the shown
@@ -799,7 +857,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
     final visible = filtering
         ? filterEpisodes(displayEps, _query)
         : displayEps.sublist(slice.start, slice.end);
-    final showRanges = _rangeCount > 1;
+    final showRanges = rangeCount > 1;
     final groups = _scanlators;
     // Number shown for a row whose episode has none: its place in the list.
     // The filtered view looks the place up, the chunked one counts from the
@@ -809,6 +867,9 @@ class _EpisodesTabState extends State<_EpisodesTab> {
             final at = displayEps.indexOf(ep);
             return _reverseList ? total - at : at + 1;
           }
+        : _bookmarkedOnly
+        // Bookmarked view: keep the chapter's place in the full list.
+        ? (i, ep) => _chapterPosition(ep)
         : (i, ep) =>
               _reverseList ? total - slice.start - i : slice.start + i + 1;
     // Shift ranges and Ctrl+A follow what is on screen right now.
@@ -838,20 +899,29 @@ class _EpisodesTabState extends State<_EpisodesTab> {
                 onToggleReverseList: () {
                   setState(() {
                     _reverseList = !_reverseList;
-                    if (_rangeCount > 0) {
-                      _rangeIndex = _rangeCount - 1 - _rangeIndex;
+                    if (rangeCount > 0) {
+                      _rangeIndex = rangeCount - 1 - rangeIndex;
                     }
                     _highlightEpId = null;
                     _highlightIndex = null;
                   });
                   _saveReverse(_reverseList);
                 },
+                bookmarkedOnly: _bookmarkedOnly,
+                onToggleBookmarkFilter: widget.canBookmarkChapters
+                    ? () => setState(() {
+                        _bookmarkedOnly = !_bookmarkedOnly;
+                        _rangeIndex = 0;
+                        _highlightEpId = null;
+                        _highlightIndex = null;
+                      })
+                    : null,
                 grid: _grid,
                 onToggleView: _toggleView,
                 onJump: showRanges ? _jump : null,
                 isReading: widget.isReading,
                 onBulkDownload: widget.onDownloadMany != null
-                    ? () => _openBulkDownload(eps)
+                    ? () => _openBulkDownload(groupEps)
                     : null,
                 // Windows only: search box and the "Select" button beside it.
                 // Placeholder: EpisodeFilterField's "Search episodes" /
@@ -959,11 +1029,15 @@ class _EpisodesTabState extends State<_EpisodesTab> {
         if (showRanges && !filtering)
           SliverToBoxAdapter(
             child: _RangeChips(
-              count: _rangeCount,
+              count: rangeCount,
               episodeRanges: true,
               selected: rangeIndex,
-              labelFor: (i) =>
-                  episodeRangeLabel(displayEps, i, reversed: _reverseList),
+              labelFor: (i) => episodeRangeLabel(
+                displayEps,
+                i,
+                reversed: _reverseList,
+                fallbackNumber: _bookmarkedOnly ? _chapterPosition : null,
+              ),
               onSelect: (i) => setState(() {
                 _rangeIndex = i;
                 _highlightEpId = null;
@@ -985,7 +1059,14 @@ class _EpisodesTabState extends State<_EpisodesTab> {
               ),
             ),
           ),
-        if (_grid && widget.filmMeta == null)
+        if (_bookmarkedOnly && eps.isEmpty)
+          SliverToBoxAdapter(
+            child: EmptyState(
+              icon: Icons.bookmark_border_rounded,
+              message: context.l10n.noBookmarkedChapters,
+            ),
+          )
+        else if (_grid && widget.filmMeta == null)
           _buildGrid(store, visible, fallbackNumber)
         else
           _buildList(store, visible, fallbackNumber),
@@ -1269,35 +1350,45 @@ class _EpisodesTabState extends State<_EpisodesTab> {
               ? null
               : () => widget.onEpisodeMenu!(fullIndex),
           onDownload: () => widget.onDownload(ep),
+          bookmarked: widget.canBookmarkChapters && _isBookmarked(ep),
+          onToggleBookmark: widget.canBookmarkChapters
+              ? () => _toggleBookmark(ep)
+              : null,
           sourceId: widget.sourceId,
           downloadSourceId: widget.downloadSourceId,
         ),
       );
     }
+    final countKey = widget.commentKeyOf?.call(ep);
     return RepaintBoundary(
-      child: _EpisodeRow(
-        category: widget.category,
-        ep: ep,
-        epNum: epNum,
-        isMovie: singleMovie,
-        displayTitle: displayTitle,
-        filler: isFillerEpisode(ep, widget.fillerEps, fallbackNumber: epNum),
-        coverUrl: widget.coverUrl,
-        coverHeaders: widget.coverHeaders,
-        wideCoverUrl: widget.wideCoverUrl,
-        isWatched: st.watched,
-        isInProgress: st.inProgress,
-        isResume: st.resume,
-        fraction: st.fraction,
-        onTap: () => _openOrSelect(ep, fullIndex),
-        onLongPress: widget.onEpisodeMenu == null
-            ? null
-            : () => widget.onEpisodeMenu!(fullIndex),
-        onDownload: () => widget.onDownload(ep),
-        sourceId: widget.sourceId,
-        showId: widget.showId,
-        malId: widget.malId,
-        anyCutFallback: widget.anyCutFallback,
+      child: ValueListenableBuilder<Map<String, int>>(
+        valueListenable:
+            widget.commentCounts ?? ValueNotifier(const <String, int>{}),
+        builder: (context, counts, _) => _EpisodeRow(
+          commentCount: countKey == null ? 0 : (counts[countKey] ?? 0),
+          category: widget.category,
+          ep: ep,
+          epNum: epNum,
+          isMovie: singleMovie,
+          displayTitle: displayTitle,
+          filler: isFillerEpisode(ep, widget.fillerEps, fallbackNumber: epNum),
+          coverUrl: widget.coverUrl,
+          coverHeaders: widget.coverHeaders,
+          wideCoverUrl: widget.wideCoverUrl,
+          isWatched: st.watched,
+          isInProgress: st.inProgress,
+          isResume: st.resume,
+          fraction: st.fraction,
+          onTap: () => _openOrSelect(ep, fullIndex),
+          onLongPress: widget.onEpisodeMenu == null
+              ? null
+              : () => widget.onEpisodeMenu!(fullIndex),
+          onDownload: () => widget.onDownload(ep),
+          sourceId: widget.sourceId,
+          showId: widget.showId,
+          malId: widget.malId,
+          anyCutFallback: widget.anyCutFallback,
+        ),
       ),
     );
   }
@@ -1328,6 +1419,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
             isInProgress: st.inProgress,
             isResume: st.resume,
             isFiller: ep.filler,
+            bookmarked: widget.canBookmarkChapters && _isBookmarked(ep),
             highlight: _highlightEpId == ep.id,
             fraction: st.fraction,
             available: ep.available,
@@ -1469,6 +1561,8 @@ class _EpisodesHeader extends StatelessWidget {
     this.onRefresh,
     required this.reverseList,
     required this.onToggleReverseList,
+    required this.bookmarkedOnly,
+    this.onToggleBookmarkFilter,
     required this.grid,
     required this.onToggleView,
     this.onJump,
@@ -1498,6 +1592,12 @@ class _EpisodesHeader extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final bool reverseList;
   final VoidCallback onToggleReverseList;
+
+  /// Whether the list shows only bookmarked chapters (ticks the menu row).
+  final bool bookmarkedOnly;
+
+  /// Flips the bookmarked-only view; null hides the menu row (not manga).
+  final VoidCallback? onToggleBookmarkFilter;
 
   /// Whether the grid view is active (toggles the view icon).
   final bool grid;
@@ -1580,6 +1680,14 @@ class _EpisodesHeader extends StatelessWidget {
               checked: reverseList,
               onTap: onToggleReverseList,
             ),
+            // Manga only: show just the bookmarked chapters.
+            if (onToggleBookmarkFilter != null)
+              DesktopMenuItem(
+                label: l10n.bookmarked,
+                icon: Icons.bookmark_border_rounded,
+                checked: bookmarkedOnly,
+                onTap: onToggleBookmarkFilter,
+              ),
             // "Select episodes" moved out of this menu to the "Select"
             // button beside the search box.
           ],
@@ -1923,6 +2031,7 @@ class _EpisodeGridTile extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.available = true,
+    this.bookmarked = false,
   });
 
   final int number;
@@ -1931,6 +2040,9 @@ class _EpisodeGridTile extends StatelessWidget {
   final bool isResume;
   final bool isFiller;
   final bool highlight;
+
+  /// Draws the bookmark mark in the corner (manga only).
+  final bool bookmarked;
   final double fraction;
 
   /// False when no matched source has this episode — see [Episode.available].
@@ -1991,7 +2103,18 @@ class _EpisodeGridTile extends StatelessWidget {
                   color: AppColors.textTertiary,
                 ),
               ),
-            if (isFiller)
+            if (bookmarked)
+              PositionedDirectional(
+                top: 4,
+                start: 4,
+                child: Icon(
+                  Icons.bookmark_rounded,
+                  size: 13,
+                  color: AppColors.accent,
+                  semanticLabel: context.l10n.bookmarked,
+                ),
+              )
+            else if (isFiller)
               const Positioned(
                 top: 6,
                 left: 6,
@@ -2099,6 +2222,8 @@ class _ChapterRow extends StatelessWidget {
     required this.onDownload,
     required this.sourceId,
     required this.downloadSourceId,
+    this.bookmarked = false,
+    this.onToggleBookmark,
   });
 
   /// Key on the portrait cover — the one structural marker that tells a
@@ -2121,6 +2246,12 @@ class _ChapterRow extends StatelessWidget {
   /// long-press at all.
   final VoidCallback? onLongPress;
   final VoidCallback onDownload;
+
+  /// Whether this chapter is bookmarked (fills the bookmark icon).
+  final bool bookmarked;
+
+  /// Adds or removes the bookmark; null hides the button (not manga).
+  final VoidCallback? onToggleBookmark;
   final String sourceId;
 
   /// The source holding the chapter files — the matched extension for a
@@ -2219,6 +2350,22 @@ class _ChapterRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (onToggleBookmark != null)
+              IconButton(
+                tooltip: bookmarked
+                    ? context.l10n.removeChapterBookmark
+                    : context.l10n.bookmarkChapter,
+                icon: Icon(
+                  bookmarked
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: bookmarked
+                      ? AppColors.accent
+                      : AppColors.textSecondary,
+                  size: 20,
+                ),
+                onPressed: onToggleBookmark,
+              ),
             // Per-chapter download icon (always shown on Windows).
             const SizedBox(width: 8),
             _ChapterDownloadIcon(
@@ -2262,9 +2409,13 @@ class _EpisodeRow extends StatelessWidget {
     required this.sourceId,
     required this.showId,
     this.filler = false,
+    this.commentCount = 0,
     this.malId,
     this.anyCutFallback = false,
   });
+
+  /// How many comments the episode has, shown as a badge on its thumbnail.
+  final int commentCount;
 
   /// Passed on to the row's download tick for the Windows any-cut lookup
   /// (B1); see [_EpisodeDownloadIcon.malId] and
@@ -2448,6 +2599,45 @@ class _EpisodeRow extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (commentCount > 0)
+                            Positioned(
+                              bottom: 4,
+                              right: 4,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xB3000000),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 2,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        CupertinoIcons.chat_bubble_2_fill,
+                                        color: Colors.white,
+                                        size: 10,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        commentCount > 99
+                                            ? '99+'
+                                            : '$commentCount',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.1,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           if (isWatched)
                             const Positioned(
                               top: 4,
