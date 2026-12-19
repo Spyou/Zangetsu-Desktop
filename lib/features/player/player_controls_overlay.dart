@@ -22,6 +22,7 @@ class _ControlsOverlay extends StatelessWidget {
     required this.onZoom,
     required this.zoomLabel,
     required this.onPrev,
+    required this.onNext,
     required this.onSleep,
     required this.sleepActive,
     required this.decoderLabel,
@@ -112,6 +113,7 @@ class _ControlsOverlay extends StatelessWidget {
   final VoidCallback onZoom;
   final String zoomLabel;
   final VoidCallback? onPrev; // null = no previous episode
+  final VoidCallback onNext; // the screen decides: Up Next card or skip
   final VoidCallback onSleep;
   final bool sleepActive;
   final String decoderLabel; // current decoder short label (HW/HW+/SW/AUTO)
@@ -864,7 +866,7 @@ class _ControlsOverlay extends StatelessWidget {
                   label: context.l10n.nextEpisode2,
                   onTap: hasNext
                       ? () {
-                          c.playNext();
+                          onNext();
                           onInteract();
                         }
                       : null,

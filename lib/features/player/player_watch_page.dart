@@ -16,6 +16,7 @@ class PlayerWatchPage extends StatefulWidget {
     super.key,
     required this.video,
     this.skipOverlay,
+    this.nextUpOverlay,
     this.edgeToEdge = false,
     required this.header,
     this.coverHeaders,
@@ -68,6 +69,7 @@ class PlayerWatchPage extends StatefulWidget {
     this.downloadButton,
     this.isEpisodeWatched,
     required this.onComments,
+    this.commentsBuilder,
     required this.onAutoplayChanged,
     this.isMovie = false,
     this.onShowPage,
@@ -177,6 +179,9 @@ class PlayerWatchPage extends StatefulWidget {
   /// The one video surface, built by the parent. This page only sizes it.
   final Widget video;
   final Widget Function(bool controlsVisible)? skipOverlay;
+
+  /// The Up Next pill, bottom-left over the video (null or empty most of the time).
+  final Widget Function(bool controlsVisible)? nextUpOverlay;
   final bool edgeToEdge;
   final WatchPageHeader header;
   final Map<String, String>? coverHeaders;
@@ -264,6 +269,10 @@ class PlayerWatchPage extends StatefulWidget {
   final Widget Function(WatchPageEpisode)? downloadButton;
   final bool Function(int)? isEpisodeWatched;
   final VoidCallback onComments;
+
+  /// Builds the comments for the playing episode, shown under the video on
+  /// Windows. Null shows the "Coming soon" placeholder.
+  final Widget Function()? commentsBuilder;
   final ValueChanged<bool> onAutoplayChanged;
 
   @override
@@ -272,6 +281,7 @@ class PlayerWatchPage extends StatefulWidget {
   // that other platforms got here has been removed.
   State<PlayerWatchPage> createState() => DesktopWatchPageState();
 }
+
 /// Shared portrait control so resolving and playing use the same chrome.
 class WatchPlayerButton extends StatelessWidget {
   const WatchPlayerButton({

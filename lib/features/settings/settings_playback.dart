@@ -349,6 +349,30 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
     );
   }
 
+  /// Up Next card countdown slider (3-30s), shown under its toggle. The shared
+  /// desktop slider row; it persists on release.
+  Widget _nextEpisodeCountdownRow() {
+    return DesktopSettingsSlider(
+      key: const ValueKey('next-episode-countdown-desktop'),
+      sliderKey: const ValueKey('next-episode-countdown-slider'),
+      icon: Icons.timer_outlined,
+      title: context.l10n.nextEpisodeCountdown,
+      value: _prefs.nextEpisodeCountdownSeconds.toDouble(),
+      min: PlaybackPrefs.nextEpisodeCountdownMin.toDouble(),
+      max: PlaybackPrefs.nextEpisodeCountdownMax.toDouble(),
+      divisions:
+          PlaybackPrefs.nextEpisodeCountdownMax -
+          PlaybackPrefs.nextEpisodeCountdownMin,
+      format: (v) => '${v.round()}',
+      unit: (v) => context.l10n.desktopSecondsUnit(v.round()),
+      defaultValue: PlaybackPrefs.nextEpisodeCountdownDefault.toDouble(),
+      onChangeEnd: (v) async {
+        await _prefs.setNextEpisodeCountdownSeconds(v.round());
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -536,6 +560,27 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
                 value: _prefs.autoplayNext,
                 onChanged: (v) async {
                   await _prefs.setAutoplayNext(v);
+                  if (mounted) setState(() {});
+                },
+              ),
+              _toggleRow(
+                icon: Icons.picture_in_picture_alt_rounded,
+                title: context.l10n.showNextEpisodePopup,
+                subtitle: context.l10n.showNextEpisodePopupDescription,
+                value: _prefs.showNextEpisodePopup,
+                onChanged: (v) async {
+                  await _prefs.setShowNextEpisodePopup(v);
+                  if (mounted) setState(() {});
+                },
+              ),
+              if (_prefs.showNextEpisodePopup) _nextEpisodeCountdownRow(),
+              _toggleRow(
+                icon: Icons.downloading_rounded,
+                title: context.l10n.cacheNextEpisodeEarly,
+                subtitle: context.l10n.cacheNextEpisodeEarlyDescription,
+                value: _prefs.cacheNextEpisodeEarly,
+                onChanged: (v) async {
+                  await _prefs.setCacheNextEpisodeEarly(v);
                   if (mounted) setState(() {});
                 },
               ),
