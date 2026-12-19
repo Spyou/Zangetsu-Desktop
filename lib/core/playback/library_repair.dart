@@ -130,14 +130,20 @@ String repairedLibraryKey(String source, String id) {
   return key;
 }
 
-/// Idempotent startup repair. Original rows and state remain recoverable.
-Future<int> repairLibraryBox(Box<Map> box) async {
+/// Idempotent repair of [profileId]'s rows. Original rows and state remain
+/// recoverable.
+///
+/// At startup it runs for the default viewer only; after a restore it runs
+/// for every profile ([repairLibraryBoxAllProfiles]), because a phone backup
+/// brings rows under the old `sourceId::id` keys.
+Future<int> repairLibraryBox(
+  Box<Map> box, {
+  String profileId = kDefaultProfileId,
+}) async {
   Box<Map>? backup;
   var changed = 0;
   for (final key in box.keys.toList()) {
-    // Startup migration applies to the legacy default viewer only. Other
-    // viewers repair links on demand without moving rows between profiles.
-    if (!profileOwnsKey(key, kDefaultProfileId)) continue;
+    if (!profileOwnsKey(key, profileId)) continue;
     final raw = box.get(key);
     if (raw == null) continue;
     MediaItem before;
@@ -155,7 +161,10 @@ Future<int> repairLibraryBox(Box<Map> box) async {
     // TMDB anime duplicates are merged by
     // MyListStore.mergeTmdbAnimeDuplicates (better status, cloud delete), not
     // folded here, where the surviving row would simply win.
-    final target = libraryStorageKey(fixed, routeAnime: false);
+    final target = profileScopedKey(
+      profileId,
+      libraryStorageKey(fixed, routeAnime: false),
+    );
     if ('$key' == target && before == fixed) continue;
     backup ??= Hive.isBoxOpen('my_list_repair_backup')
         ? Hive.box<Map>('my_list_repair_backup')
@@ -172,7 +181,7 @@ Future<int> repairLibraryBox(Box<Map> box) async {
       }
     }
     await box.put(target, output);
-    await _copyState(before, fixed);
+    await _copyState(before, fixed, profileId: profileId);
     // Detail/player repositories still use the canonical id without its kind
     // prefix; retain progress under that runtime identity as well.
     final canonical = ZmodeIds.parseShow(fixed.url);
@@ -181,9 +190,10 @@ Future<int> repairLibraryBox(Box<Map> box) async {
         before,
         fixed.copyWith(id: canonical.id),
         runtimeOnly: true,
+        profileId: profileId,
       );
     }
-    if (Hive.isBoxOpen('library_sync_meta')) {
+    if (profileId == kDefaultProfileId && Hive.isBoxOpen('library_sync_meta')) {
       final meta = Hive.box('library_sync_meta');
       final pending = meta.get('mylist_pending');
       if (pending is List && pending.contains(key)) {
@@ -195,6 +205,24 @@ Future<int> repairLibraryBox(Box<Map> box) async {
     }
     if ('$key' != target) await box.delete(key);
     changed++;
+  }
+  return changed;
+}
+
+/// Runs [repairLibraryBox] for the default viewer and every other profile
+/// that has rows in [box]. Used after a restore, so titles a phone backup
+/// saved under old keys join the entries Windows already has instead of
+/// showing twice.
+Future<int> repairLibraryBoxAllProfiles(Box<Map> box) async {
+  final profiles = <String>{kDefaultProfileId};
+  for (final key in box.keys) {
+    if (key is! String || !key.startsWith('p:')) continue;
+    final end = key.indexOf('::', 2);
+    if (end > 2) profiles.add(key.substring(2, end));
+  }
+  var changed = 0;
+  for (final id in profiles) {
+    changed += await repairLibraryBox(box, profileId: id);
   }
   return changed;
 }

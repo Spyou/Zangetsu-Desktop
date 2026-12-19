@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-
 import '../../core/backup/auto_backup_runner.dart';
 import '../../core/backup/restore_safety.dart';
 import '../../core/desktop/desktop_native.dart';
@@ -22,6 +21,8 @@ import '../../core/backup/backup_cloud.dart';
 import '../../core/backup/backup_file.dart';
 import '../../core/backup/backup_payload.dart';
 import '../../core/backup/backup_service.dart';
+import '../../core/backup/device_settings.dart';
+import '../../core/ui/app_alert_dialog.dart';
 import '../../core/di/injector.dart';
 import '../../core/profiles/profile_lock_store.dart';
 import '../../core/profiles/profile_lock_remote.dart';
@@ -159,6 +160,7 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     final uid = context.read<AuthCubit>().state.user?.id;
     if (uid == null) return;
+    if (!await _okToReplaceCloudBackup(uid) || !mounted) return;
     setState(() => _busy = true);
     try {
       if (!await _authorizeBackup()) return;
@@ -177,6 +179,42 @@ class _BackupScreenState extends State<BackupScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// The phone and the PC share one cloud backup. When the one there now was
+  /// made on a phone, asks before this PC's backup replaces it. True to go
+  /// on; also true when the cloud can't be read (the upload then reports it).
+  Future<bool> _okToReplaceCloudBackup(String uid) async {
+    Map<String, dynamic>? current;
+    setState(() => _busy = true);
+    try {
+      current = await _cloud.download(uid);
+    } catch (_) {
+      return true;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (current == null || backupMadeOnWindows(current)) return true;
+    if (!mounted) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AppAlertDialog(
+        title: ctx.l10n.replacePhoneCloudBackupTitle,
+        body: Text(ctx.l10n.replacePhoneCloudBackupBody),
+        actions: [
+          AppAlertAction(
+            label: ctx.l10n.cancel,
+            onTap: () => Navigator.of(ctx).pop(false),
+          ),
+          AppAlertAction(
+            label: ctx.l10n.replaceCloudBackup,
+            primary: true,
+            onTap: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
   }
 
   Future<String?> _addonPassword({required bool confirm}) => showDialog<String>(
@@ -283,7 +321,7 @@ class _BackupScreenState extends State<BackupScreen> {
     await _restoreWithPreview(p, context.l10n.yourCloudBackup);
   }
 
-  /// Windows: Open dialog (filtered to .json), then preview and restore.
+  /// Windows: Open dialog (any file), then preview and restore.
   Future<void> _restoreFromFileWindows() async {
     Map<String, dynamic>? p;
     try {
@@ -402,8 +440,7 @@ class _BackupScreenState extends State<BackupScreen> {
     if (deferred != null) {
       installs = await showSourceInstallProgress(
         context,
-        plan: (cancel) =>
-            _service.planSourceInstalls(deferred, cancel: cancel),
+        plan: (cancel) => _service.planSourceInstalls(deferred, cancel: cancel),
       );
       if (!mounted) return;
     }

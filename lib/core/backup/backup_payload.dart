@@ -1,3 +1,5 @@
+import 'device_settings.dart';
+
 enum BackupBundle { sources, library, settings, notifications }
 
 class BackupFormatException implements Exception {
@@ -96,22 +98,35 @@ Map<BackupBundle, List<BackupCount>> summarizeBackup(Map<String, dynamic> raw) {
     ];
   }
 
-  final settings = bundles['settings'];
-  if (settings is Map) {
+  final shared = bundles['settings'];
+  if (shared is Map) {
+    // A Windows backup keeps its appearance settings beside the bundle.
+    final all = withWindowsAppearance(Map<String, dynamic>.from(shared), raw);
     out[BackupBundle.settings] = [
       (
         // Setting groups = every box except the hand-made matches.
-        count: settings.keys.where((k) => k != 'zmode_matches').length,
+        count: all.keys.where((k) => k != 'zmode_matches').length,
         label: 'setting groups',
       ),
       (
-        count: (settings['zmode_matches'] is Map)
-            ? (settings['zmode_matches'] as Map).keys
+        count: (all['zmode_matches'] is Map)
+            ? (all['zmode_matches'] as Map).keys
                   .where((k) => !k.toString().startsWith('label:'))
                   .length
             : 0,
         label: 'hand-made title matches',
       ),
+    ];
+  }
+
+  // Followed shows and the Notifications list. Without this entry the
+  // restore window greyed the part out as "not in this backup", so it was
+  // never restored.
+  final notifications = bundles['notifications'];
+  if (notifications is Map) {
+    out[BackupBundle.notifications] = [
+      (count: len(notifications['subscriptions']), label: 'followed shows'),
+      (count: len(notifications['notifications']), label: 'notifications'),
     ];
   }
   return out;
@@ -131,6 +146,12 @@ Map<BackupBundle, Map<String, dynamic>> unwrapPayload(
   for (final b in BackupBundle.values) {
     final v = bundles[b.name];
     if (v is Map) out[b] = Map<String, dynamic>.from(v);
+  }
+  // A Windows backup keeps the PC's appearance settings outside the
+  // settings bundle (see kWindowsAppearanceKey); put them back here.
+  final settings = out[BackupBundle.settings];
+  if (settings != null) {
+    out[BackupBundle.settings] = withWindowsAppearance(settings, raw);
   }
   return out;
 }

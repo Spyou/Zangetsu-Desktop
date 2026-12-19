@@ -26,6 +26,38 @@ import 'backup_boxes.dart';
 /// closed box and [build] skips it silently, so a lazily-opened box would look
 /// backed up and quietly save nothing.
 class SettingsBackup {
+  /// Creates the codec; [currentUserId] says who is signed in (see
+  /// [_currentUserId]).
+  SettingsBackup({String? Function()? currentUserId})
+    : _currentUserId = currentUserId;
+
+  /// Who is signed in. When given, `viewer_profiles` is exported for that
+  /// account (and the signed-out "local" one) only, so a backup never carries
+  /// the profile names, bios or avatars of an account that used this PC
+  /// earlier.
+  final String? Function()? _currentUserId;
+
+  static const _ownerKeyPrefixes = [
+    'profiles:',
+    'active:',
+    'pending:',
+    'recoverable:',
+    'dismissed-recovery:',
+  ];
+
+  /// True when [key] of `viewer_profiles` belongs to another account.
+  bool _isOtherAccountsKey(String key) {
+    final ownerOf = _currentUserId;
+    if (ownerOf == null) return false;
+    final owner = ownerOf() ?? 'local';
+    for (final prefix in _ownerKeyPrefixes) {
+      if (!key.startsWith(prefix)) continue;
+      final keyOwner = key.substring(prefix.length);
+      return keyOwner != owner && keyOwner != 'local';
+    }
+    return false;
+  }
+
   static const List<String> boxNames = [
     'playback_prefs', // player, subtitle style, DNS, speed, etc.
     'app_prefs', // active source + app-level prefs
@@ -81,6 +113,11 @@ class SettingsBackup {
       out[name] = Map<String, dynamic>.from(
         (box.toMap() as Map).map((k, v) => MapEntry(k.toString(), v)),
       );
+      if (name == 'viewer_profiles') {
+        (out[name] as Map<String, dynamic>).removeWhere(
+          (key, _) => _isOtherAccountsKey(key),
+        );
+      }
     }
     // Hand-made (pinned) matches are always part of the Windows backup.
     final matches = _buildPinnedMatches();
