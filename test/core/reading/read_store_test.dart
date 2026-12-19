@@ -25,6 +25,31 @@ void main() {
   });
 
   test(
+    'chapter bookmarks survive reads and stay scoped to their profile',
+    () async {
+      var profile = 'first';
+      final s = ReadStore(currentProfileId: () => profile);
+      await s.setBookmarked('js:m', 'show1', 'ch1', bookmarked: true);
+      expect(s.isBookmarked('js:m', 'show1', 'ch1'), isTrue);
+      expect(s.get('js:m', 'show1', 'ch1'), isNull);
+      expect(s.finished('js:m', 'show1', 'ch1'), isFalse);
+      expect(s.isBookmarked('js:m', 'show2', 'ch1'), isFalse);
+
+      await s.save('js:m', 'show1', 'ch1', pos: 3, total: 20);
+      await s.setRead('js:m', 'show1', 'ch1', read: true);
+      expect(s.isBookmarked('js:m', 'show1', 'ch1'), isTrue);
+
+      profile = 'second';
+      expect(s.isBookmarked('js:m', 'show1', 'ch1'), isFalse);
+      profile = 'first';
+      await s.setBookmarked('js:m', 'show1', 'ch1', bookmarked: false);
+      expect(s.isBookmarked('js:m', 'show1', 'ch1'), isFalse);
+      expect(s.get('js:m', 'show1', 'ch1'), (pos: 3, total: 20));
+      expect(s.finished('js:m', 'show1', 'ch1'), isTrue);
+    },
+  );
+
+  test(
     'position timestamps distinguish new saves from legacy/missing marks',
     () async {
       final store = ReadStore();
