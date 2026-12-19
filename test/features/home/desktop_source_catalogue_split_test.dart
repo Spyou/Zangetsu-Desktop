@@ -1,5 +1,5 @@
-// Windows Home (home-11 A): an extension catalogue's banner titles are not
-// repeated as the first shelf.
+// Windows Home (home-11 A): how an extension catalogue is split into the
+// banner titles and the shelves below it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/models/home_section.dart';
 import 'package:watch_app/core/models/media_item.dart';
@@ -20,14 +20,19 @@ HomeSection _section(String title, int count) => HomeSection(
 );
 
 void main() {
-  test('several sections: the first feeds the banner and is not a shelf', () {
-    final popular = _section('Popular', 10);
-    final latest = _section('Latest', 10);
-    final split = desktopSourceCatalogueSplit([popular, latest]);
-    expect(split.featured, popular.items);
-    expect(split.shelves, [latest]);
-    expect(split.trimmedFrom, isNull);
-  });
+  test(
+    'several sections: the first lends a few titles to the banner and stays a shelf',
+    () {
+      // AniWorld: "Beliebte Animes" comes first and must stay a normal row.
+      final popular = _section('Beliebte Animes', 40);
+      final latest = _section('Latest', 10);
+      final split = desktopSourceCatalogueSplit([popular, latest]);
+      expect(split.featured, popular.items.take(desktopSourceBannerCount));
+      expect(split.featured.first.title, 'Beliebte Animes0');
+      expect(split.shelves, [popular, latest]);
+      expect(split.trimmedFrom, isNull);
+    },
+  );
 
   test('one section: the banner takes the first few, the shelf the rest', () {
     final only = _section('Popular', 12);

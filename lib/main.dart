@@ -53,6 +53,8 @@ import 'core/playback/resume_store.dart';
 import 'core/playback/watch_history.dart';
 import 'core/profiles/account_local_data.dart';
 import 'core/profiles/viewer_profile.dart';
+import 'core/provider/provider_registry.dart';
+import 'core/repository/source_repository.dart';
 import 'core/sync/sync_status.dart';
 import 'core/reading/read_history.dart';
 import 'core/state/active_source_cubit.dart';
@@ -675,12 +677,30 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
     await _runLibrarySync(maxAge: Duration.zero);
   }
 
+  /// The last [BootConnectivity.offline] value [_onConnectivityChanged] saw,
+  /// so only a real offline → online flip retries Home.
+  bool _wasOffline = BootConnectivity.instance.offline.value;
+
+  /// Set when [_onConnectivityChanged] already reloaded an offline Home for
+  /// this reconnect, so [_resyncAfterReconnect] does not load it a second time.
+  bool _homeRetriedOnReconnect = false;
+
   /// Mirrors the connectivity watcher into the sync status: offline shows
-  /// at once; coming back is reported by the reconnect sync itself.
+  /// at once; coming back is reported by the reconnect sync itself. When the
+  /// network returns and Home is stuck on its offline screen, Home reloads
+  /// once, right away.
   void _onConnectivityChanged() {
-    if (BootConnectivity.instance.offline.value && _signedIn) {
+    final offline = BootConnectivity.instance.offline.value;
+    if (offline && _signedIn) {
       SyncStatus.report(SyncState.offline);
     }
+    final wasOffline = _wasOffline;
+    _wasOffline = offline;
+    if (!wasOffline || offline || !sl.isRegistered<HomeCubit>()) return;
+    final home = sl<HomeCubit>();
+    if (!home.state.offline) return;
+    _homeRetriedOnReconnect = true;
+    unawaited(home.load());
   }
 
   /// True when an account is signed in (and the cubit exists yet).
@@ -992,12 +1012,17 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
   /// started offline or lost the connection later: reloads Home, restores the
   /// session, merges cloud profiles, then syncs the library.
   Future<void> _resyncAfterReconnect() async {
+    final homeRetried = _homeRetriedOnReconnect;
+    _homeRetriedOnReconnect = false;
     if (_resyncing) return;
     _resyncing = true;
     try {
       AppLogger.instance.log('[net] back online — syncing');
       // Home first, for everyone: it should recover even when signed out.
-      if (sl.isRegistered<HomeCubit>()) unawaited(sl<HomeCubit>().load());
+      // Skipped when the connectivity listener just reloaded an offline Home.
+      if (!homeRetried && sl.isRegistered<HomeCubit>()) {
+        unawaited(sl<HomeCubit>().load());
+      }
       if (_supabaseReady() && sl.isRegistered<AuthCubit>()) {
         await sl<AuthCubit>().restore().timeout(const Duration(seconds: 8));
       }
@@ -1233,7 +1258,68 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
     // Windows only: Home is up, so the extension engines the user has
     // sources for start quietly a little later, and idle ones stop.
     DesktopEngineWarmup.scheduleAfterBoot();
+    // The splash no longer waits for the JS sources: they load now, after
+    // Home's first frame, the saved source first.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _warmUpJsSources());
     if (mounted) setState(() {});
+  }
+
+  /// Loads every enabled JS source in the background once Home is showing,
+  /// the saved active source first. A source opened before the warm-up gets
+  /// to it still loads on demand (and shares this load). When it ends, the
+  /// saved active source is re-applied and Home reloads only if its source
+  /// was not ready when Home opened, or Home came back with nothing (its
+  /// on-demand load timed out while the source was still loading).
+  void _warmUpJsSources() {
+    if (!mounted ||
+        !sl.isRegistered<ProviderRegistry>() ||
+        !sl.isRegistered<SourceRepository>() ||
+        !sl.isRegistered<ActiveSourceCubit>()) {
+      return;
+    }
+    final registry = sl<ProviderRegistry>();
+    final repo = sl<SourceRepository>();
+    final selected = sl<ActiveSourceCubit>().state;
+    final readyAtStart = repo.hasSource(selected);
+    unawaited(() async {
+      final started = DateTime.now();
+      AppLogger.instance.log(
+        '[boot] JS sources warm-up start · first=$selected',
+      );
+      try {
+        final loaded = await registry.loadAll(
+          preferredSourceId: selected,
+          perEntryTimeout: const Duration(seconds: 6),
+        );
+        AppLogger.instance.log(
+          '[boot] JS sources warm-up done · ${loaded.length} loaded · '
+          '${DateTime.now().difference(started).inMilliseconds}ms',
+        );
+      } catch (error, stack) {
+        AppLogger.instance.logError(error, stack);
+      }
+      // A retried boot replaced every service: leave the new ones alone.
+      if (!mounted ||
+          !sl.isRegistered<ProviderRegistry>() ||
+          !identical(sl<ProviderRegistry>(), registry)) {
+        return;
+      }
+      sl<ActiveSourceCubit>().reapplySaved(repo.hasSource);
+      if (!sl.isRegistered<HomeCubit>() ||
+          !repo.hasSource(sl<ActiveSourceCubit>().state)) {
+        return;
+      }
+      final home = sl<HomeCubit>().state;
+      // Not offline (the connectivity listener retries that), a Cloudflare
+      // prompt or a rate limit: reloading would not change those.
+      final cameBackEmpty =
+          !home.loading &&
+          !home.offline &&
+          home.cloudflareUrl == null &&
+          home.rateLimitedSeconds == null &&
+          (home.sections?.isEmpty ?? false);
+      if (!readyAtStart || cameBackEmpty) unawaited(sl<HomeCubit>().load());
+    }());
   }
 
   Widget _buildHome() {
