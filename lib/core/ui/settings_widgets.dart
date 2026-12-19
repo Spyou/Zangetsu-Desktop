@@ -14,6 +14,7 @@ import 'settings_search_target.dart';
 PreferredSizeWidget settingsAppBar(
   String title, {
   List<Widget>? actions,
+  Widget? titleContent,
   bool showBack = true,
   VoidCallback? onBack,
 }) {
@@ -22,7 +23,7 @@ PreferredSizeWidget settingsAppBar(
     titleSpacing: showBack ? 4 : 16,
     automaticallyImplyLeading: showBack && onBack == null,
     toolbarHeight: kToolbarHeight,
-    title: Text(title, style: AppText.barTitle),
+    title: titleContent ?? Text(title, style: AppText.barTitle),
     actions: actions,
     leading: showBack && onBack != null
         ? IconButton(
@@ -39,6 +40,7 @@ PreferredSizeWidget settingsAppBar(
   return _ScopedSettingsAppBar(
     fallback: fallback,
     title: title,
+    titleContent: titleContent,
     actions: actions,
     showBack: showBack,
     onBack: onBack,
@@ -53,12 +55,16 @@ class _ScopedSettingsAppBar extends StatelessWidget
     required this.fallback,
     required this.title,
     required this.showBack,
+    this.titleContent,
     this.actions,
     this.onBack,
   });
 
   final AppBar fallback;
   final String title;
+
+  /// Replaces the plain title text (for example with a search field).
+  final Widget? titleContent;
   final bool showBack;
   final List<Widget>? actions;
   final VoidCallback? onBack;
@@ -99,15 +105,17 @@ class _ScopedSettingsAppBar extends StatelessWidget
               ),
             )
           : null,
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppText.headline.copyWith(
-          fontSize: 23,
-          color: AppColors.textPrimary,
-        ),
-      ),
+      title:
+          titleContent ??
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.headline.copyWith(
+              fontSize: 23,
+              color: AppColors.textPrimary,
+            ),
+          ),
       actions: actions,
     );
   }

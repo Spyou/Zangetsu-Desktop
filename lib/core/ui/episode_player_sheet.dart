@@ -44,6 +44,9 @@ enum EpisodeAction {
   /// browser. Reading only — for when the reader can't render it.
   openInBrowser,
 
+  /// Add or remove a manga chapter bookmark.
+  toggleBookmark,
+
   /// Ask every installed source whether it has THIS episode, and watch them
   /// answer. Different from [playMirror]: that picks between mirrors within
   /// the one source already matched, this is about which SOURCE to use at all.
@@ -109,6 +112,9 @@ Future<EpisodeAction?> showEpisodeActionSheet(
   /// chapters by an internal id has nothing to open.
   bool canOpenInBrowser = false,
 
+  /// Whether this manga chapter is bookmarked. Null hides the bookmark action.
+  bool? chapterBookmarked,
+
   /// Manga/novel. Leaves ONLY the two marking rows, reworded as read rather
   /// than watched. Everything above them is about playback — a chapter
   /// resolves to the reader, so there is no player to pick, no mirror to
@@ -131,6 +137,7 @@ Future<EpisodeAction?> showEpisodeActionSheet(
         reading: reading,
         canSurveySources: canSurveySources,
         canOpenInBrowser: canOpenInBrowser,
+        chapterBookmarked: chapterBookmarked,
         downloadState: downloadState,
       ),
     );
@@ -217,6 +224,19 @@ Future<EpisodeAction?> showEpisodeActionSheet(
                         Navigator.pop(sheetContext, EpisodeAction.reloadLinks),
                   ),
                 Divider(height: 1, color: AppColors.hairline),
+                if (chapterBookmarked != null)
+                  _PlayerRow(
+                    icon: chapterBookmarked
+                        ? Icons.bookmark_remove_outlined
+                        : Icons.bookmark_add_outlined,
+                    label: chapterBookmarked
+                        ? sheetContext.l10n.removeChapterBookmark
+                        : sheetContext.l10n.bookmarkChapter,
+                    onTap: () => Navigator.pop(
+                      sheetContext,
+                      EpisodeAction.toggleBookmark,
+                    ),
+                  ),
                 _PlayerRow(
                   icon: isWatched
                       ? Icons.remove_done_rounded
@@ -273,6 +293,7 @@ List<DesktopMenuItem<EpisodeAction>> episodeDesktopMenuItems({
   bool reading = false,
   bool canSurveySources = false,
   bool canOpenInBrowser = false,
+  bool? chapterBookmarked,
   EpisodeDownloadMenuState downloadState = EpisodeDownloadMenuState.unavailable,
 }) => [
   // Labels use appL10n (no context here); it follows the app language.
@@ -357,6 +378,17 @@ List<DesktopMenuItem<EpisodeAction>> episodeDesktopMenuItems({
     ],
     const DesktopMenuItem<EpisodeAction>.divider(),
   ],
+  // Manga only: the caller passes null for everything else.
+  if (chapterBookmarked != null)
+    DesktopMenuItem(
+      label: chapterBookmarked
+          ? appL10n.removeChapterBookmark
+          : appL10n.bookmarkChapter,
+      icon: chapterBookmarked
+          ? Icons.bookmark_remove_outlined
+          : Icons.bookmark_add_outlined,
+      value: EpisodeAction.toggleBookmark,
+    ),
   DesktopMenuItem(
     label: reading
         ? (isWatched ? appL10n.markAsUnread : appL10n.markAsRead)
