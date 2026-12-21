@@ -906,6 +906,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   int _ambientEp = -1;
 
   void _startAmbientSampler() {
+    if (const bool.fromEnvironment('ZS_NO_GLOW')) return; // RAM test only
     if (!_ready ||
         // Windows has no ambient setting: its watch-page glow always runs.
         (!_windowsDesktopUi && !sl<PlaybackPrefs>().ambientPlayer) ||
