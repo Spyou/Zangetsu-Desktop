@@ -8,31 +8,19 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/environment.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import 'comment_popups.dart';
 import 'comments_cubit.dart';
 import 'comments_models.dart';
 
 /// The Telegram bot people tap to verify their account.
 const kCommentsTelegramBot = 'ZangetsuVerifyBot';
 
-/// Opens [b] in a bottom sheet that rises above the keyboard.
+/// Opens [b] in a centred dialog.
 Future<void> _sheet(BuildContext context, WidgetBuilder b) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (c) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          20,
-          20,
-          20 + MediaQuery.viewInsetsOf(c).bottom,
-        ),
-        child: SafeArea(top: false, child: SingleChildScrollView(child: b(c))),
-      ),
+    showCommentDialog<void>(
+      context,
+      padding: const EdgeInsets.all(20),
+      builder: b,
     );
 
 /// Asks the person to verify with Discord or Telegram first.

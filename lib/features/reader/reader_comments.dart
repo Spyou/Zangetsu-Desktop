@@ -11,9 +11,8 @@ import '../auth/auth_cubit.dart';
 import '../comments/comment_mangabaka.dart';
 import '../comments/comments_subject.dart';
 import '../comments/comments_tab.dart';
-import 'reader_chrome.dart';
 
-/// The comments for the chapter being read, in a sheet over the reader.
+/// The comments for the chapter being read, in a panel on the right of the reader.
 ///
 /// Same thread as the Comments tab on the title's Detail page: MAL id when
 /// there is one, else the exact MangaBaka match (only looked up when signed
@@ -35,44 +34,50 @@ Future<void> showReaderComments(
   final label = chapterNumber == null
       ? null
       : 'Chapter ${chapterNumber == chapterNumber.roundToDouble() ? chapterNumber.round() : chapterNumber}';
-  await showModalBottomSheet<void>(
+  await showGeneralDialog<void>(
     context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    builder: (sheet) {
-      final size = MediaQuery.sizeOf(sheet);
-      final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
-      final room =
-          size.height - keyboard - MediaQuery.paddingOf(sheet).top - 24;
-      return Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: ReaderSheetShell(
-          child: SizedBox(
-            height: math.min(size.height * 0.75, math.max(room, 240)),
-            child: Column(
-              children: [
-                const SizedBox(height: 8),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.textTertiary.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      label == null ? 'Comments' : 'Comments · $label',
-                      style: AppText.headline,
+    barrierDismissible: true,
+    barrierLabel: 'Close comments',
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 180),
+    transitionBuilder: (_, animation, _, child) => SlideTransition(
+      position: Tween(
+        begin: const Offset(1, 0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+      child: child,
+    ),
+    pageBuilder: (panel, _, _) {
+      final width = math.min(MediaQuery.sizeOf(panel).width, 460.0);
+      return Align(
+        alignment: Alignment.centerRight,
+        child: SizedBox(
+          width: width,
+          height: double.infinity,
+          child: Material(
+            color: AppColors.surface,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 8, 2),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label == null ? 'Comments' : 'Comments · $label',
+                            style: AppText.headline,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.of(panel).pop(),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Expanded(
-                  child: Material(
-                    color: Colors.transparent,
+                  Expanded(
                     child: CommentsTab(
                       target: CommentTarget(
                         type: novel ? ProviderType.novel : ProviderType.manga,
@@ -86,8 +91,8 @@ Future<void> showReaderComments(
                       signedIn: signedIn,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
