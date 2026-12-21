@@ -45,6 +45,22 @@ class ReaderPrefs {
   static double get maxParagraphSpacing => 48;
 
   // ── Novel ───────────────────────────────────────────────────────────────
+  /// Read-aloud voice: '' = the default Windows voice, `system:<name>` = a
+  /// named Windows voice, anything else = a downloaded Piper voice id.
+  String get novelVoice => _box.get('novelVoice', defaultValue: '') as String;
+
+  /// Saves [novelVoice].
+  Future<void> setNovelVoice(String id) => _box.put('novelVoice', id);
+
+  /// Read-aloud name fixes, written name -> how it should be said.
+  Map<String, String> get novelPronunciations =>
+      (_box.get('novelPronunciations') as Map?)?.cast<String, String>() ??
+      const {};
+
+  /// Saves [novelPronunciations].
+  Future<void> setNovelPronunciations(Map<String, String> value) =>
+      _box.put('novelPronunciations', value);
+
   /// Reader text size in logical pixels.
   double get fontSize =>
       (_box.get('fontSize', defaultValue: defaultFontSize) as num).toDouble();
@@ -80,6 +96,12 @@ class ReaderPrefs {
   /// from this key; the reader itself still reads `direction` directly.
   String get direction => _box.get('direction', defaultValue: 'ltr') as String;
   Future<void> setDirection(String value) => _box.put('direction', value);
+
+  /// Whether single-page manga turns pages with a paper fold. Off by default.
+  bool get paperPageTurn => _box.get('paperPageTurn') == true;
+
+  /// Saves [paperPageTurn].
+  Future<void> setPaperPageTurn(bool value) => _box.put('paperPageTurn', value);
 
   /// Reader background colour: 'black' | 'dark'. Kept working untouched —
   /// [mangaBackground] below is the new, wider enum and migrates from this
@@ -461,6 +483,14 @@ class ReaderPrefs {
       _box.get('novelPaginated', defaultValue: false) as bool;
   Future<void> setNovelPaginated(bool value) =>
       _box.put('novelPaginated', value);
+
+  /// Whether paginated novels turn pages with a paper fold. On by default.
+  bool get novelPaperPageTurn =>
+      _box.get('novelPaperPageTurn', defaultValue: true) == true;
+
+  /// Saves [novelPaperPageTurn].
+  Future<void> setNovelPaperPageTurn(bool value) =>
+      _box.put('novelPaperPageTurn', value);
 
   /// Novel text direction: 'auto' | 'ltr' | 'rtl'. 'auto' detects RTL scripts
   /// (Arabic, Hebrew, ...) from the chapter text itself so Arabic novels read

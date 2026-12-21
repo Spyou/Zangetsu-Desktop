@@ -88,10 +88,17 @@ import '../detail/cubit/detail_cubit.dart' show seasonOf, seasonsOf;
 import '../detail/detail_screen.dart' show DetailScreen;
 import '../../core/models/media_item.dart';
 import '../../core/models/provider_info.dart' show ProviderType;
+import '../../core/profiles/viewer_profile.dart';
+import '../auth/auth_cubit.dart';
+import '../comments/comment_imdb.dart';
+import '../comments/comments_subject.dart';
+import '../comments/comments_tab.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import '../watch_together/watch_together_controller.dart';
 import '../watch_together/ui/room_panel.dart';
 import '../settings/settings_screen.dart';
+import 'next_up_helpers.dart';
+import 'next_up_pill.dart';
 import 'player_controller.dart';
 import 'desktop_ambient_frame.dart';
 import 'desktop_player_hud.dart';
@@ -543,6 +550,13 @@ class PlayerScreen extends StatefulWidget {
 }
 
 class _PlayerScreenState extends State<PlayerScreen> {
+  /// TMDB title found from the IMDb id, for a Stremio title that has no TMDB
+  /// id of its own. Comments hang on TMDB ids.
+  ({int id, bool isTv})? _commentImdbTmdb;
+
+  /// Whether the IMDb lookup for the comments thread was already started.
+  bool _commentImdbAsked = false;
+
   // The Windows build always plays in this in-app mpv player: the Android
   // native/external hand-offs (and the engine swap between them) are gone,
   // because the episode list only ever offers the built-in player here.
@@ -721,6 +735,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Timer? _upNextTimer;
   int _upNextLeft = 0;
   bool _upNext = false;
+  // Up Next pill: shows when the credits start, counts down, then plays the
+  // next episode. Separate from the card above, which still covers an episode
+  // that ends without it (dismissed, or the setting off).
+  StreamSubscription<Duration>? _pillPosSub;
+  Timer? _pillTimer;
+  final ValueNotifier<int> _pillRemainingMs = ValueNotifier<int>(0);
+  int _pillTotalMs = 6000;
+  int _pillEndAtMs = 0;
+  int _pillIndex = -1;
+  int _pillDismissedIndex = -1;
+  bool _pillShown = false;
+
+  /// The card was opened by tapping Next (not by the credits): it ignores
+  /// pause and the credits position, and cancelling it does not stop the
+  /// end-of-episode card.
+  bool _pillManual = false;
 
   // Sleep timer.
   Timer? _sleepTimer;
@@ -1610,6 +1640,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _completedSub = _c.player.stream.completed.listen((done) {
       if (done) _onEpisodeComplete();
     });
+    _pillPosSub = _c.player.stream.position.listen(_syncNextUpPill);
     if (mounted) setState(() => _ready = true);
     if (_presentation == PlayerPresentation.watchPage) {
       _startAmbientSampler();
@@ -1822,6 +1853,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _seekDebounceTimer?.cancel();
     _hudTimer?.cancel();
     _upNextTimer?.cancel();
+    _pillTimer?.cancel();
+    _pillPosSub?.cancel();
+    _pillRemainingMs.dispose();
     _megaFlashTimer?.cancel();
     _sleepTimer?.cancel();
     _completedSub?.cancel();
@@ -2171,6 +2205,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // and the card will not see that again, so move on to the next one now.
     if (_upNext && _c.hasPlayableNext) unawaited(_c.playNext(auto: true));
     _upNextTimer?.cancel();
+    _pillTimer?.cancel();
+    _pillPosSub?.cancel();
+    _pillPosSub = null;
     _sleepTimer?.cancel();
     _completedSub?.cancel();
     _completedSub = null;
@@ -2925,6 +2962,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     if (!_c.hasPlayableNext) return;
     if (!sl<PlaybackPrefs>().autoplayNext) return;
+    if (_pillShown) return; // the pill is already counting down to the same switch
     _upNextTimer?.cancel();
     setState(() {
       _upNext = true;
@@ -2939,6 +2977,164 @@ class _PlayerScreenState extends State<PlayerScreen> {
         _playUpNext();
       }
     });
+  }
+
+  /// Position tick: show the pill when the credits start, hide it when the
+  /// user seeks back before them or the episode changes.
+  void _syncNextUpPill(Duration pos) {
+    if (!mounted || !_ready) return;
+    final index = _c.state.currentIndex;
+    if (_pillShown) {
+      if (_pillIndex != index) {
+        _hideNextUpPill();
+        return;
+      }
+      final trigger = _pillTrigger();
+      if (!_pillManual &&
+          trigger != null &&
+          pos.inMilliseconds + 3000 < trigger) {
+        _hideNextUpPill();
+      }
+      return;
+    }
+    if (_pillDismissedIndex == index || _upNext || _locked) return;
+    final prefs = sl<PlaybackPrefs>();
+    if (!prefs.showNextEpisodePopup || !prefs.autoplayNext) return;
+    if (_sleepEndOfEpisode || !_c.hasPlayableNext) return;
+    if (!_c.player.state.playing) return;
+    final trigger = _pillTrigger();
+    if (trigger == null || pos.inMilliseconds < trigger) return;
+    _showNextUpPill(index);
+  }
+
+  /// When the pill should appear for this episode, in milliseconds (the credits
+  /// start, else the last seconds), or null with no usable duration.
+  int? _pillTrigger() => nextUpTriggerMs(
+    skips: _c.currentSkips,
+    durationMs: _c.player.state.duration.inMilliseconds,
+    countdownSeconds: sl<PlaybackPrefs>().nextEpisodeCountdownSeconds,
+  );
+
+  /// Shows the pill for the episode at [index] and starts its countdown. A
+  /// [manual] pill (opened by the Next button) ignores pause and position.
+  void _showNextUpPill(int index, {bool manual = false}) {
+    _pillIndex = index;
+    _pillManual = manual;
+    _pillTotalMs = sl<PlaybackPrefs>().nextEpisodeCountdownSeconds * 1000;
+    _pillEndAtMs = DateTime.now().millisecondsSinceEpoch + _pillTotalMs;
+    _pillRemainingMs.value = _pillTotalMs;
+    setState(() => _pillShown = true);
+    _pillTimer?.cancel();
+    _pillTimer = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      if (!mounted || !_pillShown) {
+        t.cancel();
+        return;
+      }
+      // Another episode was opened (Next, Previous, the list), or the sleep
+      // timer is set to stop here: this card no longer applies.
+      if (_pillIndex != _c.state.currentIndex || _sleepEndOfEpisode) {
+        _hideNextUpPill();
+        return;
+      }
+      // Paused, locked or buffering: the countdown waits instead of running out.
+      if (!_pillManual && (_locked || !_c.player.state.playing)) {
+        _pillEndAtMs += 100;
+        return;
+      }
+      final left = _pillEndAtMs - DateTime.now().millisecondsSinceEpoch;
+      _pillRemainingMs.value = left < 0 ? 0 : left;
+      if (left <= 0) {
+        t.cancel();
+        _playFromPill();
+      }
+    });
+  }
+
+  /// Hides the pill and stops its countdown.
+  void _hideNextUpPill() {
+    _pillTimer?.cancel();
+    _pillManual = false;
+    if (_pillShown && mounted) setState(() => _pillShown = false);
+  }
+
+  /// Plays the next episode from the pill (countdown end or the play button).
+  void _playFromPill() {
+    final stale = _pillIndex != _c.state.currentIndex;
+    _hideNextUpPill();
+    if (stale) return;
+    _c.playNext(auto: true); // same switch as the Up next card and Next button
+  }
+
+  /// Close button: hides the pill; one the credits opened stays hidden for
+  /// this episode, so the normal end-of-episode card still applies.
+  void _dismissNextUpPill() {
+    if (!_pillManual) _pillDismissedIndex = _pillIndex;
+    _hideNextUpPill();
+  }
+
+  /// The pill widget, naming the episode playNext will actually open (it skips
+  /// filler when asked to).
+  Widget _buildNextUpPill() {
+    final nextIdx = _upNextIndex() ?? _c.state.currentIndex + 1;
+    final next = nextIdx < _c.episodes.length ? _c.episodes[nextIdx] : null;
+    final l10n = context.l10n;
+    final epNum = next != null
+        ? (episodeNumberInt(next) ?? (nextIdx + 1))
+        : (nextIdx + 1);
+    final prefix = l10n.nextUpEpisodePrefix('$epNum');
+    final name = next == null
+        ? ''
+        : cleanNextEpisodeTitleText(
+            episode: next,
+            index: nextIdx,
+            showTitle: widget.showTitle,
+          );
+    final thumb = (next?.thumbnail?.trim().isNotEmpty ?? false)
+        ? next!.thumbnail!.trim()
+        : (widget.cover ?? '');
+    return NextUpPill(
+      remainingMs: _pillRemainingMs,
+      totalMs: _pillTotalMs,
+      header: l10n.nextUpHeader,
+      title: name.isEmpty ? prefix : '$prefix · $name',
+      thumbUrl: thumb,
+      thumbHeaders: widget.coverHeaders,
+      onPlay: _playFromPill,
+      onDismiss: _dismissNextUpPill,
+    );
+  }
+
+  /// Full-screen layout: bottom-left, above the control bar when it is up.
+  Widget _buildNextUpPillFullscreen() => Positioned(
+    left: 16,
+    bottom: _controlsVisible ? 110 : 24,
+    child: SafeArea(child: _buildNextUpPill()),
+  );
+
+  /// Next button: with the Up Next card on, it opens the card first and plays
+  /// when its countdown ends (or Play is tapped); otherwise it skips at once.
+  void _onNextTap() {
+    if (_upNext) {
+      // The older 5s "Up next" countdown is running: Next means now.
+      _playUpNext();
+      return;
+    }
+    if (_pillShown) {
+      // A card the credits opened: Next means "now". A card Next opened is
+      // already on its way, so a second tap does nothing.
+      if (!_pillManual) _c.playNext();
+      return;
+    }
+    final prefs = sl<PlaybackPrefs>();
+    if (!prefs.showNextEpisodePopup ||
+        _sleepEndOfEpisode ||
+        _locked ||
+        !_c.hasPlayableNext) {
+      _c.playNext();
+      return;
+    }
+    _c.prefetchNextNow();
+    _showNextUpPill(_c.state.currentIndex, manual: true);
   }
 
   void _playUpNext() {
@@ -3440,7 +3636,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           bottom: 16,
           right: 16,
           child: GestureDetector(
-            onTap: _playUpNext,
+            onTap: _onNextTap,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: BoxDecoration(
@@ -3512,54 +3708,60 @@ class _PlayerScreenState extends State<PlayerScreen> {
     autoSkipFiller: sl<PlaybackPrefs>().autoSkipFiller,
   );
 
-  void _openComingSoonSheet() {
-    // Windows panel: the shared title row with a close button, no inner card.
-    if (playerMenusDocked) {
-      _sheet<void>(
-        Builder(
-          builder: (ctx) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _PanelTitleBar(title: ctx.l10n.watchComments),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                child: Text(
-                  ctx.l10n.watchComingSoon,
-                  style: AppText.body.copyWith(color: AppColors.textSecondary),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      return;
+  /// The comments for the episode (or film) being watched. On Windows it sits
+  /// under the video; [sheetTabs] gives it the underlined Top / Newest tabs.
+  Widget _commentsTab() {
+    var tmdb = widget.tmdbId;
+    var film = widget.isMovie;
+    // A Stremio title may carry only an IMDb id; look its TMDB one up once.
+    if (tmdb == null && widget.malId == null && widget.imdbId != null) {
+      if (!_commentImdbAsked) {
+        _commentImdbAsked = true;
+        tmdbForImdb(widget.imdbId!).then((r) {
+          if (mounted && r != null) setState(() => _commentImdbTmdb = r);
+        });
+      }
+      final r = _commentImdbTmdb;
+      if (r != null) {
+        tmdb = r.id;
+        film = !r.isTv;
+      }
     }
+    final eps = _c.episodes;
+    final i = _c.state.currentIndex;
+    final ep = i >= 0 && i < eps.length ? eps[i] : null;
+    final profile = sl<ViewerProfileStore>().activeProfile;
+    final target = CommentTarget(
+      type: widget.malId != null ? ProviderType.anime : ProviderType.movie,
+      malId: widget.malId,
+      tmdbId: tmdb,
+      isFilm: film,
+    );
+    return CommentsTab(
+      key: ValueKey(target.subject(number: ep?.number, season: ep?.season)),
+      target: target,
+      episodes: [(number: ep?.number, season: ep?.season)],
+      showChips: false,
+      sheetTabs: true,
+      profileId: profile.id,
+      isKids: profile.isKids,
+      signedIn: sl<AuthCubit>().state.isLoggedIn,
+    );
+  }
+
+  /// Opens the comments for the playing episode in a panel over the player.
+  void _openCommentsSheet() {
+    final height = MediaQuery.sizeOf(context).height * 0.75;
     _sheet<void>(
-      _SheetSurface(
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+      Builder(
+        builder: (ctx) => SizedBox(
+          height: height,
+          child: Material(
+            color: Colors.transparent,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: AppColors.accent,
-                  size: 28,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  context.l10n.watchComments,
-                  style: AppText.title.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  context.l10n.watchComingSoon,
-                  style: AppText.body.copyWith(color: AppColors.textSecondary),
-                ),
+                _PanelTitleBar(title: ctx.l10n.watchComments),
+                Expanded(child: _commentsTab()),
               ],
             ),
           ),
@@ -3970,6 +4172,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final nextNum = next == null ? null : episodeNumberInt(next);
     return PlayerWatchPage(
       video: _buildVideoSurface(),
+      nextUpOverlay: (_) => _pillShown && !_upNext && !_locked
+          ? _buildNextUpPill()
+          : const SizedBox.shrink(),
       skipOverlay: state.loadingSources || state.torrentPhase != null
           ? null
           : (controlsVisible) => StreamBuilder<Duration>(
@@ -4065,7 +4270,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               }
             },
       onPrevious: () => _c.playPrevious(),
-      onNext: () => _c.playNext(),
+      onNext: _onNextTap,
       onFullscreen: _enterFullscreen,
       // The phone in-app mini player never runs on Windows, so the watch page
       // never minimizes or opens minimized.
@@ -4111,7 +4316,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         setState(() => _watchSeason = seasonOf(_c.episodes[i]));
         _c.openEpisode(i);
       },
-      onComments: _openComingSoonSheet,
+      onComments: _openCommentsSheet,
+      commentsBuilder: _commentsTab,
       onAutoplayChanged: _setAutoplayNext,
       // Windows theater page: the full player's seek bar, right-click menu,
       // wheel volume over the video, input feedback, volume and speed.
@@ -4294,10 +4500,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           blur: true,
           opacity: 0.82,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          child: SafeArea(
-            top: false,
-            child: _audioSubsSheetBody(focus: focus),
-          ),
+          child: SafeArea(top: false, child: _audioSubsSheetBody(focus: focus)),
         );
         return portraitMotion ? WatchPageMenuEntrance(child: surface) : surface;
       },
@@ -4306,25 +4509,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   /// The Audio | Subtitles menu body, shared by the phone sheet and the
   /// Windows docked panel.
-  Widget _audioSubsSheetBody({AudioSubsFocus? focus}) =>
-      _AudioSubsSheet(
-        controller: _c,
-        focus: focus,
-        onInteract: _bumpControls,
-        // No cast receiver to re-send captions to on Windows.
-        onLoadFile: () {
-          Navigator.pop(context);
-          _loadSubtitleFromFile();
-        },
-        onSearchOnline: () {
-          Navigator.pop(context);
-          _openOnlineSubtitleSheet();
-        },
-        onTranslate: () {
-          Navigator.pop(context);
-          _openTranslateSheet();
-        },
-      );
+  Widget _audioSubsSheetBody({AudioSubsFocus? focus}) => _AudioSubsSheet(
+    controller: _c,
+    focus: focus,
+    onInteract: _bumpControls,
+    // No cast receiver to re-send captions to on Windows.
+    onLoadFile: () {
+      Navigator.pop(context);
+      _loadSubtitleFromFile();
+    },
+    onSearchOnline: () {
+      Navigator.pop(context);
+      _openOnlineSubtitleSheet();
+    },
+    onTranslate: () {
+      Navigator.pop(context);
+      _openTranslateSheet();
+    },
+  );
 
   // ── Translate the active subtitle into a chosen language ──────────────────
   void _openTranslateSheet() {
@@ -5485,6 +5687,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           onEpisodes: _c.episodes.length > 1
                               ? _openEpisodesPanel
                               : null,
+                          onNext: _onNextTap,
                           onPrev: _c.state.currentIndex > 0
                               ? () {
                                   _c.playPrevious();
@@ -5671,6 +5874,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                   // 7. Up-next card (auto-advance countdown).
                   if (_upNext) _buildUpNextCard(),
+                  if (_pillShown && !_upNext && !_locked)
+                    _buildNextUpPillFullscreen(),
 
                   // 8. In-room chat panel — slides in from the right when _chatOpen.
                   // Gated on an active room; collapsed when leaving.

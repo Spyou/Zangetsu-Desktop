@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../desktop/desktop_engine_files.dart';
 import 'dash_manifest.dart';
 
 /// Windows only: saves one DASH (`.mpd`) stream as a single MP4 file.
@@ -29,13 +30,16 @@ class DesktopDashDownloader {
     this.networkDown,
     this.waitForNetwork,
     this.stallLimit = defaultStallLimit,
-  }) : executablePath =
-           executablePath ??
-           '${File(Platform.resolvedExecutable).parent.path}/engines/ffmpeg/ffmpeg.exe',
+  }) : _executablePath = executablePath,
        _dio = dio;
 
-  /// Path to ffmpeg.exe (bundled beside the app in production).
-  final String executablePath;
+  /// ffmpeg.exe given by a test, or null to use the app's own.
+  final String? _executablePath;
+
+  /// Path to ffmpeg.exe: bundled beside the app, or fetched by "Download
+  /// engines". Looked up on each use (this downloader lives as long as the
+  /// app), so engines downloaded while the app is open are used at once.
+  String get executablePath => _executablePath ?? DesktopEngineFiles.ffmpegExe;
   final Dio? _dio;
 
   /// True while the app knows the network is down. Optional.

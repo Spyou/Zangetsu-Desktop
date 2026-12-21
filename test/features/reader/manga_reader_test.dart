@@ -1075,6 +1075,45 @@ void main() {
       },
     );
 
+    testWidgets('Windows arrow keys turn pages with the paper fold', (
+      tester,
+    ) async {
+      desktopWindow(tester);
+      await tester.runAsync(() async {
+        await sl<ReaderPrefs>().setDirection('ltr');
+        await sl<ReaderPrefs>().setPaperPageTurn(true);
+      });
+      await tester.pumpWidget(harness());
+      await settle(tester);
+
+      final pager = find.byKey(const ValueKey('manga-pageview'));
+      final controller = tester.widget<PageView>(pager).controller!;
+      final curl = find.descendant(
+        of: pager,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SnapshotWidget && widget.controller.allowSnapshotting,
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(curl, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(curl, findsNothing);
+      expect(controller.page, closeTo(1, 0.01));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(controller.page, closeTo(0, 0.01));
+      expect(tester.takeException(), isNull);
+      await disposeHarness(tester);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets(
       'Windows Width fit: a tall page scrolls with wheel and keys before '
       'turning, and stepping back lands on the previous page bottom',

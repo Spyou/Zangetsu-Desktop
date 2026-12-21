@@ -138,6 +138,10 @@ void _driftGuard() {
     /// Boxes deliberately left out, each with the reason it must stay out.
     /// Adding one here is a decision; leaving a box in neither list is a bug.
     const excluded = <String, String>{
+      // Phone-only source parts, carried inside the sources bundle.
+      'stats_activity': 'Stats activity log, not in the phone backup either',
+      'stats_genres': 'cache: genres for Stats, refetched',
+      'backup_carried_parts': 'kept in the sources bundle',
       // Retry memory for fetching missing download subtitles; rebuilt on its own.
       'subtitle_backfill': 'cache: sources with no subtitles, expires on its own',
       // Windows cache, rebuilt on its own; not user data.
@@ -156,6 +160,7 @@ void _driftGuard() {
       'discord': 'rpc token',
       'auth_cache': 'session cache',
       'stremio_installations': 'requires device-local secure addon URLs',
+      'torbox_prefs': 'goes with the device-local TorBox API key',
       // Device-specific: holds a SAF content:// URI that is meaningless (and
       // unwritable) on another device.
       'download_prefs': 'device-specific download location',

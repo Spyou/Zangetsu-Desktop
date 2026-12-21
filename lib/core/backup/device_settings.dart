@@ -23,29 +23,26 @@ bool backupMadeOnWindows(Map<String, dynamic> raw) =>
     backupDevice(raw) == kBackupDeviceWindows;
 
 /// Settings boxes that are wholly about how the app looks on the device that
-/// saved them: accent and theme, UI font, navigation tabs, home rows, the
-/// search layout and the preferred source that Auto Resolve tries first.
+/// saved them: accent and theme, UI font, navigation tabs, home rows and the
+/// search layout.
+///
+/// The source choices (Zangetsu Mode's source per kind, the active source and
+/// the Home source) are NOT appearance: they decide what plays, so a restore
+/// always takes them, also from a phone backup with Appearance unticked.
 const Set<String> kAppearanceBoxes = {
   'theme_prefs',
   'app_font_prefs',
   'nav_prefs',
   'home_rows_prefs',
   'search_view_prefs',
-  'zmode_source',
 };
 
 /// Appearance keys inside boxes that also hold ordinary settings: the home
-/// banner, splash, active source and home catalogue in `app_prefs`; poster
-/// style, hero style and trailer autoplay in `playback_prefs`; list
-/// animations in `ui_prefs`. Key names ending in `*` match by prefix.
+/// banner and splash in `app_prefs`; poster style, hero style and trailer
+/// autoplay in `playback_prefs`; list animations in `ui_prefs`. Key names
+/// ending in `*` match by prefix.
 const Map<String, Set<String>> kAppearanceKeys = {
-  'app_prefs': {
-    'homeBannerStyle',
-    'splashStyleId',
-    'active_source',
-    'homeCatalogueMode',
-    'homeCatalogueSourceId',
-  },
+  'app_prefs': {'homeBannerStyle', 'splashStyleId'},
   'playback_prefs': {
     'poster*',
     'heroStyle',
@@ -130,6 +127,69 @@ Map<String, dynamic> settingsForWindowsRestore(
       kept[key] = e.value;
     }
     if (kept.isNotEmpty) out[box] = kept;
+  }
+  return out;
+}
+
+/// Top-level payload key where a Windows backup keeps its appearance
+/// settings, outside the `settings` bundle.
+///
+/// The phone app applies every key of the `settings` bundle and ignores
+/// payload keys it doesn't know. Keeping the PC's theme, font, tabs and home
+/// rows here means a Windows backup restored on a phone leaves the phone's
+/// look alone, while a Windows restore reads them back ([unwrapPayload]).
+const String kWindowsAppearanceKey = 'windowsAppearance';
+
+/// Splits a settings bundle [data] (`{box: {key: value}}`) into the settings
+/// every device may take ([shared]) and the appearance settings that only fit
+/// the PC ([appearance]). [data] itself is not changed.
+({Map<String, dynamic> shared, Map<String, dynamic> appearance})
+splitAppearanceSettings(Map<String, dynamic> data) {
+  final shared = <String, dynamic>{};
+  final appearance = <String, dynamic>{};
+  for (final entry in data.entries) {
+    final box = entry.key;
+    final values = entry.value;
+    if (kAppearanceBoxes.contains(box)) {
+      appearance[box] = values;
+      continue;
+    }
+    if (values is! Map || !kAppearanceKeys.containsKey(box)) {
+      shared[box] = values;
+      continue;
+    }
+    final keep = <String, dynamic>{};
+    final look = <String, dynamic>{};
+    for (final e in values.entries) {
+      final key = e.key.toString();
+      (isAppearanceSetting(box, key) ? look : keep)[key] = e.value;
+    }
+    shared[box] = keep;
+    if (look.isNotEmpty) appearance[box] = look;
+  }
+  return (shared: shared, appearance: appearance);
+}
+
+/// [settings] with the appearance settings a Windows backup keeps under
+/// [kWindowsAppearanceKey] in [raw] put back into their boxes. Returns
+/// [settings] unchanged when [raw] has none (phone, TV or older backups).
+Map<String, dynamic> withWindowsAppearance(
+  Map<String, dynamic> settings,
+  Map<String, dynamic> raw,
+) {
+  final look = raw[kWindowsAppearanceKey];
+  if (look is! Map || look.isEmpty) return settings;
+  final out = Map<String, dynamic>.from(settings);
+  for (final e in look.entries) {
+    final box = e.key.toString();
+    final values = e.value;
+    final current = out[box];
+    out[box] = values is Map && current is Map
+        ? <String, dynamic>{
+            for (final c in current.entries) c.key.toString(): c.value,
+            for (final v in values.entries) v.key.toString(): v.value,
+          }
+        : values;
   }
   return out;
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -32,6 +33,7 @@ import 'package:watch_app/features/reader/novel_chapter_list_panel.dart';
 import 'package:watch_app/features/reader/novel_desktop_fonts.dart';
 import 'package:watch_app/features/reader/novel_desktop_selection.dart';
 import 'package:watch_app/features/reader/novel_reader_screen.dart';
+import 'package:watch_app/features/tts/system_tts.dart';
 
 /// Windows novel reader work: reader-3/4/6/7/10/11/13 (novel side).
 
@@ -236,7 +238,9 @@ void main() {
           }
         });
 
-    Widget harness() => MaterialApp(
+    Widget harness({
+      Future<SystemTts> Function() createTts = SystemTts.instance,
+    }) => MaterialApp(
       home: NovelReaderScreen(
         sourceId: 'ani:n',
         showId: 'b1',
@@ -244,6 +248,7 @@ void main() {
         cover: null,
         chapters: [_chapter('c1', 'u1'), _chapter('c2', 'u2')],
         startIndex: 0,
+        createTts: createTts,
       ),
     );
 
@@ -339,6 +344,62 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(pages.controller!.page, 1);
+      await close(tester);
+    });
+
+    windowsTest('Listen opens the listening screen; Escape goes back', (
+      tester,
+    ) async {
+      final startup = Completer<SystemTts>();
+      await tester.pumpWidget(harness(createTts: () => startup.future));
+      await tester.pumpAndSettle();
+      // The top bar shows while the mouse is at the top edge.
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(400, 20));
+      await mouse.moveTo(const Offset(400, 24));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Listen'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Starting voice…'), findsOneWidget);
+      // The listening screen owns Escape: back to the page, reader stays.
+      await key(tester, LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.text('Starting voice…'), findsNothing);
+      expect(find.textContaining('Paragraph 0', findRichText: true), findsWidgets);
+      startup.completeError(StateError('cancelled'));
+      await tester.pumpAndSettle();
+      await close(tester);
+    });
+
+    windowsTest('a click turns a paginated page with the paper fold', (
+      tester,
+    ) async {
+      await tester.runAsync(() => sl<ReaderPrefs>().setNovelPaginated(true));
+      await tester.pumpWidget(harness());
+      await tester.pumpAndSettle();
+      final pages = tester.widget<PageView>(find.byType(PageView));
+      final curl = find.byWidgetPredicate(
+        (widget) =>
+            widget is SnapshotWidget && widget.controller.allowSnapshotting,
+      );
+      await tester.tapAt(const Offset(760, 300), kind: PointerDeviceKind.mouse);
+      // Clicks wait out the double-click time, then the turn starts.
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(curl, findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(curl, findsNothing);
+      expect(pages.controller!.page, 1);
+      // Off: a plain slide, no fold.
+      await tester.runAsync(
+        () => sl<ReaderPrefs>().setNovelPaperPageTurn(false),
+      );
+      await key(tester, LogicalKeyboardKey.arrowLeft);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(curl, findsNothing);
+      await tester.pumpAndSettle();
+      expect(pages.controller!.page, 0);
       await close(tester);
     });
 

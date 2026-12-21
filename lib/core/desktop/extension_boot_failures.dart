@@ -42,6 +42,9 @@ Future<void> reportMissingExtensionEngine({
   required Future<void> Function() boot,
 }) async {
   if (!_onWindows) return;
+  // Remembered even when nothing is installed yet, so "Download engines"
+  // can run the boot step once the engine is there, without a restart.
+  _bootsWaitingForEngine[ecosystem] = boot;
   try {
     if (!Hive.isBoxOpen(installedBoxName)) {
       await openBoxSafely<dynamic>(installedBoxName);
@@ -54,6 +57,8 @@ Future<void> reportMissingExtensionEngine({
   ExtensionLoadFailures.registerRetry(ecosystem, () async {
     DesktopExtensionRuntime.recheckAvailability();
     if (!DesktopExtensionRuntime.isAvailable) return; // still missing
+    // Running it here, so a later engine download need not run it again.
+    _bootsWaitingForEngine.remove(ecosystem);
     ExtensionLoadFailures.clear(ecosystem, name: missingEngineEntry);
     await boot();
   });
@@ -64,6 +69,39 @@ Future<void> reportMissingExtensionEngine({
       message: missingEngineMessage,
     ),
   );
+}
+
+/// Boot steps (by ecosystem) that were skipped at start-up because the
+/// engine files were missing.
+final Map<String, Future<void> Function()> _bootsWaitingForEngine = {};
+
+/// Ecosystems whose boot step still waits for the engine (tests).
+@visibleForTesting
+Set<String> get bootsWaitingForEngine => _bootsWaitingForEngine.keys.toSet();
+
+/// Clears [bootsWaitingForEngine] between tests.
+@visibleForTesting
+void debugResetBootsWaitingForEngine() => _bootsWaitingForEngine.clear();
+
+/// Called after "Download engines" put the engine in place: re-reads the
+/// disk and, when the engine is there now, runs every boot step that was
+/// skipped at start-up (they load and list the installed extensions), and
+/// clears their "missing engine" notice entries. Each boot step reports its
+/// own errors. Returns how many boot steps ran.
+Future<int> runBootsWaitingForEngine() async {
+  DesktopExtensionRuntime.recheckAvailability();
+  if (!DesktopExtensionRuntime.isAvailable) return 0;
+  final waiting = Map.of(_bootsWaitingForEngine);
+  _bootsWaitingForEngine.clear();
+  for (final entry in waiting.entries) {
+    ExtensionLoadFailures.clear(entry.key, name: missingEngineEntry);
+    try {
+      await entry.value();
+    } catch (_) {
+      // A boot step reports its own failure; the others still run.
+    }
+  }
+  return waiting.length;
 }
 
 /// A boot step that threw (e.g. listing sources failed) is listed in the

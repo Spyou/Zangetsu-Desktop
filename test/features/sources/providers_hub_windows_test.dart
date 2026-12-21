@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:watch_app/core/desktop/desktop_engine_files.dart';
 import 'package:watch_app/core/desktop/extension_load_failures.dart';
 import 'package:watch_app/core/desktop/extension_runtime.dart';
 import 'package:watch_app/core/di/injector.dart';
@@ -36,6 +37,11 @@ const _missing = 'Extension engine not found. Re-extract the app folder.';
 
 void main() {
   setUp(() {
+    // No engines anywhere: the app folder and the download folder are both
+    // empty places, so the "Download engines" button shows.
+    DesktopEngineFiles.debugAppDirectory = r'C:\no-such-app';
+    DesktopEngineFiles.debugDownloadedRoot = r'C:\no-such-download';
+    DesktopEngineFiles.refresh();
     sl.registerSingleton<ProviderRegistry>(_Registry());
     sl.registerSingleton<ProviderReposRegistry>(_Repos());
     sl.registerSingleton<CloudStreamManager>(CloudStreamManager());
@@ -48,6 +54,9 @@ void main() {
     ExtensionLoadFailures.debugShowNotice = (_) {};
   });
   tearDown(() async {
+    DesktopEngineFiles.debugAppDirectory = null;
+    DesktopEngineFiles.debugDownloadedRoot = null;
+    DesktopEngineFiles.refresh();
     DesktopExtensionRuntime.debugAvailableOverride = null;
     ExtensionLoadFailures.debugReset();
     await sl<ActiveSourceCubit>().close();
@@ -74,9 +83,11 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     DesktopExtensionRuntime.debugAvailableOverride = false;
     await pumpHub(tester);
-    // Both rows explain the problem and offer the app folder.
+    // Both rows explain the problem and offer to download the engines
+    // (Open folder moved to the right-click menu).
     expect(find.textContaining(_missing), findsNWidgets(2));
-    expect(find.text('Open folder'), findsNWidgets(2));
+    expect(find.text('Download engines'), findsNWidgets(2));
+    expect(find.text('Open folder'), findsNothing);
     expect(tester.takeException(), isNull);
     debugDefaultTargetPlatformOverride = null;
   });

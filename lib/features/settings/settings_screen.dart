@@ -1,3 +1,4 @@
+import '../../core/debrid/torbox_instant_service.dart';
 import '../../core/ui/nav_prefs.dart';
 import '../../core/ui/desktop_hover.dart';
 import '../../core/ui/desktop_settings_row_target.dart';
@@ -30,6 +31,8 @@ import '../backup/backup_screen.dart';
 // About → Check for updates uses the in-app Windows updater.
 import '../../core/update/windows_release.dart' show friendlyReleaseName, kWindowsAppTag;
 import '../update/update_dialog.dart' show maybeShowUpdateDialog;
+// About → the extension engines / FFmpeg status row with Download.
+import '../update/engines_download_widgets.dart' show EnginesSettingsTile;
 import 'discord_settings_screen.dart';
 import 'tracker_settings_screen.dart';
 import '../../core/metadata/streaming_providers.dart';
@@ -91,9 +94,12 @@ import '../../core/ui/team_section.dart';
 import 'contributors_screen.dart';
 import 'donate_screen.dart';
 import '../auth/auth_cubit.dart';
+import '../comments/comments_cubit.dart';
+import '../comments/moderation.dart';
 import '../watch_together/ui/watch_party_lobby_screen.dart';
 import '../watch_together/watch_together_controller.dart';
 import '../profiles/viewer_profiles_screen.dart';
+import '../stats/stats_screen.dart';
 import '../profiles/profile_unlock.dart';
 import '../../core/profiles/profile_lock_store.dart';
 import '../../core/update/extension_auto_updater.dart';
@@ -107,6 +113,8 @@ import 'desktop_settings_slider.dart'; // shared Windows slider row (Playback)
 import 'player_controls_screen.dart';
 import 'settings_search_index.dart';
 import 'cubit/settings_cubit.dart';
+
+import 'torbox_settings_screen.dart';
 
 part 'settings_playback.dart';
 part 'settings_storage.dart';
@@ -824,6 +832,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       keywords: 'backup restore export import save cloud',
       onTap: () => _push(const BackupScreen()),
     ),
+    _SettingsEntry(
+      section: SettingsSection.account,
+      icon: Icons.bolt_rounded,
+      title: 'Stats',
+      subtitle: 'What you watched and read',
+      keywords: 'stats statistics watched read hours streak genres',
+      onTap: () => _push(const StatsScreen()),
+    ),
   ];
 
   /// Interface > My List rows: the "Move idle titles automatically" switch
@@ -934,6 +950,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
       subtitle: '${l10n.streamingRegionSubtitle} · ${StreamingPrefs.region}',
       keywords: 'streaming region country provider watch service catalogue',
       onTap: _pickStreamingRegion,
+    ),
+    // TorBox Instant: debrid links for Stremio torrent streams.
+    _SettingsEntry(
+      id: LeafParent.torboxInstant,
+      section: SettingsSection.sources,
+      icon: Icons.bolt_rounded,
+      title: l10n.torboxInstant,
+      subtitle: switch (sl.isRegistered<TorboxInstantService>()
+          ? sl<TorboxInstantService>()
+          : null) {
+        TorboxInstantService(isReady: true) => l10n.torboxConnectedInstant,
+        TorboxInstantService(isConnected: true) => l10n.connected,
+        _ => l10n.notConnected,
+      },
+      keywords: 'torbox debrid instant cached p2p api key stremio',
+      onTap: () async {
+        await _push(const TorboxSettingsScreen());
+        if (mounted) setState(() {});
+      },
     ),
     _SettingsEntry(
       section: SettingsSection.sources,

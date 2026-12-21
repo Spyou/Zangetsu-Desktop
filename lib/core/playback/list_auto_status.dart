@@ -11,6 +11,7 @@ import '../models/watch_status.dart';
 import '../privacy/incognito_mode.dart';
 import '../repository/catalogue_repository.dart';
 import '../ui/global_messenger.dart';
+import '../ui/completion_rate_prompt.dart';
 import '../ui/list_status_sheet.dart' show syncListStatusToTrackers;
 import 'library_repair.dart';
 import 'list_status_store.dart';
@@ -50,6 +51,48 @@ WatchStatus? autoListStatus({
     WatchStatus.dropped => WatchStatus.watching,
     WatchStatus.watching || WatchStatus.completed => null,
   };
+}
+
+/// The status a show should move to after the user marked episodes watched
+/// by hand on its page (the episode menu, "Mark above as watched", or the
+/// selection bar's Mark watched), or null to leave it alone.
+///
+/// Only one thing happens here: once [everyEpisodeWatched] is true for a show
+/// that has [finishedAiring], it moves to Completed, by the same rule as
+/// watching the finale in the player (see [autoListStatus]). Marking some
+/// episodes never moves a show to Watching, and unmarking never moves it back,
+/// because the manual marks never touched the list before either.
+WatchStatus? markedWatchedListStatus({
+  required WatchStatus? current,
+  required bool finishedAiring,
+  required bool everyEpisodeWatched,
+}) {
+  if (!finishedAiring || !everyEpisodeWatched) return null;
+  return autoListStatus(
+    current: current,
+    event: ListAutoEvent.finished,
+    finale: true,
+  );
+}
+
+/// Whether every episode in [episodes] counts as watched.
+///
+/// [watched] says whether one episode is watched. Episodes that share the
+/// same [keyOf] (the same season and number, such as a chapter released by
+/// two scanlation groups) count as one, watched when any of them is. An
+/// empty list is never "all watched", so a page that has not loaded its
+/// episodes cannot complete a show.
+bool everyEpisodeWatched<T>(
+  Iterable<T> episodes, {
+  required Object Function(T e) keyOf,
+  required bool Function(T e) watched,
+}) {
+  final done = <Object, bool>{};
+  for (final e in episodes) {
+    final key = keyOf(e);
+    done[key] = (done[key] ?? false) || watched(e);
+  }
+  return done.isNotEmpty && done.values.every((v) => v);
 }
 
 /// Whether [episode] is the final episode of a show that finished airing.
@@ -96,6 +139,13 @@ class ListAutoStatus {
       !IncognitoMode.on &&
       (!sl.isRegistered<PlaybackPrefs>() || sl<PlaybackPrefs>().autoTrack);
 
+  /// Whether a change the user asked for by hand (marking episodes watched)
+  /// may move the list. Same as [_enabled] but without the auto-track
+  /// setting: like the manual tracker write, a deliberate mark is not
+  /// automatic tracking. Incognito still pauses it.
+  static bool get _manualEnabled =>
+      defaultTargetPlatform == TargetPlatform.windows && !IncognitoMode.on;
+
   /// Called by the detail page once the show's details are known.
   void rememberShow(MediaItem item, MediaDetail detail) {
     if (item.url.isEmpty) return;
@@ -104,11 +154,7 @@ class ListAutoStatus {
       final n = e.number;
       if (n != null && (last == null || n > last)) last = n;
     }
-    _shows[item.url] = _ShowFacts(
-      item,
-      showFinished(detail),
-      last,
-    );
+    _shows[item.url] = _ShowFacts(item, showFinished(detail), last);
   }
 
   /// The player started an episode of the show at [showUrl].
@@ -138,6 +184,30 @@ class ListAutoStatus {
   }
 
   final Set<String> _readReported = {};
+
+  /// The user marked episodes of [item] watched by hand on its page.
+  /// [everyEpisodeWatched] says whether, after the marks, every episode of
+  /// the show is watched. When it is and the show has finished airing, the
+  /// show moves to Completed exactly like finishing the finale in the player
+  /// (with the same Undo notice and the same "Auto-add to My List" rule for
+  /// a show that is not listed yet). Returns true when it moved.
+  Future<bool> onMarkedWatched(
+    MediaItem item,
+    MediaDetail detail, {
+    required bool everyEpisodeWatched,
+  }) async {
+    if (!everyEpisodeWatched) return false;
+    // Refresh what is known about the show from the page that is open now,
+    // which may have learned more (such as its airing status) since it loaded.
+    rememberShow(item, detail);
+    return _handle(
+      item.url,
+      ListAutoEvent.finished,
+      null,
+      manual: true,
+      everyEpisodeWatched: true,
+    );
+  }
 
   static bool _isReading(MediaItem m) =>
       m.type == ProviderType.manga || m.type == ProviderType.novel;
@@ -171,23 +241,32 @@ class ListAutoStatus {
     return sl<ListStatusStore>().statusOf(item) ?? WatchStatus.planning;
   }
 
-  Future<void> _handle(
+  /// Moves the show at [showUrl] after [event]. [manual] marks a change the
+  /// user made by hand, where [everyEpisodeWatched] then decides completion
+  /// instead of the episode number. Returns true when the show moved to
+  /// Completed.
+  Future<bool> _handle(
     String? showUrl,
     ListAutoEvent event,
-    double? episode,
-  ) async {
-    if (!_enabled || showUrl == null || showUrl.isEmpty) return;
-    if (!sl.isRegistered<MyListStore>() || !sl.isRegistered<ListStatusStore>()) {
-      return;
+    double? episode, {
+    bool manual = false,
+    bool everyEpisodeWatched = false,
+  }) async {
+    final allowed = manual ? _manualEnabled : _enabled;
+    if (!allowed || showUrl == null || showUrl.isEmpty) return false;
+    if (!sl.isRegistered<MyListStore>() ||
+        !sl.isRegistered<ListStatusStore>()) {
+      return false;
     }
     try {
       var facts = _shows[showUrl];
       final item = _itemFor(showUrl);
-      if (item == null) return; // nothing we can safely add
+      if (item == null) return false; // nothing we can safely add
       // Finishing an episode needs to know whether it was the finale. A show
       // opened straight from Continue Watching skipped the detail page, so
       // ask once (cached by the repository) and remember the answer.
-      if (event == ListAutoEvent.finished && facts == null &&
+      if (event == ListAutoEvent.finished &&
+          facts == null &&
           sl.isRegistered<CatalogueRepository>()) {
         final d = await sl<CatalogueRepository>()
             .detail(item.url, sourceId: item.sourceId)
@@ -196,28 +275,41 @@ class ListAutoStatus {
         facts = _shows[showUrl];
       }
       final current = _statusOf(item);
-      final next = autoListStatus(
-        current: current,
-        event: event,
-        finale: isFinale(
-          finishedAiring: facts?.finishedAiring ?? false,
-          episode: episode,
-          lastEpisode: facts?.lastEpisode,
-        ),
-      );
-      if (next == null) return;
+      final next = manual
+          ? markedWatchedListStatus(
+              current: current,
+              finishedAiring: facts?.finishedAiring ?? false,
+              everyEpisodeWatched: everyEpisodeWatched,
+            )
+          : autoListStatus(
+              current: current,
+              event: event,
+              finale: isFinale(
+                finishedAiring: facts?.finishedAiring ?? false,
+                episode: episode,
+                lastEpisode: facts?.lastEpisode,
+              ),
+            );
+      if (next == null) return false;
       // Adding a show that is not listed yet follows the existing
       // "Auto-add to My List" setting (on by default), like Play on Detail.
       if (current == null &&
           sl.isRegistered<PlaybackPrefs>() &&
           !sl<PlaybackPrefs>().autoAddToMyList) {
-        return;
+        return false;
       }
       await _apply(item, next);
-      if (_statusOf(item) != next) return; // not signed in: nothing changed
+      if (_statusOf(item) != next) return false; // not signed in: no change
       _announce(item, from: current, to: next);
+      if (next != WatchStatus.completed) return false;
+      // Just completed: line up the "rate it?" question. The show page shows
+      // it (right away after a manual mark, or once the player or reader
+      // closes), so it never pops up on top of the player.
+      CompletionRatePrompt.instance.queue(showUrl, item);
+      return true;
     } catch (e) {
       debugPrint('[list-auto] $e');
+      return false;
     }
   }
 
@@ -230,22 +322,27 @@ class ListAutoStatus {
     unawaited(_trackers(item, status));
   }
 
-  Future<void> _trackers(MediaItem item, WatchStatus? status,
-      {bool remove = false}) =>
-      syncListStatusToTrackers(
-        item,
-        status,
-        item.malId,
-        item.tmdbId,
-        item.tmdbIsTv,
-        item.imdbId,
-        item.type == ProviderType.anime,
-        reading: _isReading(item),
-        remove: remove,
-      );
+  Future<void> _trackers(
+    MediaItem item,
+    WatchStatus? status, {
+    bool remove = false,
+  }) => syncListStatusToTrackers(
+    item,
+    status,
+    item.malId,
+    item.tmdbId,
+    item.tmdbIsTv,
+    item.imdbId,
+    item.type == ProviderType.anime,
+    reading: _isReading(item),
+    remove: remove,
+  );
 
   /// Puts the show back where it was before an automatic change.
   Future<void> _undo(MediaItem item, WatchStatus? before) async {
+    // Undoing a completion also drops its "rate it?" question if it has not
+    // been shown yet.
+    CompletionRatePrompt.instance.cancelFor(item);
     final myList = sl<MyListStore>();
     if (before == null) {
       await myList.remove(item);
@@ -258,24 +355,31 @@ class ListAutoStatus {
     unawaited(_trackers(item, before));
   }
 
-  void _announce(MediaItem item,
-      {required WatchStatus? from, required WatchStatus to}) {
+  void _announce(
+    MediaItem item, {
+    required WatchStatus? from,
+    required WatchStatus to,
+  }) {
     final messenger = rootMessengerKey.currentState;
     if (messenger == null) return;
     final verb = from == null ? 'Added' : 'Moved';
-    messenger.showSnackBar(SnackBar(
-      key: const ValueKey('list-auto-status'),
-      content: Text('$verb "${item.title}" to '
-          '${labelFor(to, reading: _isReading(item))}'),
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 6),
-      // With an action this Flutter keeps the SnackBar up until it is tapped;
-      // the Undo notice must leave by itself after [duration].
-      persist: false,
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () => unawaited(_undo(item, from)),
+    messenger.showSnackBar(
+      SnackBar(
+        key: const ValueKey('list-auto-status'),
+        content: Text(
+          '$verb "${item.title}" to '
+          '${labelFor(to, reading: _isReading(item))}',
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+        // With an action this Flutter keeps the SnackBar up until it is tapped;
+        // the Undo notice must leave by itself after [duration].
+        persist: false,
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => unawaited(_undo(item, from)),
+        ),
       ),
-    ));
+    );
   }
 }

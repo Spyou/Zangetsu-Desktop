@@ -283,6 +283,41 @@ class _PosterCardSettingsScreenState extends State<PosterCardSettingsScreen> {
                     ),
                   ],
                 ),
+                const SettingsSectionLabel('Badge style'),
+                SettingsCard(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<PosterBadgeStyle>(
+                          segments: const [
+                            ButtonSegment(
+                              value: PosterBadgeStyle.tinted,
+                              label: Text('Poster-tinted'),
+                            ),
+                            ButtonSegment(
+                              value: PosterBadgeStyle.classic,
+                              label: Text('Classic'),
+                            ),
+                          ],
+                          selected: {prefs.posterBadgeStyle},
+                          onSelectionChanged: (value) =>
+                              _change(prefs.setPosterBadgeStyle(value.first)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: Text(
+                    prefs.posterBadgeStyle == PosterBadgeStyle.tinted
+                        ? 'Tint badge areas and pills from each poster'
+                        : 'Neutral dark pills',
+                    style: AppText.caption,
+                  ),
+                ),
                 const SettingsSectionLabel('Labels'),
                 SettingsCard(
                   children: [

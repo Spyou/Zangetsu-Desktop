@@ -40,6 +40,7 @@ import '../../core/ui/global_messenger.dart';
 import '../../core/update/extension_auto_updater.dart';
 import '../../core/provider/cloudstream_provider.dart';
 import '../../core/provider/provider_manager.dart';
+import '../../core/provider/provider_registry.dart';
 import '../../core/models/episode.dart';
 import '../../core/models/home_row.dart';
 import '../../core/models/home_section.dart';
@@ -1034,11 +1035,48 @@ class _HomeViewState extends State<_HomeView> {
   Future<List<HomeSection>>? _newDesktopSourceFuture;
   String? _newDesktopSourceKey;
 
+  /// The sources Home's catalogue can show: the loaded ones plus every
+  /// enabled installed JS source whose JS has not loaded yet. The JS sources
+  /// warm up in the background after Home opens (and load on demand when
+  /// picked), so a saved pick must not fall back to another source meanwhile.
+  List<({String id, String name})> _homeCatalogueSources(
+    SourceRepository repository,
+  ) {
+    final sources = {
+      for (final source in repository.loadedSources) source.id: source,
+    };
+    if (sl.isRegistered<ProviderRegistry>()) {
+      final registry = sl<ProviderRegistry>();
+      final runtime = sl.isRegistered<ProviderManager>()
+          ? sl<ProviderManager>()
+          : null;
+      final showNsfw =
+          sl.isRegistered<PlaybackPrefs>() && sl<PlaybackPrefs>().nsfwSources;
+      final hidden = showNsfw ? const <String>{} : registry.nsfwSourceIds();
+      for (final entry in registry.getAll()) {
+        // A loaded source missing from loadedSources was filtered out on
+        // purpose (language), so only not-yet-loaded ones are added.
+        if (entry.enabled &&
+            !hidden.contains(entry.name) &&
+            runtime?.get(entry.name) == null) {
+          sources.putIfAbsent(
+            entry.name,
+            () => (
+              id: entry.name,
+              name: entry.displayName.isEmpty ? entry.name : entry.displayName,
+            ),
+          );
+        }
+      }
+    }
+    return sources.values.toList(growable: false);
+  }
+
   /// Fetch source catalogue data directly. No hidden/offstage legacy view is
   /// mounted to obtain it; source selection never changes the global provider.
   Future<List<HomeSection>> _newDesktopSourceRows(ContentMode mode) {
     final repository = sl<SourceRepository>();
-    final sources = repository.loadedSources
+    final sources = _homeCatalogueSources(repository)
         .where(
           (source) => switch (mode) {
             ContentMode.manga => source.id.startsWith('mihon:'),
@@ -1484,7 +1522,7 @@ class _HomeViewState extends State<_HomeView> {
         icon: 'blocks',
         run: () => unawaited(HomeCataloguePrefs.setSourceSelected(false)),
       ),
-      for (final source in sl<SourceRepository>().loadedSources.where(
+      for (final source in _homeCatalogueSources(sl<SourceRepository>()).where(
         (source) => switch (mode) {
           ContentMode.manga => source.id.startsWith('mihon:'),
           ContentMode.novel => source.id.startsWith('lnr:'),
@@ -2494,6 +2532,7 @@ Widget readerFor(ReadEntry e, Episode chapter) {
       chapters: [chapter],
       startIndex: 0,
       resolveChapters: true,
+      malId: e.commentMalId,
     );
   }
   return NovelReaderScreen(
@@ -2505,5 +2544,6 @@ Widget readerFor(ReadEntry e, Episode chapter) {
     chapters: [chapter],
     startIndex: 0,
     resolveChapters: true,
+    malId: e.commentMalId,
   );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../desktop/desktop_engine_files.dart';
 import '../playback/subtitle_language.dart';
 import 'file_audio_transaction.dart';
 
@@ -10,11 +11,17 @@ import 'file_audio_transaction.dart';
 /// intact until both the remux and a second probe have succeeded.
 class DesktopFileAudio {
   DesktopFileAudio({String? engineDirectory})
-    : engineDirectory =
-          engineDirectory ??
-          '${File(Platform.resolvedExecutable).parent.path}/engines/ffmpeg';
+    : _engineDirectory = engineDirectory;
 
-  final String engineDirectory;
+  /// FFmpeg folder given by a test, or null to use the app's own.
+  final String? _engineDirectory;
+
+  /// Folder holding ffmpeg.exe and ffprobe.exe: bundled beside the app, or
+  /// fetched by "Download engines". Looked up on each use (one of these
+  /// lives as long as the download manager), so engines downloaded while
+  /// the app is open are used at once.
+  String get engineDirectory =>
+      _engineDirectory ?? DesktopEngineFiles.ffmpegDirectory;
 
   /// Null language keeps source audio untouched. Untagged audio is not evidence
   /// of a requested language, even when a provider called its stream "English".

@@ -2451,6 +2451,19 @@ class _RankedPosterShelf extends StatelessWidget {
             width: geometry.width,
             count: section.items.length,
             gap: 12,
+            pictureAt: (index) {
+              final item = section.items[index];
+              final art = desktopPosterArtForItem(item, wide: geometry.wide);
+              final url = art.url;
+              if (url == null || url.isEmpty) return null;
+              final picture = desktopArtworkFor(
+                url: url,
+                headers: art.headers,
+                width: geometry.width,
+                devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+              );
+              return picture.full ?? picture.preview;
+            },
             builder: (index) {
               final item = section.items[index];
               Widget card(BuildContext context) => desktopPosterCardForItem(
@@ -2711,7 +2724,13 @@ class _HorizontalShelf extends StatefulWidget {
     required this.builder,
     this.snapToCards = false,
     this.storageId,
+    this.pictureAt,
   });
+
+  /// The picture the card at an index shows. When set, the next few cards
+  /// past each one built are loaded ahead, so their posters are ready the
+  /// moment they scroll in. Null leaves the shelf as before.
+  final ImageProvider? Function(int index)? pictureAt;
 
   /// Windows: the name this shelf's sideways position is remembered under.
   /// Without one every shelf shared the page's single slot, so a shelf built
@@ -2741,6 +2760,22 @@ class _HorizontalShelfState extends State<_HorizontalShelf> {
 
   double get _stride => widget.width + widget.gap;
 
+  /// Card indexes already loaded ahead, so a rebuild never asks twice.
+  final Set<int> _warmed = {};
+
+  /// Loads the pictures of the cards just past [built] (the lazy list
+  /// already builds the ones beside it). Best effort: a failed load only
+  /// means that card loads its own picture later.
+  void _warmAhead(int built) {
+    final pictureAt = widget.pictureAt;
+    if (pictureAt == null || !mounted) return;
+    for (var i = built + 3; i <= built + 8 && i < widget.count; i++) {
+      if (!_warmed.add(i)) continue;
+      final picture = pictureAt(i);
+      if (picture != null) precacheImage(picture, context, onError: (_, _) {});
+    }
+  }
+
   /// [_HorizontalShelf.snapToCards]: when the card width changes (the window
   /// was resized or maximised) the old scroll offset would land mid-card and
   /// leave a half card at the row's right end, next to the "New from your
@@ -2748,6 +2783,10 @@ class _HorizontalShelfState extends State<_HorizontalShelf> {
   @override
   void didUpdateWidget(covariant _HorizontalShelf oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // New cards or a new card size: their pictures are loaded ahead afresh.
+    if (oldWidget.count != widget.count || oldWidget.width != widget.width) {
+      _warmed.clear();
+    }
     if (!widget.snapToCards || !_scroll.hasClients) return;
     final oldStride = oldWidget.width + oldWidget.gap;
     if ((oldStride - _stride).abs() < .5 || oldStride <= 0) return;
@@ -2814,8 +2853,14 @@ class _HorizontalShelfState extends State<_HorizontalShelf> {
       scrollDirection: Axis.horizontal,
       itemCount: widget.count,
       separatorBuilder: (_, _) => SizedBox(width: widget.gap),
-      itemBuilder: (_, index) =>
-          SizedBox(width: widget.width, child: widget.builder(index)),
+      itemBuilder: (_, index) {
+        if (widget.pictureAt != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _warmAhead(index),
+          );
+        }
+        return SizedBox(width: widget.width, child: widget.builder(index));
+      },
     );
     final row = Scrollbar(
       controller: _scroll,

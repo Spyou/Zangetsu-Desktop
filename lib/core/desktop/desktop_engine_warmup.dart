@@ -135,6 +135,14 @@ class DesktopEngineWarmup {
     if (kinds.isNotEmpty) unawaited(instance.warmForSetup(kinds));
   }
 
+  /// "Download engines" hook (Windows only): the engine files just arrived,
+  /// so the engines the user has sources for start now instead of after
+  /// the next app start.
+  static Future<void> enginesInstalled() async {
+    if (!_enabled) return;
+    await instance.warmUsedEngines();
+  }
+
   /// Which engines a backup's source lists need: CloudStream for
   /// `csPlugins`, the extension engine for `aniyomiPkgs` / `mihonPkgs`.
   static Set<DesktopEngineKind> kindsForBackup(Map<String, dynamic> data) {

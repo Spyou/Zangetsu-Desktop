@@ -21,6 +21,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/desktop_docked_panel.dart';
 import '../../l10n/l10n.dart';
+import '../update/engines_download_widgets.dart';
 import 'aniyomi_repo_tab.dart' show AniyomiAddRepoDialog;
 import 'desktop_sources_actions.dart';
 import 'desktop_sources_model.dart';
@@ -481,9 +482,11 @@ class _EcosystemDropdown extends StatelessWidget {
   }
 }
 
-/// Notice shown when the bundled extension engine (needed by Aniyomi and
-/// Mihon) is missing: the existing explanation plus an 'Open folder' button
-/// that opens the app folder, as the old Providers hub row did.
+/// Notice shown when the extension engine (needed by Aniyomi and Mihon) is
+/// missing: the explanation, a "Download engines" button that fetches and
+/// installs the engines from GitHub (with size and progress), and an
+/// 'Open folder' button that opens the app folder, as the old Providers hub
+/// row did, for people who extract the engines by hand.
 class DesktopEngineMissingNotice extends StatelessWidget {
   const DesktopEngineMissingNotice({super.key, this.compact = false});
 
@@ -513,13 +516,24 @@ class DesktopEngineMissingNotice extends StatelessWidget {
                   style: AppText.caption.copyWith(color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 6),
-                OutlinedButton.icon(
-                  key: const ValueKey('desktop-sources-open-folder'),
-                  onPressed: () => unawaited(
-                    revealInExplorer(p.dirname(Platform.resolvedExecutable)),
-                  ),
-                  icon: const Icon(Icons.folder_open_rounded, size: 16),
-                  label: Text(context.l10n.openFolder),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    // Fetches the engines, then starts them (no restart).
+                    const EnginesDownloadButton(),
+                    OutlinedButton.icon(
+                      key: const ValueKey('desktop-sources-open-folder'),
+                      onPressed: () => unawaited(
+                        revealInExplorer(
+                          p.dirname(Platform.resolvedExecutable),
+                        ),
+                      ),
+                      icon: const Icon(Icons.folder_open_rounded, size: 16),
+                      label: Text(context.l10n.openFolder),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io';
+import '../desktop/desktop_engine_files.dart';
 import '../playback/subtitle_language.dart';
 
 /// Copies one downloaded video and one selected audio track into a local TS.
-/// Production resolves only the portable engine bundled beside the app; tests
+/// Production uses only the app's own FFmpeg: the one bundled beside the app,
+/// or the one fetched by "Download engines" (see [DesktopEngineFiles]); tests
 /// can explicitly inject an installed engine without changing user settings.
 class DesktopAudioMux {
   DesktopAudioMux({String? executablePath})
-    : executablePath =
-          executablePath ??
-          '${File(Platform.resolvedExecutable).parent.path}/engines/ffmpeg/ffmpeg.exe';
+    : executablePath = executablePath ?? DesktopEngineFiles.ffmpegExe;
   final String executablePath;
   bool get available => Platform.isWindows && File(executablePath).existsSync();
 

@@ -53,6 +53,9 @@ const _excluded = <String, String>{
   'stremio_installations':
       'device-local secure addon URLs (the Sources bundle carries addons '
       'in its own encrypted envelope)',
+  'torbox_prefs':
+      'TorBox Instant settings; the API key is in device-local secure storage, '
+      'so the box is not restored without it',
   // Device-specific.
   'download_prefs': 'device-specific download location',
   'desktop_prefs': 'device-specific Windows window/close/folder settings',
@@ -75,6 +78,9 @@ const _excluded = <String, String>{
   // Bookkeeping for cloud sync and one-off repairs.
   'library_sync_meta': 'cloud pull timestamps',
   'my_list_repair_backup': 'one-off repair undo data',
+  'stats_activity': 'Stats activity log, not in the phone backup either',
+  'stats_genres': 'cache: genres for Stats, refetched',
+  'backup_carried_parts': 'phone-only parts kept inside the sources bundle',
   'my_list_cloud_repair_backup': 'one-off repair undo data',
   'my_list_link_repairs': 'one-off repair bookkeeping',
   'tracker_sync_queue': 'pending tracker pushes, retried online',

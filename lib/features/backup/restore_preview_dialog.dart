@@ -20,7 +20,7 @@ class RestoreChoice {
   final Set<BackupBundle> bundles;
 
   /// Whether the backup's appearance settings (theme, font, poster style,
-  /// home rows, tabs, active source) replace this PC's.
+  /// home rows, tabs) replace this PC's.
   final bool includeAppearance;
 }
 
@@ -75,6 +75,8 @@ String backupCountText(AppLocalizations l10n, BackupCount c) =>
       'resume points' => l10n.backupCountResumePoints(c.count),
       'setting groups' => l10n.backupCountSettingGroups(c.count),
       'hand-made title matches' => l10n.backupCountTitleMatches(c.count),
+      'followed shows' => l10n.backupCountSubscribedShows(c.count),
+      'notifications' => l10n.backupCountNotifications(c.count),
       _ => '${c.count} ${c.label}',
     };
 

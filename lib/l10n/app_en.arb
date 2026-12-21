@@ -45,6 +45,10 @@
 	"more": "More",
 	"info": "Info",
 	"filter": "Filter",
+	"bookmarked": "Bookmarked",
+	"bookmarkChapter": "Bookmark chapter",
+	"removeChapterBookmark": "Remove chapter bookmark",
+	"noBookmarkedChapters": "No bookmarked chapters",
 	"connect": "Connect",
 	"disconnect": "Disconnect",
 	"signIn": "Sign in",
@@ -357,6 +361,7 @@
 	"tapZonesReset": "Tap zones reset",
 	"readingMode": "Reading mode",
 	"fit": "Fit",
+	"paperPageTurn": "Paper turn (single-page only)",
 	"background": "Background",
 	"colourFilter": "Colour filter",
 	"watchServer": "Server",
@@ -2716,6 +2721,28 @@
 			}
 		}
 	},
+	"backupCountSubscribedShows": "{count, plural, =1{1 followed show} other{{count} followed shows}}",
+	"@backupCountSubscribedShows": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"backupCountNotifications": "{count, plural, =1{1 notification} other{{count} notifications}}",
+	"@backupCountNotifications": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"restoreNeedsExtensionEngine": "extension engine not downloaded: get it in Settings > About, then restore again",
+	"@restoreNeedsExtensionEngine": {"description": "Windows restore: why a CloudStream plugin or Aniyomi/Mihon extension was not installed."},
+	"replacePhoneCloudBackupTitle": "Replace your phone's cloud backup?",
+	"replacePhoneCloudBackupBody": "Your cloud backup was made on a phone. The phone and this PC share one cloud backup, so backing up here replaces the phone's. To keep it, restore it here first or save this PC's backup to a file instead.",
+	"@replacePhoneCloudBackupBody": {"description": "Windows: asked before a PC cloud backup overwrites one made on a phone."},
+	"replaceCloudBackup": "Replace",
 	"backupCountTitleMatches": "{count, plural, =1{1 hand-made title match} other{{count} hand-made title matches}}",
 	"@backupCountTitleMatches": {
 		"placeholders": {
@@ -4094,8 +4121,8 @@
 			}
 		}
 	},
-	"restoreAppearanceSubtitle": "Theme, font, poster style, home rows, tabs and active source",
-	"restoreAppearanceNotFromPc": "Theme, font, poster style, home rows, tabs and active source. Off because this backup was not made on a PC.",
+	"restoreAppearanceSubtitle": "Theme, font, poster style, home rows and tabs",
+	"restoreAppearanceNotFromPc": "Theme, font, poster style, home rows and tabs. Off because this backup was not made on a PC.",
 	"restoreInstalledSources": "Installed {installed} of {total} sources.",
 	"@restoreInstalledSources": {
 		"placeholders": {
@@ -4163,5 +4190,144 @@
 	"listIdlePauseUnit": "days without progress",
 	"@listIdlePauseUnit": {"description": "Unit after the day count, e.g. 15 days without progress."},
 	"listIdleDropUnit": "more days in Paused",
-	"@listIdleDropUnit": {"description": "Unit after the day count, e.g. 30 more days in Paused."}
+	"@listIdleDropUnit": {"description": "Unit after the day count, e.g. 30 more days in Paused."},
+	"enginesTitle": "Extension engines and FFmpeg",
+	"@enginesTitle": {"description": "Windows Settings > About row for the downloadable extension engine and FFmpeg."},
+	"enginesDownload": "Download engines",
+	"enginesDownloadSize": "Download engines ({size})",
+	"@enginesDownloadSize": {"description": "Button; size is the download size, e.g. 210.0 MB.", "placeholders": {"size": {"type": "String"}}},
+	"enginesDownloadAgain": "Download again",
+	"enginesDownloadingPercent": "Downloading engines… {percent}%",
+	"@enginesDownloadingPercent": {"description": "Progress while the engines download.", "placeholders": {"percent": {"type": "String"}}},
+	"enginesInstalling": "Installing engines…",
+	"enginesInstalled": "Installed",
+	"enginesIncludedWithApp": "Included with the app",
+	"enginesNotInstalled": "Not installed. Needed for Aniyomi, Mihon and CloudStream sources and some downloads.",
+	"enginesReady": "Engines installed",
+	"rateTitleQuestion": "Rate {title}?",
+	"@rateTitleQuestion": {"description": "Title of the prompt shown after a show is completed, asking for a score.", "placeholders": {"title": {"type": "String"}}},
+	"rateTitleMessage": "You finished it. Pick a score from 1 to 10 to save it to your connected trackers.",
+	"ratingSaved": "Rating saved",
+	"ttsListen": "Listen",
+	"ttsBackToReading": "Back to reading",
+	"ttsPreviousSentence": "Previous sentence",
+	"ttsNextSentence": "Next sentence",
+	"ttsPlaybackSpeed": "Playback speed",
+	"ttsMinutes": "{count} minutes",
+	"@ttsMinutes": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"ttsEndOfChapter": "End of chapter",
+	"ttsNamePronunciations": "Name pronunciations",
+	"ttsNameHint": "Name=pronunciation",
+	"ttsVoiceFailed": "Couldn’t start the system voice.",
+	"ttsVoiceFailedRetry": "Couldn’t start the system voice. Press Play to retry.",
+	"ttsNoText": "This chapter has no text to read aloud.",
+	"ttsVoice": "Voice",
+	"ttsSystemVoice": "Windows voice",
+	"ttsVoiceDownloadFailed": "Couldn’t download the voice. Check your connection and try again.",
+	"ttsVoiceUnavailable": "This voice isn’t available on this PC. Using the Windows voice.",
+	"ttsFemale": "Female",
+	"ttsMale": "Male",
+	"ttsNeutral": "Neutral",
+	"ttsAllVoices": "All",
+	"ttsRemoveVoice": "Remove download",
+	"ttsVoiceSheetHint": "Each voice downloads once (about {mb} MB) and then works offline.",
+	"@ttsVoiceSheetHint": {
+		"placeholders": {
+			"mb": {
+				"type": "int"
+			}
+		}
+	},
+	"ttsEngineNote": "The first one also downloads a {mb} MB engine.",
+	"@ttsEngineNote": {
+		"placeholders": {
+			"mb": {
+				"type": "int"
+			}
+		}
+	},
+	"ttsDownload": "Download",
+	"ttsNames": "Names",
+	"ttsReader": "Reader",
+	"ttsUnpacking": "Unpacking…",
+	"ttsStartingVoice": "Starting voice…",
+	"ttsDownloadingPercent": "Downloading {percent}%",
+	"@ttsDownloadingPercent": {
+		"placeholders": {
+			"percent": {
+				"type": "int"
+			}
+		}
+	},
+	"torboxAccount": "Account",
+	"torboxCached": "CACHED",
+	"torboxChecking": "Checking TorBox cache…",
+	"torboxCodec": "Video codec",
+	"torboxCompactPreset": "Compact",
+	"torboxConnectedInstant": "Connected · Instant",
+	"torboxConnectionFailed": "Could not reach TorBox. Try again.",
+	"torboxCopyLink": "Copy link",
+	"torboxDefaultPreview": "Uses the original addon text",
+	"torboxDescriptionTemplate": "Description template",
+	"torboxDetailedPreset": "Detailed",
+	"torboxDeviceExpired": "The code expired. Start sign-in again.",
+	"torboxDeviceInstructions": "Open this link on this or another device and enter the code shown below.",
+	"torboxDeviceWaiting": "Waiting for TorBox approval…",
+	"torboxEnable": "Enable TorBox Instant",
+	"torboxEnterKey": "Enter API key",
+	"torboxExcludeP2p": "Exclude uncached P2P streams",
+	"torboxExcludeP2pDescription": "Hide torrents unless TorBox confirms they are cached. Direct links remain available.",
+	"torboxFilterExclude": "Exclude",
+	"torboxFilterOnly": "Only",
+	"torboxFilterPrefer": "Prefer",
+	"torboxFormatting": "Formatting",
+	"torboxFormattingReset": "Formatting reset",
+	"torboxInstant": "TorBox Instant",
+	"torboxInstantBadge": "INSTANT",
+	"torboxInstantPlayback": "Instant playback",
+	"torboxInvalidKey": "TorBox rejected the API key. Check it or reconnect.",
+	"torboxLargestFirst": "Largest first",
+	"torboxLinkCopied": "Link copied",
+	"torboxLinkNotCached": "This stream is no longer cached on TorBox.",
+	"torboxLivePreview": "Live preview",
+	"torboxMaxResults": "Maximum results per addon",
+	"torboxMinQuality": "Minimum quality",
+	"torboxNameTemplate": "Name template",
+	"torboxPlanFree": "Free",
+	"torboxPrepareLinks": "Pre-prepare top links",
+	"torboxResetFormatting": "Reset formatting",
+	"torboxSignIn": "Sign in with TorBox",
+	"torboxSmallestFirst": "Smallest first",
+	"torboxStreamFilters": "Stream filters",
+	"torboxTestConnection": "Test connection",
+	"torboxUncached": "UNCACHED",
+	"torboxUnknown": "UNKNOWN",
+	"torboxUnlimited": "Unlimited",
+	"nextUpHeader": "UP NEXT · {seconds}s",
+	"@nextUpHeader": {
+		"placeholders": {
+			"seconds": {
+				"type": "int"
+			}
+		}
+	},
+	"nextUpEpisodePrefix": "Ep {number}",
+	"@nextUpEpisodePrefix": {
+		"placeholders": {
+			"number": {
+				"type": "String"
+			}
+		}
+	},
+	"nextEpisodeCountdown": "Next Episode countdown",
+	"showNextEpisodePopup": "Show Next Episode popup",
+	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
+	"cacheNextEpisodeEarly": "Cache next episode early",
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
 }

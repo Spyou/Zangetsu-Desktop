@@ -257,4 +257,34 @@ void main() {
       },
     });
   });
+
+  test(
+    'a phone backup joins the entry Windows keeps under a repaired key',
+    () async {
+      // Old Aniyomi rows are saved as '12345::7' on the phone and as
+      // 'ani:12345::7' on Windows; the restore must not show the title twice.
+      Map<String, dynamic> row(String source) => {
+        'id': '7',
+        'sourceId': source,
+        'title': 'Show',
+        'url': '/show/7',
+        'type': 'anime',
+      };
+      await Hive.box<Map>('my_list').put('ani:12345::7', row('ani:12345'));
+      await Hive.box<Map>(
+        'my_list',
+      ).put('p:kid::5::1', {...row('5'), 'id': '1'});
+      await LibraryBackup().merge({
+        'myList': [row('12345')],
+        'listStatus': {'12345::7': 'watching'},
+      });
+      final list = Hive.box<Map>('my_list');
+      expect(list.containsKey('12345::7'), isFalse);
+      expect(list.containsKey('ani:12345::7'), isTrue);
+      expect(Hive.box('list_status').get('ani:12345::7'), 'watching');
+      // Other profiles are repaired too.
+      expect(list.containsKey('p:kid::5::1'), isFalse);
+      expect(list.containsKey('p:kid::ani:5::1'), isTrue);
+    },
+  );
 }
