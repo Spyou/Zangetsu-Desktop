@@ -699,6 +699,16 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
                 onTap: _pickPlayerInfo,
               ),
               _toggleRow(
+                icon: Icons.notifications_active_outlined,
+                title: context.l10n.serverFailToast,
+                subtitle: context.l10n.serverFailToastDescription,
+                value: _prefs.serverFailToast,
+                onChanged: (value) async {
+                  await _prefs.setServerFailToast(value);
+                  if (mounted) setState(() {});
+                },
+              ),
+              _toggleRow(
                 icon: Icons.high_quality_outlined,
                 title: context.l10n.showQualityLabel,
                 subtitle: context.l10n.plainQualityTextEG1080pOnTheTopBarRight,
@@ -787,6 +797,14 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
                 onTap: _editSubtitleApiKey,
               ),
               SettingsTile(
+                icon: Icons.vpn_key_outlined,
+                title: 'SubDL API key',
+                subtitle: _prefs.subDlApiKey.trim().isEmpty
+                    ? 'Required for SubDL search in the player'
+                    : 'Key saved — SubDL search enabled',
+                onTap: _editSubDlApiKey,
+              ),
+              SettingsTile(
                 icon: Icons.language_outlined,
                 title: context.l10n.subtitleLanguage,
                 subtitle: () {
@@ -866,6 +884,23 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
     );
     if (key == null) return; // dismissed
     await _prefs.setSubtitleApiKey(key.trim());
+    if (mounted) setState(() {});
+  }
+
+  /// Optional own SubDL key (subdl.com → API). Empty = the app's built-in key.
+  Future<void> _editSubDlApiKey() async {
+    final key = await showDialog<String>(
+      context: context,
+      builder: (_) => _ApiKeyDialog(
+        initial: _prefs.subDlApiKey,
+        title: 'SubDL API key',
+        help:
+            'A free key from subdl.com (API). Needed to search SubDL in the '
+            'player.',
+      ),
+    );
+    if (key == null) return; // dismissed
+    await _prefs.setSubDlApiKey(key.trim());
     if (mounted) setState(() {});
   }
 }

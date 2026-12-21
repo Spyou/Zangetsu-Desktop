@@ -151,7 +151,6 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
               style: AppText.caption,
             ),
           ),
-          const _ModerationEntry(),
           SettingsCard(
             children: [
               SettingsTile(
@@ -215,8 +214,12 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
 /// animation) — avoids the "used after dispose" crash a caller-owned controller
 /// disposed right after `await showDialog` would hit.
 class _ApiKeyDialog extends StatefulWidget {
-  const _ApiKeyDialog({required this.initial});
+  const _ApiKeyDialog({required this.initial, this.title, this.help});
   final String initial;
+
+  /// Defaults to the OpenSubtitles wording; SubDL passes its own.
+  final String? title;
+  final String? help;
 
   @override
   State<_ApiKeyDialog> createState() => _ApiKeyDialogState();
@@ -256,7 +259,7 @@ class _ApiKeyDialogState extends State<_ApiKeyDialog> {
     ),
     scrollable: true,
     title: Text(
-      context.l10n.opensubtitlesAPIKey,
+      widget.title ?? context.l10n.opensubtitlesAPIKey,
       style: AppText.headline.copyWith(fontSize: 23),
     ),
     content: Column(
@@ -283,7 +286,8 @@ class _ApiKeyDialogState extends State<_ApiKeyDialog> {
         ),
         const SizedBox(height: 12),
         Text(
-          context.l10n.createAFreeKeyAtOpensubtitlesComConsumers,
+          widget.help ??
+              context.l10n.createAFreeKeyAtOpensubtitlesComConsumers,
           style: AppText.caption.copyWith(
             color: AppColors.textSecondary,
             height: 1.45,
@@ -315,46 +319,4 @@ class _ApiKeyDialogState extends State<_ApiKeyDialog> {
       ),
     ],
   );
-}
-
-/// "Moderation" row: only for a mod or admin, and only on the main profile.
-class _ModerationEntry extends StatefulWidget {
-  /// Creates the row; it stays hidden unless the account is staff.
-  const _ModerationEntry();
-
-  @override
-  State<_ModerationEntry> createState() => _ModerationEntryState();
-}
-
-/// Refreshes the comments account and shows the row for staff.
-class _ModerationEntryState extends State<_ModerationEntry> {
-  @override
-  void initState() {
-    super.initState();
-    if (sl<AuthCubit>().state.isLoggedIn) sl<CommentsAccountCubit>().refresh();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!sl<AuthCubit>().state.isLoggedIn ||
-        !sl<ViewerProfileStore>().activeProfile.isDefault) {
-      return const SizedBox.shrink();
-    }
-    return BlocBuilder<CommentsAccountCubit, CommentsAccountState>(
-      bloc: sl<CommentsAccountCubit>(),
-      builder: (context, a) {
-        if (a.me?.isStaff != true) return const SizedBox.shrink();
-        return SettingsCard(
-          children: [
-            SettingsTile(
-              icon: Icons.gavel_rounded,
-              title: 'Moderation',
-              subtitle: 'Reports, hidden comments and bans',
-              onTap: () => Navigator.of(context).push(ModerationScreen.route()),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }

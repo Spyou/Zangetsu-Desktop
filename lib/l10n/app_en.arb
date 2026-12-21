@@ -4329,5 +4329,25 @@
 	"showNextEpisodePopup": "Show Next Episode popup",
 	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
 	"cacheNextEpisodeEarly": "Cache next episode early",
-	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data.",
+	"serverFailToast": "Toast when server fails",
+	"serverFailToastDescription": "Show a short message when a server fails and the player switches to another one",
+	"serverNotStartedTrying": "That one didn't start. Trying {name}",
+	"@serverNotStartedTrying": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"serverNoReplyTrying": "That server didn't respond. Trying {name}",
+	"@serverNoReplyTrying": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"serverFailedTryingAnother": "That source failed. Trying another one",
+	"anotherServer": "another server"
 }

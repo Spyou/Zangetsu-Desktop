@@ -2204,5 +2204,11 @@
 	"showNextEpisodePopup": "Tampilkan popup Episode Berikutnya",
 	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
 	"cacheNextEpisodeEarly": "Cache next episode early",
-	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data.",
+	"serverFailToast": "Pemberitahuan saat server gagal",
+	"serverFailToastDescription": "Tampilkan pesan singkat saat server gagal dan pemutar beralih ke server lain",
+	"serverNotStartedTrying": "Sumber itu tidak mau mulai. Mencoba {name}",
+	"serverNoReplyTrying": "Server itu tidak merespons. Mencoba {name}",
+	"serverFailedTryingAnother": "Sumber itu gagal. Mencoba yang lain",
+	"anotherServer": "server lain"
 }

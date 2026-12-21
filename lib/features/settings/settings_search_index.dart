@@ -311,6 +311,11 @@ final settingsLeaves = <SettingsLeaf>[
   ),
   SettingsLeaf(
     LeafParent.playback,
+    (l) => l.serverFailToast,
+    keywords: 'switch source server error message toast',
+  ),
+  SettingsLeaf(
+    LeafParent.playback,
     (l) => l.playerInfoOverlay,
     keywords: 'stats debug hud',
   ),
@@ -355,6 +360,11 @@ final settingsLeaves = <SettingsLeaf>[
     LeafParent.playback,
     (l) => l.opensubtitlesAPIKey,
     keywords: 'subs download account opensubtitles',
+  ),
+  SettingsLeaf(
+    LeafParent.playback,
+    (l) => 'SubDL API key',
+    keywords: 'subs search subdl key',
   ),
   SettingsLeaf(
     LeafParent.playback,

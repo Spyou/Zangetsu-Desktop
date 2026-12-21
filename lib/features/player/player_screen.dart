@@ -4604,11 +4604,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
       return;
     }
+    final ep = _c.currentEpisode;
     showOnlineSubtitleSheet(
       context,
       initialQuery: initialQuery,
       imdbId: widget.imdbId,
       tmdbId: widget.tmdbId,
+      isTv: widget.tmdbIsTv,
+      season: widget.tmdbIsTv ? (seasonOf(ep) ?? 1) : null,
+      episode: widget.tmdbIsTv ? ep.number?.toInt() : null,
       onApply: (path) async {
         await _c.setSubtitleFromFile(path);
         _bumpControls();

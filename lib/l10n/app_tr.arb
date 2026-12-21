@@ -2203,5 +2203,11 @@
 	"showNextEpisodePopup": "Sonraki Bölüm açılır penceresini göster",
 	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
 	"cacheNextEpisodeEarly": "Cache next episode early",
-	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data.",
+	"serverFailToast": "Sunucu başarısız olunca bildir",
+	"serverFailToastDescription": "Bir sunucu başarısız olup oynatıcı başka birine geçtiğinde kısa bir mesaj gösterir",
+	"serverNotStartedTrying": "Bu kaynak başlamadı. Deneniyor: {name}",
+	"serverNoReplyTrying": "Bu sunucu yanıt vermedi. Deneniyor: {name}",
+	"serverFailedTryingAnother": "Bu kaynak başarısız oldu. Başkası deneniyor",
+	"anotherServer": "başka bir sunucu"
 }

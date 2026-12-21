@@ -7419,4 +7419,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get cacheNextEpisodeEarlyDescription =>
       'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
+
+  @override
+  String get serverFailToast => 'Sunucu başarısız olunca bildir';
+
+  @override
+  String get serverFailToastDescription =>
+      'Bir sunucu başarısız olup oynatıcı başka birine geçtiğinde kısa bir mesaj gösterir';
+
+  @override
+  String serverNotStartedTrying(String name) {
+    return 'Bu kaynak başlamadı. Deneniyor: $name';
+  }
+
+  @override
+  String serverNoReplyTrying(String name) {
+    return 'Bu sunucu yanıt vermedi. Deneniyor: $name';
+  }
+
+  @override
+  String get serverFailedTryingAnother =>
+      'Bu kaynak başarısız oldu. Başkası deneniyor';
+
+  @override
+  String get anotherServer => 'başka bir sunucu';
 }

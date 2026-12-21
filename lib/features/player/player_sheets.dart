@@ -474,10 +474,22 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
   /// ISO-639-1 code for the selected search language, or '' = any language.
   late String _selectedLang = widget.initialLanguage;
 
-  bool _searching = false;
+  /// Each source is its own tab with its own search. OpenSubtitles first when
+  /// the user has a key for it; SubDL otherwise.
+  late SubtitleSource _tab =
+      sl<PlaybackPrefs>().subtitleApiKey.trim().isNotEmpty
+      ? SubtitleSource.openSubtitles
+      : SubtitleSource.subDl;
+
+  /// Results and errors per tab for the current title + language, so flipping
+  /// between tabs does not search again.
+  final _results = <SubtitleSource, List<SubtitleSearchResult>>{};
+  final _errors = <SubtitleSource, String>{};
+  final _loading = <SubtitleSource>{};
   bool _downloading = false;
-  String? _error;
-  List<SubtitleSearchResult> _results = const [];
+
+  /// Bumped when the title or language changes, so an older search is ignored.
+  int _gen = 0;
 
   @override
   void initState() {
@@ -493,49 +505,68 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
     super.dispose();
   }
 
+  /// Title or language changed: forget every tab's results and search the
+  /// open tab again.
+  void _newSearch() {
+    _gen++;
+    _results.clear();
+    _errors.clear();
+    _loading.clear();
+    _search();
+  }
+
+  /// Searches the open tab (once per title + language).
   Future<void> _search() async {
     final q = _query.text.trim();
-    if (q.isEmpty || _searching) return;
+    if (q.isEmpty) return;
     DesktopFocusRepair.dropFocus(context);
+    final tab = _tab;
+    if (_results.containsKey(tab) || _loading.contains(tab)) {
+      setState(() {});
+      return;
+    }
+    final gen = _gen;
+    // The title is as it came with the episode: its ids and season/episode are
+    // exact. Once the user types a different title they no longer apply.
+    final asOpened = q == widget.initialQuery.trim();
     setState(() {
-      _searching = true;
-      _error = null;
-      _results = const [];
+      _loading.add(tab);
+      _errors.remove(tab);
     });
     try {
-      final results = await _service.search(
+      final found = await _service.search(
         q,
-        language: _selectedLang.isEmpty ? '' : _selectedLang,
-        imdbId: widget.imdbId,
-        tmdbId: widget.tmdbId,
-        isTv: widget.isTv,
-        season: widget.season,
-        episode: widget.episode,
+        language: _selectedLang,
+        imdbId: asOpened ? widget.imdbId : null,
+        tmdbId: asOpened ? widget.tmdbId : null,
+        isTv: asOpened && widget.isTv,
+        season: asOpened ? widget.season : null,
+        episode: asOpened ? widget.episode : null,
+        sources: {tab},
       );
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       setState(() {
-        _results = results;
-        _searching = false;
-        if (results.isEmpty) {
-          _error = context.l10n.noSubtitlesFoundFor(q);
-        }
+        _loading.remove(tab);
+        _results[tab] = found;
+        if (found.isEmpty) _errors[tab] = context.l10n.noSubtitlesFoundFor(q);
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       setState(() {
-        _searching = false;
-        _error = e is SubtitleSearchException
+        _loading.remove(tab);
+        _errors[tab] = e is SubtitleSearchException
             ? e.message
             : context.l10n.searchFailedWithError('$e');
       });
     }
   }
 
+  /// Downloads the tapped result and applies it to the player.
   Future<void> _pick(SubtitleSearchResult r) async {
     if (_downloading) return;
     setState(() {
       _downloading = true;
-      _error = null;
+      _errors.remove(_tab);
     });
     try {
       final path = await _service.download(r);
@@ -546,17 +577,30 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
       if (!mounted) return;
       setState(() {
         _downloading = false;
-        _error = e is SubtitleSearchException
+        _errors[_tab] = e is SubtitleSearchException
             ? e.message
             : context.l10n.downloadFailedWithError('$e');
       });
     }
   }
 
+  /// "Season 2 · Episode 5" for an episode search that is still as opened.
+  String? get _context {
+    final asOpened = _query.text.trim() == widget.initialQuery.trim();
+    if (!asOpened || !widget.isTv) return null;
+    final parts = <String>[
+      if (widget.season != null) 'Season ${widget.season}',
+      if (widget.episode != null) 'Episode ${widget.episode}',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final ctx = _context;
+    final count = _results[_tab];
     return Padding(
       padding: EdgeInsets.fromLTRB(12, 0, 12, 10 + bottomInset),
       child: Column(
@@ -583,11 +627,41 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
               ),
             ),
           ],
+          if (ctx != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+              child: Text(
+                ctx,
+                style: AppText.caption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          // One tab per source, underlined.
+          Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.textSecondary.withValues(alpha: 0.25),
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _tabButton(
+                    'OpenSubtitles',
+                    SubtitleSource.openSubtitles,
+                  ),
+                ),
+                Expanded(child: _tabButton('SubDL', SubtitleSource.subDl)),
+              ],
+            ),
+          ),
           // Language picker — defaults to the user's preferred subtitle
-          // language (when set in Settings) and lets the user change it
-          // per-search without leaving the sheet.
+          // language (when set in Settings); a new language is a new search.
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
             child: Row(
               children: [
                 Text(
@@ -624,10 +698,19 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
                       ),
                   ],
                   onChanged: (v) {
-                    if (v == null) return;
+                    if (v == null || v == _selectedLang) return;
                     setState(() => _selectedLang = v);
+                    _newSearch();
                   },
                 ),
+                const Spacer(),
+                if (count != null && !_loading.contains(_tab))
+                  Text(
+                    '${count.length} results',
+                    style: AppText.caption.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -645,10 +728,11 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.arrow_forward_rounded, size: 20),
                   tooltip: context.l10n.search,
-                  onPressed: _search,
+                  onPressed: _newSearch,
                 ),
               ),
-              onSubmitted: (_) => _search(),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _newSearch(),
             ),
           ),
           const SizedBox(height: 6),
@@ -661,10 +745,66 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
     );
   }
 
+  /// One underlined tab for a subtitle source; opening it searches that
+  /// source the first time (results are cached per tab).
+  Widget _tabButton(String label, SubtitleSource source) {
+    final selected = _tab == source;
+    return InkWell(
+      onTap: () {
+        if (_tab == source) return;
+        setState(() => _tab = source);
+        _search();
+      },
+      child: Container(
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: 2,
+              color: selected ? AppColors.accent : Colors.transparent,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppText.body.copyWith(
+            color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "⬇ 48,210 · English · HI" under a result's name.
+  static String _resultInfo(SubtitleSearchResult r) {
+    String? lang;
+    for (final l in kSubtitleLanguages) {
+      if (l.iso1 == r.language.toLowerCase()) lang = l.name;
+    }
+    lang ??= r.language.isNotEmpty ? r.language.toUpperCase() : null;
+    final parts = <String>[
+      if ((r.downloads ?? 0) > 0) '⬇ ${_withCommas(r.downloads!)}',
+      ?lang,
+      if (r.hearingImpaired) 'HI',
+      if (r.aiTranslated) 'machine translated',
+    ];
+    return parts.join(' · ');
+  }
+
+  /// Thousands separators for a download count.
+  static String _withCommas(int n) => n.toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
+
+  /// The open tab's loading spinner, error or result list.
   Widget _body() {
-    if (_searching) {
+    final results = _results[_tab] ?? const <SubtitleSearchResult>[];
+    if (_loading.contains(_tab)) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 28),
+        padding: const EdgeInsets.symmetric(vertical: 28),
         child: Center(
           child: SizedBox(
             width: 26,
@@ -677,12 +817,13 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
         ),
       );
     }
-    if (_error != null && _results.isEmpty) {
+    final error = _errors[_tab];
+    if (error != null && results.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
         child: Center(
           child: Text(
-            _error!,
+            error,
             textAlign: TextAlign.center,
             style: AppText.body.copyWith(color: AppColors.textSecondary),
           ),
@@ -695,19 +836,18 @@ class _OnlineSubtitleSheetState extends State<_OnlineSubtitleSheet> {
           shrinkWrap: true,
           padding: EdgeInsets.zero,
           children: [
-            if (_error != null)
+            if (error != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
                 child: Text(
-                  _error!,
+                  error,
                   style: AppText.caption.copyWith(color: AppColors.accent),
                 ),
               ),
-            for (final r in _results)
+            for (final r in results)
               _SheetRow(
-                label: r.language.isNotEmpty
-                    ? '[${r.language.toUpperCase()}] ${r.name}'
-                    : r.name,
+                label: r.name,
+                subtitle: _resultInfo(r).isEmpty ? null : _resultInfo(r),
                 active: false,
                 onTap: () => _pick(r),
               ),
@@ -767,15 +907,18 @@ Future<String?> showTranslateLanguageSheet(
   );
 }
 
-/// Opens the online subtitle search (OpenSubtitles) as a bottom sheet. Shared
-/// by the MPV player and the native Android player; [onApply] gets the path of
-/// the downloaded subtitle file.
+/// Opens the online subtitle search (OpenSubtitles and SubDL tabs) as a bottom
+/// sheet. Shared by the players; [onApply] gets the path of the downloaded
+/// subtitle file.
 Future<void> showOnlineSubtitleSheet(
   BuildContext context, {
   required String initialQuery,
   required Future<void> Function(String localPath) onApply,
   String? imdbId,
   int? tmdbId,
+  bool isTv = false,
+  int? season,
+  int? episode,
   ValueChanged<ModalRoute<dynamic>?>? onRoute,
 }) {
   // Default the manual search to the preferred language, falling back to
@@ -798,6 +941,9 @@ Future<void> showOnlineSubtitleSheet(
             initialLanguage: preferred.isEmpty ? 'en' : preferred,
             imdbId: imdbId,
             tmdbId: tmdbId,
+            isTv: isTv,
+            season: season,
+            episode: episode,
             onApply: onApply,
           ),
         ),
