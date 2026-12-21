@@ -155,70 +155,163 @@ class _StatsViewState extends State<_StatsView> {
       body: SettingsSearchList(
         padding: const EdgeInsets.only(top: 12, bottom: 36),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-            child: _TrackTabs(
-              reading: _reading,
-              onChanged: (v) => setState(() => _reading = v),
-            ),
-          ),
-          _Pad(_Hero(stats: s, reading: _reading, unit: unit)),
-          const SizedBox(height: 10),
-          _Pad(_Tiles(stats: s, reading: _reading)),
-          const _Gap(),
-          const _Heading('Activity'),
-          _Pad(_ActivityCard(stats: s, unit: unit)),
-          const SizedBox(height: 10),
-          _Pad(
-            _Panel(
-              title: 'Best day of the week',
-              child: _WeekdayChart(stats: s, unit: unit),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _Pad(
-            _Panel(
-              title: 'Time of day',
-              child: _DayPartChart(stats: s, reading: _reading, unit: unit),
-            ),
-          ),
-          const _Gap(),
-          _Heading(
-            'Taste',
-            trailing: s.genres.isEmpty
-                ? null
-                : 'based on ${s.genreTitles} of ${s.titlesStartedForGenres} titles',
-          ),
-          _Pad(
-            _Panel(
-              title: 'Genres',
-              child: s.genres.isEmpty
-                  ? const _Empty('Genres show up as you add titles to My List.')
-                  : _Genres(stats: s),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _Pad(
-            _Panel(
-              title: 'Balance',
-              child: s.balanceA + s.balanceB == 0
-                  ? const _Empty('Nothing yet.')
-                  : _Balance(stats: s, reading: _reading),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _Pad(
-            _Panel(
-              title: 'You are',
-              child: s.chips.isEmpty
-                  ? const _Empty('Labels appear as your habits build up.')
-                  : _Chips(stats: s),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              child: LayoutBuilder(
+                builder: (context, box) => _body(s, unit, box.maxWidth),
+              ),
             ),
           ),
         ],
       ),
     );
   }
+
+  /// The page content for [width] pixels: one column on a phone-sized window,
+  /// two columns of charts and lists (and four tiles) on a wide one.
+  Widget _body(TrackStats s, String unit, double width) {
+    final wide = width >= _wideBreakpoint;
+    final genres = _Panel(
+      title: 'Genres',
+      child: s.genres.isEmpty
+          ? const _Empty('Genres show up as you add titles to My List.')
+          : _Genres(stats: s),
+    );
+    final balance = _Panel(
+      title: 'Balance',
+      child: s.balanceA + s.balanceB == 0
+          ? const _Empty('Nothing yet.')
+          : _Balance(stats: s, reading: _reading),
+    );
+    final chips = _Panel(
+      title: 'You are',
+      child: s.chips.isEmpty
+          ? const _Empty('Labels appear as your habits build up.')
+          : _Chips(stats: s),
+    );
+    final weekday = _Panel(
+      title: 'Best day of the week',
+      child: _WeekdayChart(stats: s, unit: unit),
+    );
+    final dayPart = _Panel(
+      title: 'Time of day',
+      child: _DayPartChart(stats: s, reading: _reading, unit: unit),
+    );
+    final activity = _ActivityCard(stats: s, unit: unit);
+    final tabs = Padding(
+      padding: EdgeInsets.fromLTRB(wide ? 24 : 16, 0, wide ? 24 : 16, 14),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: wide ? 420 : double.infinity),
+          child: _TrackTabs(
+            reading: _reading,
+            onChanged: (v) => setState(() => _reading = v),
+          ),
+        ),
+      ),
+    );
+    final taste = _Heading(
+      'Taste',
+      trailing: s.genres.isEmpty
+          ? null
+          : 'based on ${s.genreTitles} of ${s.titlesStartedForGenres} titles',
+    );
+    if (wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tabs,
+          _WidePad(_Hero(stats: s, reading: _reading, unit: unit)),
+          const SizedBox(height: 12),
+          _WidePad(_Tiles(stats: s, reading: _reading, wide: true)),
+          const _Gap(),
+          const _Heading('Activity'),
+          _WidePad(_TwoColumns(left: [activity], right: [weekday, dayPart])),
+          const _Gap(),
+          taste,
+          _WidePad(_TwoColumns(left: [genres], right: [balance, chips])),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tabs,
+        _Pad(_Hero(stats: s, reading: _reading, unit: unit)),
+        const SizedBox(height: 10),
+        _Pad(_Tiles(stats: s, reading: _reading)),
+        const _Gap(),
+        const _Heading('Activity'),
+        _Pad(activity),
+        const SizedBox(height: 10),
+        _Pad(weekday),
+        const SizedBox(height: 10),
+        _Pad(dayPart),
+        const _Gap(),
+        taste,
+        _Pad(genres),
+        const SizedBox(height: 10),
+        _Pad(balance),
+        const SizedBox(height: 10),
+        _Pad(chips),
+      ],
+    );
+  }
+}
+
+/// How wide the Stats content grows before it stops and centres.
+const double _maxContentWidth = 1100;
+
+/// From this content width the page lays out as a desktop dashboard.
+const double _wideBreakpoint = 860;
+
+/// Side padding for the wide layout.
+class _WidePad extends StatelessWidget {
+  /// Pads [child] by 24 on each side.
+  const _WidePad(this.child);
+
+  /// The padded content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: child,
+  );
+}
+
+/// Two equal columns of stacked cards, each card 12 pixels from the next.
+class _TwoColumns extends StatelessWidget {
+  /// Lays [left] and [right] side by side from the top.
+  const _TwoColumns({required this.left, required this.right});
+
+  /// Cards in the left column.
+  final List<Widget> left;
+
+  /// Cards in the right column.
+  final List<Widget> right;
+
+  Widget _column(List<Widget> cards) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < cards.length; i++) ...[
+        if (i > 0) const SizedBox(height: 12),
+        cards[i],
+      ],
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: _column(left)),
+      const SizedBox(width: 16),
+      Expanded(child: _column(right)),
+    ],
+  );
 }
 
 class _Empty extends StatelessWidget {
@@ -462,9 +555,12 @@ class _Hero extends StatelessWidget {
 }
 
 class _Tiles extends StatelessWidget {
-  const _Tiles({required this.stats, required this.reading});
+  const _Tiles({required this.stats, required this.reading, this.wide = false});
   final TrackStats stats;
   final bool reading;
+
+  /// A desktop-width window: a fourth tile (streak) and four across.
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -489,8 +585,15 @@ class _Tiles extends StatelessWidget {
         Icons.layers_outlined,
         Color.alphaBlend(_sage.withValues(alpha: 0.14), AppColors.settingsCard),
       ),
+      if (wide)
+        (
+          '${_n(stats.streak)}d',
+          'Streak',
+          Icons.local_fire_department_outlined,
+          _tone(0.08),
+        ),
     ];
-    final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final big = !wide && MediaQuery.textScalerOf(context).scale(1) > 1.3;
     Widget tile((String, String, IconData, Color) t) => Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 13),
       decoration: BoxDecoration(
@@ -540,7 +643,7 @@ class _Tiles extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
+          if (i > 0) SizedBox(width: wide ? 12 : 8),
           Expanded(child: tile(tiles[i])),
         ],
       ],

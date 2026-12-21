@@ -18,4 +18,18 @@ void main() {
     expect(find.text('chapters'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a wide window shows four tiles and keeps both tabs', (
+    tester,
+  ) async {
+    await GetIt.instance.reset();
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: StatsScreen()));
+    await tester.pump();
+    expect(find.text('STREAK'), findsOneWidget);
+    expect(find.text('Watching'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
