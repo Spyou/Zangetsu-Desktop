@@ -7480,4 +7480,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get cacheNextEpisodeEarlyDescription =>
       'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
+
+  @override
+  String get serverFailToast => 'تنبيه عند فشل الخادم';
+
+  @override
+  String get serverFailToastDescription =>
+      'يعرض رسالة قصيرة عند فشل خادم وانتقال المشغّل إلى خادم آخر';
+
+  @override
+  String serverNotStartedTrying(String name) {
+    return 'تعذّر تشغيل هذا المصدر. جارٍ تجربة $name';
+  }
+
+  @override
+  String serverNoReplyTrying(String name) {
+    return 'لم يستجب هذا الخادم. جارٍ تجربة $name';
+  }
+
+  @override
+  String get serverFailedTryingAnother => 'فشل هذا المصدر. جارٍ تجربة مصدر آخر';
+
+  @override
+  String get anotherServer => 'خادم آخر';
 }

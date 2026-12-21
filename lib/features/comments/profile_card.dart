@@ -5,6 +5,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/ui/app_toast.dart';
 import 'comment_tile.dart';
 import 'comments_cubit.dart';
+import 'comment_popups.dart';
 import 'comments_models.dart';
 
 const _months = [
@@ -22,7 +23,7 @@ const _months = [
   'Dec',
 ];
 
-/// Small sheet about a commenter: photo, name, badge, join month, two counts,
+/// Centred dialog about a commenter: photo, name, badge, join month, two counts,
 /// and Report / Block (Unblock once blocked). Opened from a comment's avatar or name.
 Future<void> showCommentProfile(
   BuildContext context,
@@ -30,18 +31,15 @@ Future<void> showCommentProfile(
   Comment comment,
 ) {
   final overlay = Overlay.maybeOf(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-    ),
+  return showCommentDialog<void>(
+    context,
+    useRootNavigator: false,
     builder: (_) =>
         _ProfileCard(cubit: cubit, comment: comment, overlay: overlay),
   );
 }
 
-/// The profile card sheet of a comment author.
+/// The profile card of a comment author.
 class _ProfileCard extends StatefulWidget {
   const _ProfileCard({
     required this.cubit,

@@ -2204,5 +2204,11 @@
 	"showNextEpisodePopup": "إظهار نافذة الحلقة التالية",
 	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
 	"cacheNextEpisodeEarly": "Cache next episode early",
-	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data.",
+	"serverFailToast": "تنبيه عند فشل الخادم",
+	"serverFailToastDescription": "يعرض رسالة قصيرة عند فشل خادم وانتقال المشغّل إلى خادم آخر",
+	"serverNotStartedTrying": "تعذّر تشغيل هذا المصدر. جارٍ تجربة {name}",
+	"serverNoReplyTrying": "لم يستجب هذا الخادم. جارٍ تجربة {name}",
+	"serverFailedTryingAnother": "فشل هذا المصدر. جارٍ تجربة مصدر آخر",
+	"anotherServer": "خادم آخر"
 }

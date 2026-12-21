@@ -7331,4 +7331,27 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get cacheNextEpisodeEarlyDescription =>
       'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
+
+  @override
+  String get serverFailToast => 'サーバー失敗時に通知';
+
+  @override
+  String get serverFailToastDescription =>
+      'サーバーが失敗して別のサーバーに切り替わるとき、短いメッセージを表示します';
+
+  @override
+  String serverNotStartedTrying(String name) {
+    return 'このソースは開始しませんでした。$name を試しています';
+  }
+
+  @override
+  String serverNoReplyTrying(String name) {
+    return 'このサーバーは応答しませんでした。$name を試しています';
+  }
+
+  @override
+  String get serverFailedTryingAnother => 'このソースは失敗しました。別のソースを試しています';
+
+  @override
+  String get anotherServer => '別のサーバー';
 }

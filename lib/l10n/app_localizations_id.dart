@@ -7425,4 +7425,27 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get cacheNextEpisodeEarlyDescription =>
       'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
+
+  @override
+  String get serverFailToast => 'Pemberitahuan saat server gagal';
+
+  @override
+  String get serverFailToastDescription =>
+      'Tampilkan pesan singkat saat server gagal dan pemutar beralih ke server lain';
+
+  @override
+  String serverNotStartedTrying(String name) {
+    return 'Sumber itu tidak mau mulai. Mencoba $name';
+  }
+
+  @override
+  String serverNoReplyTrying(String name) {
+    return 'Server itu tidak merespons. Mencoba $name';
+  }
+
+  @override
+  String get serverFailedTryingAnother => 'Sumber itu gagal. Mencoba yang lain';
+
+  @override
+  String get anotherServer => 'server lain';
 }

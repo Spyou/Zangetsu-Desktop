@@ -2204,5 +2204,11 @@
 	"showNextEpisodePopup": "Mostrar popup de Próximo Episódio",
 	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
 	"cacheNextEpisodeEarly": "Cache next episode early",
-	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data.",
+	"serverFailToast": "Aviso quando um servidor falha",
+	"serverFailToastDescription": "Mostra uma mensagem curta quando um servidor falha e o player troca para outro",
+	"serverNotStartedTrying": "Essa fonte não iniciou. Tentando {name}",
+	"serverNoReplyTrying": "Esse servidor não respondeu. Tentando {name}",
+	"serverFailedTryingAnother": "Essa fonte falhou. Tentando outra",
+	"anotherServer": "outro servidor"
 }

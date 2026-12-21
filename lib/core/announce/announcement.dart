@@ -86,7 +86,7 @@ class Announcement {
       type: (m['type'] ?? 'info').toString().trim().toLowerCase(),
       actionLabel: label,
       actionUrl: url,
-      date: (m['date'] as String?)?.trim(),
+      date: m['date']?.toString().trim(),
       imageUrl: img.isEmpty ? null : img,
     );
   }

@@ -7447,4 +7447,27 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get cacheNextEpisodeEarlyDescription =>
       'Get the next episode ready near the end of this one so it starts faster. Uses a little data.';
+
+  @override
+  String get serverFailToast => 'Aviso quando um servidor falha';
+
+  @override
+  String get serverFailToastDescription =>
+      'Mostra uma mensagem curta quando um servidor falha e o player troca para outro';
+
+  @override
+  String serverNotStartedTrying(String name) {
+    return 'Essa fonte não iniciou. Tentando $name';
+  }
+
+  @override
+  String serverNoReplyTrying(String name) {
+    return 'Esse servidor não respondeu. Tentando $name';
+  }
+
+  @override
+  String get serverFailedTryingAnother => 'Essa fonte falhou. Tentando outra';
+
+  @override
+  String get anotherServer => 'outro servidor';
 }

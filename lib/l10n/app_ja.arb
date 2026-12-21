@@ -2086,5 +2086,11 @@
 	"showNextEpisodePopup": "次のエピソードポップアップを表示",
 	"showNextEpisodePopupDescription": "Show a countdown card near the end of an episode, before the next one starts. Needs autoplay next.",
 	"cacheNextEpisodeEarly": "Cache next episode early",
-	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data."
+	"cacheNextEpisodeEarlyDescription": "Get the next episode ready near the end of this one so it starts faster. Uses a little data.",
+	"serverFailToast": "サーバー失敗時に通知",
+	"serverFailToastDescription": "サーバーが失敗して別のサーバーに切り替わるとき、短いメッセージを表示します",
+	"serverNotStartedTrying": "このソースは開始しませんでした。{name} を試しています",
+	"serverNoReplyTrying": "このサーバーは応答しませんでした。{name} を試しています",
+	"serverFailedTryingAnother": "このソースは失敗しました。別のソースを試しています",
+	"anotherServer": "別のサーバー"
 }

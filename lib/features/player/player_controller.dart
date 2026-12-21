@@ -84,6 +84,8 @@ import 'desktop_playback_recovery.dart';
 import 'desktop_late_mirrors.dart';
 import 'frame_check.dart';
 import 'player_engine_fallback.dart';
+import '../../core/locale/locale_controller.dart';
+import '../../l10n/app_localizations_en.dart';
 import '../../l10n/l10n.dart';
 
 /// The mpv video output (renderer) to create the player with, from the user's
@@ -634,6 +636,32 @@ class PlayerCubit extends Cubit<PlayerState> {
   /// shows as a transient toast. Auto-clears after a couple of seconds.
   final ValueNotifier<String?> toast = ValueNotifier<String?>(null);
   Timer? _toastTimer;
+
+  /// Name for the "Trying …" toast: the server's label, else its quality.
+  String _hopName(VideoSource s) {
+    final l = s.label?.trim();
+    if (l != null && l.isNotEmpty) return l;
+    final q = s.quality?.trim();
+    return q != null && q.isNotEmpty ? q : _l10n.anotherServer;
+  }
+
+  /// Translations without a BuildContext: the app's chosen locale, else the
+  /// device's, else English.
+  AppLocalizations get _l10n {
+    try {
+      return lookupAppLocalizations(
+        LocaleController.locale ?? PlatformDispatcher.instance.locale,
+      );
+    } catch (_) {
+      return AppLocalizationsEn();
+    }
+  }
+
+  /// Server-switch messages, shown only when the user turned them on.
+  void _hopToast(String msg) {
+    if (sl<PlaybackPrefs>().serverFailToast) _toast(msg);
+  }
+
   void _toast(String msg, {Duration duration = const Duration(seconds: 2)}) {
     toast.value = msg;
     _toastTimer?.cancel();
@@ -4544,7 +4572,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       // Say so, the same way a stall failover already does. Silence here
       // looked identical to a frozen screen at the exact moment the player
       // was working hardest.
-      _toast("That one didn't cut. Trying another source.");
+      _hopToast(_l10n.serverNotStartedTrying(_hopName(next)));
       await _open(next, seekTo: _lastPos);
       _applyDefaultQuality(); // honor the quality pref on the fallback source too
     } else if (Platform.isWindows && await _tryDesktopFreshLinks(e, gen)) {
@@ -4727,7 +4755,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     _stopDesktopLatePoll();
     _sourceHops++;
     resolver.markSourceUnplayable(epUrl, winner, category: _activeCategory);
-    _toast('That one didn\'t cut. Trying another source.');
+    _hopToast(_l10n.serverFailedTryingAnother);
     try {
       final resolved = await _resolveNoted(epUrl);
       if (gen != _gen) return true; // superseded; leaving is not a dead end
@@ -5126,7 +5154,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       preferQuality: _preferredQuality(),
     );
     if (next != null) {
-      _toast('Switching server…');
+      _hopToast(_l10n.serverNoReplyTrying(_hopName(next)));
       await _open(next, seekTo: _lastPos);
       _applyDefaultQuality();
     } else {

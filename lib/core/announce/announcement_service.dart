@@ -40,7 +40,13 @@ class AnnouncementService {
       var stamp = DateTime.now().millisecondsSinceEpoch;
       for (final raw in list) {
         if (raw is! Map) continue;
-        final a = Announcement.fromJson(raw);
+        // One malformed entry is skipped; it must not drop the others.
+        Announcement? a;
+        try {
+          a = Announcement.fromJson(raw);
+        } catch (_) {
+          continue;
+        }
         if (a == null) continue;
         if (_store.has(a.id)) continue; // already recorded on a prior run
         await _store.saveNew(a, stamp);

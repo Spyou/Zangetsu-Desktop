@@ -29,7 +29,8 @@ import 'library_cloud_sync.dart';
 import '../auth/reconnect.dart';
 import '../backup/backup_screen.dart';
 // About → Check for updates uses the in-app Windows updater.
-import '../../core/update/windows_release.dart' show friendlyReleaseName, kWindowsAppTag;
+import '../../core/update/windows_release.dart'
+    show friendlyReleaseName, kWindowsAppTag;
 import '../update/update_dialog.dart' show maybeShowUpdateDialog;
 // About → the extension engines / FFmpeg status row with Download.
 import '../update/engines_download_widgets.dart' show EnginesSettingsTile;
@@ -200,15 +201,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Follows the comments account so the Moderation row shows for staff.
+  StreamSubscription<CommentsAccountState>? _accountSub;
+
+  /// Whether the signed-in main profile is a moderator or admin.
+  bool get _isModerationStaff =>
+      sl.isRegistered<CommentsAccountCubit>() &&
+      sl<AuthCubit>().state.isLoggedIn &&
+      sl<ViewerProfileStore>().activeProfile.isDefault &&
+      sl<CommentsAccountCubit>().state.me?.isStaff == true;
+
   @override
   void initState() {
     super.initState();
     MetadataProviderPrefs.revision.addListener(_onProviderChanged);
+    if (sl.isRegistered<CommentsAccountCubit>()) {
+      // The Moderation row depends on the account's role, so redraw when it
+      // arrives.
+      _accountSub = sl<CommentsAccountCubit>().stream.listen((_) {
+        if (mounted) setState(() {});
+      });
+      if (sl<AuthCubit>().state.isLoggedIn) {
+        sl<CommentsAccountCubit>().refresh();
+      }
+    }
   }
 
   @override
   void dispose() {
     MetadataProviderPrefs.revision.removeListener(_onProviderChanged);
+    _accountSub?.cancel();
     _searchCtrl.dispose();
     _desktopSearchFocus.dispose();
     _settingsCubit.close();
@@ -755,6 +777,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ),
     _SettingsEntry(
       section: SettingsSection.account,
+      icon: Icons.bolt_rounded,
+      title: 'Stats',
+      subtitle: 'What you watched and read',
+      keywords: 'stats statistics watched read hours streak genres',
+      onTap: () => _push(const StatsScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.account,
       icon: Icons.gamepad_outlined,
       title: l10n.discord,
       subtitle: l10n.discordSubtitle,
@@ -831,14 +861,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       subtitle: l10n.backupAndRestoreSubtitle,
       keywords: 'backup restore export import save cloud',
       onTap: () => _push(const BackupScreen()),
-    ),
-    _SettingsEntry(
-      section: SettingsSection.account,
-      icon: Icons.bolt_rounded,
-      title: 'Stats',
-      subtitle: 'What you watched and read',
-      keywords: 'stats statistics watched read hours streak genres',
-      onTap: () => _push(const StatsScreen()),
     ),
   ];
 
@@ -1243,6 +1265,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // makes ListIdleRunner.sweep do nothing.
     ..._listIdleEntries(l10n),
     // Advanced
+    if (_isModerationStaff)
+      _SettingsEntry(
+        section: SettingsSection.advanced,
+        icon: Icons.gavel_rounded,
+        title: 'Moderation',
+        subtitle: 'Reports, hidden comments and bans',
+        keywords: 'moderation moderator reports hidden comments bans staff',
+        onTap: () => _push(const ModerationScreen()),
+      ),
     // set-7: the desktop-only window, tray, start page, alerts and
     // profile-lock settings.
     _SettingsEntry(
@@ -1630,14 +1661,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // A live row (Providers) redraws only itself on changes.
               else
                 item.buildRow(
-                (subtitle) => DesktopSettingsAction(
-                  title: item.title,
-                  subtitle: subtitle,
-                  icon: item.icon,
-                  trailing: item.trailing,
-                  onTap: item.onTap,
+                  (subtitle) => DesktopSettingsAction(
+                    title: item.title,
+                    subtitle: subtitle,
+                    icon: item.icon,
+                    trailing: item.trailing,
+                    onTap: item.onTap,
+                  ),
                 ),
-              ),
           ]),
         ],
       ],

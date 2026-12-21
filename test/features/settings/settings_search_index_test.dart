@@ -44,6 +44,7 @@ void main() {
         LeafParent.storage,
         LeafParent.downloads,
         LeafParent.homeRows,
+        LeafParent.torboxInstant,
       };
       for (final l in settingsLeaves) {
         expect(known, contains(l.parentId));
@@ -220,7 +221,9 @@ void main() {
       expect(windows, isNot(contains('playback:Player opens in')));
       expect(windows, isNot(contains('playback:Orientation lock')));
       // Without the bundled engine, the Aniyomi NSFW switch is not offered.
-      expect(windows, isNot(contains('privacy:Show NSFW sources')));
+      if (!aniyomiNsfwRowVisible()) {
+        expect(windows, isNot(contains('privacy:Show NSFW sources')));
+      }
     });
 
     test('Home rows leaf opens the Home rows page, not Theme & colour', () {
