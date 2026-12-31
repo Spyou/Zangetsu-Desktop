@@ -11,6 +11,21 @@
 | 1 | `da717a1` (31 Dec 2026) | `d0ddfd4` (31 Dec 2026) |
 | 4 | `da717a1` (31 Dec 2026), no new commits | `d0ddfd4` (31 Dec 2026), no new commits |
 
+## Flutter numbers on Windows
+Measured in December 2026 on an Intel Core i5-8250U with UHD Graphics 620, 24 GB RAM and Windows 11 Pro. App: 2.3.9 Beta 2. The start and dropped-frame numbers use a test build with the watch-page glow off.
+
+| What | Flutter now | Rust target (half) |
+|---|---|---|
+| Window appears | about 0.95 s (first launch 1.6 s) | about 0.5 s |
+| Startup steps finished | about 2.5 s (first launch 3.7 s) | about 1.25 s |
+| Memory, idle on Home for 90 minutes | 354 MB average, 498 MB peak | about 177 MB average |
+| Memory, video playing for 1 hour | 870 MB average, 1,038 MB peak | about 435 MB average |
+| Dropped frames, downloaded episode | 6 logged, no rate | none set |
+
+- **Start:** no launch came right after a reboot. "Startup steps finished" isn't Home fully drawn: its rows came about 1.4 s later on the first launch.
+- **Memory:** Zangetsu alone, without the Java engines. The video number includes a leak and climbs with time, so compare both apps after the same playing time.
+- **Still to measure:** a start after a reboot, the same video for a set time in both apps, and frames dropped while scrolling, which task 7 needs.
+
 ## Waiting for the server check
 Is `mylist_series_groups` live on the VPS, and are the comment notification and mute functions? SYN-09, SYN-11 (task 12) and COM-12 to COM-15 (task 25) wait until this is checked.
 
@@ -44,6 +59,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Skip phone-only and TV-only changes.
   - *Test: Spyou approves the list.*
 - [ ] **2. Test PCs.** One Windows PC with Intel or AMD graphics, and one with 8 GB RAM if possible. Also a real Mac (Apple chip, plus Intel if we support it) and a real Linux PC (Wayland and X11). Virtual machines aren't enough for video. *Test: every machine has a named tester, and Flutter's startup time, memory and dropped frames are written down on Windows.*
+  - Windows with Intel graphics: done, see [Flutter numbers](#flutter-numbers-on-windows). Still to come: the 8 GB Windows PC, the Mac, the Linux PC, and a named tester for each.
 - [ ] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`). It isn't in the two public repos. The existing file already starts on an Apple chip Mac with Java 21, so this doesn't block Mac. We need the source to fix bugs. *Test: it builds, or we agree to reuse the existing file.*
 
 ## Phase 1: Prove it
