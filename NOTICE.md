@@ -241,3 +241,22 @@ Inno Setup
   https://jrsoftware.org/isinfo.php
   License: Inno Setup License (https://jrsoftware.org/files/is/license.txt).
   The Windows installer (Zangetsu-PC-*-setup.exe) is built with Inno Setup.
+
+Rust desktop app (rust/, in development)
+
+GPUI (Zed Industries), modified fork by mengdehong
+  https://github.com/mengdehong/gpui
+  Original: https://github.com/zed-industries/gpui
+  License: Apache-2.0 (LICENSE-Apache-2.0.txt).
+  Copyright 2022 - 2025 Zed Industries, Inc.
+  Draws the Rust app's window and screens. Pinned at commit
+  18afa42672223319508ddae84655fbf24c0caefb and fetched by Cargo; its code is
+  not copied into this repository.
+
+dirs
+  https://crates.io/crates/dirs
+  License: MIT OR Apache-2.0
+  Finds the user's data folder on each system.
+
+Other Rust packages are listed with exact versions in rust/Cargo.lock and are
+used under their respective open-source licenses.

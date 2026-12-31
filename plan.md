@@ -9,6 +9,7 @@
 | Before task | Mobile (`Spyou/Zangetsu` `main`) | Flutter desktop (`Spyou/Zangetsu-Desktop` `main`) |
 |---|---|---|
 | 1 | `da717a1` (31 Dec 2026) | `d0ddfd4` (31 Dec 2026) |
+| 4 | `da717a1` (31 Dec 2026), no new commits | `d0ddfd4` (31 Dec 2026), no new commits |
 
 ## Waiting for the server check
 Is `mylist_series_groups` live on the VPS, and are the comment notification and mute functions? SYN-09, SYN-11 (task 12) and COM-12 to COM-15 (task 25) wait until this is checked.

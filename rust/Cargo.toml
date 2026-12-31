@@ -1,0 +1,21 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+license-file = "../LICENSE"
+publish = false
+
+[workspace.dependencies]
+dirs = "6"
+# The GPUI fork that GiliGili's video player needs (task 5). The full commit is
+# pinned so every build uses the same code. Keep all GPUI crates on one commit.
+gpui = { git = "https://github.com/mengdehong/gpui.git", rev = "18afa42672223319508ddae84655fbf24c0caefb" }
+# runtime_shaders: the Mac build doesn't need Xcode's separate Metal toolchain.
+gpui_platform = { git = "https://github.com/mengdehong/gpui.git", rev = "18afa42672223319508ddae84655fbf24c0caefb", default-features = false, features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
+
+[profile.dev]
+debug = "line-tables-only"

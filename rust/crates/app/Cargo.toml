@@ -1,0 +1,12 @@
+[package]
+name = "zangetsu-rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+dirs.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
