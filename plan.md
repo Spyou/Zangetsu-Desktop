@@ -64,10 +64,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
 
 ## Phase 2: First beta (Windows, Mac and Linux)
-- [ ] **9. Bring back what we need.** The dev had the old code removed from `zangetsu-rust` early, during task 4. The README, `assets` (icons, fonts, `assets/js`, licenses), `extractors` and the translation files (`lib/l10n/*.arb`) were kept. The rest is still on `old-flutter-app` (commit `d0ddfd4`), so old file paths in this plan mean that branch. If `main` got more fixes, update that branch first. Don't create `flutter-legacy`. Tasks 5 and 8 can bring back the parts they need sooner.
+- [ ] **9. Bring back what we need.** The dev had the old code removed from `zangetsu-rust` early, during task 4. All of it is still on `old-flutter-app` (commit `d0ddfd4`), so old file paths in this plan mean that branch. If `main` got more fixes, update that branch first. Don't create `flutter-legacy`. Tasks 5 and 8 can bring back the parts they need sooner.
   - **Move the JavaScript inside `lib/core/provider/js_bootstrap.dart` to its own `.js` file.** Zangetsu providers need it.
-  - Bring back `packages/cs3_engine` (engine, assets, tools) and the Dart helper's code, with their licenses.
-  - *Test: the Rust app and Dart helper build, and every file listed here, kept or brought back, is there.*
+  - Bring back icons, fonts, translations, `assets/js`, `extractors`, `packages/cs3_engine` (engine, assets, tools), the Dart helper's code and licenses.
+  - *Test: the Rust app and Dart helper build, and every file listed here is there.*
 - [ ] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
 - [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*
 - [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.
