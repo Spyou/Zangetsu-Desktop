@@ -1,0 +1,53 @@
+//! Runs the optional extension engines, each in its own process.
+//!
+//! - [`CloudStream`] talks JSON lines over stdin and stdout.
+//! - [`Extensions`] (Aniyomi and Mihon) talks HTTP on this PC only, with a key.
+//!
+//! Calls block, so make them from a background thread. An engine stops when its
+//! value is dropped.
+
+mod cloudstream;
+mod extensions;
+mod java;
+
+use std::{fmt, io, time::Duration};
+
+pub use cloudstream::CloudStream;
+pub use extensions::{Extensions, Kind};
+pub use java::Java;
+
+#[derive(Debug)]
+pub enum Error {
+    /// The engine could not be started, with the reason.
+    Start(String),
+    /// The engine stopped, with the last lines it wrote.
+    Stopped(String),
+    /// No answer in time. One broken source must not hold up the app.
+    Timeout(Duration),
+    /// The extension or engine answered with an error.
+    Failed { kind: String, message: String },
+    /// The engine answered with something that makes no sense.
+    Answer(String),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Start(reason) => write!(f, "The engine did not start: {reason}"),
+            Self::Stopped(output) => write!(f, "The engine stopped. {output}"),
+            Self::Timeout(limit) => write!(f, "No answer within {} seconds", limit.as_secs()),
+            Self::Failed { kind, message } => write!(f, "{kind}: {message}"),
+            Self::Answer(reason) => write!(f, "The engine gave a wrong answer: {reason}"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl From<io::Error> for Error {
+    fn from(error: io::Error) -> Self {
+        Self::Start(error.to_string())
+    }
+}
