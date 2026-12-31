@@ -1,0 +1,3 @@
+# Where `scripts/build-mpv` puts the mpv library for development.
+[env]
+MPV_DIR = { value = "target/mpv", relative = true }

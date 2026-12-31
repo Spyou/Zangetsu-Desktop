@@ -2,15 +2,20 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod identity;
+mod open;
+mod player;
 
 use gpui::{
-    App, Bounds, Context, IntoElement, ParentElement, Render, Styled, TitlebarOptions, Window,
-    WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
+    App, Bounds, Context, Entity, IntoElement, ParentElement, Render, Styled, TitlebarOptions,
+    Window, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
 };
 
-struct EmptyWindow;
+/// The window shows a test video when one is given, and just the app's name otherwise.
+struct MainWindow {
+    player: Option<Entity<player::PlayerView>>,
+}
 
-impl Render for EmptyWindow {
+impl Render for MainWindow {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .size_full()
@@ -19,11 +24,14 @@ impl Render for EmptyWindow {
             .justify_center()
             .bg(rgb(0x0b0b0f))
             .text_color(rgb(0xffffff))
-            .child(identity::APP_NAME)
+            .map(|window| match &self.player {
+                Some(player) => window.child(player.clone()),
+                None => window.child(identity::APP_NAME),
+            })
     }
 }
 
-fn open_main_window(cx: &mut App) {
+fn open_main_window(open: Option<open::Open>, cx: &mut App) {
     let bounds = Bounds::centered(None, size(px(1280.), px(800.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -36,7 +44,10 @@ fn open_main_window(cx: &mut App) {
         ..Default::default()
     };
 
-    let opening = cx.open_window(options, |_, cx| cx.new(|_| EmptyWindow));
+    let opening = cx.open_window(options, |window, cx| {
+        let player = open.map(|open| cx.new(|cx| player::PlayerView::new(open, window, cx)));
+        cx.new(|_| MainWindow { player })
+    });
     cx.spawn(async move |cx| match opening.await {
         Ok(_) => cx.update(|cx| cx.activate(true)),
         Err(error) => {
@@ -48,6 +59,13 @@ fn open_main_window(cx: &mut App) {
 }
 
 fn main() {
+    let open = match open::parse(std::env::args().skip(1)) {
+        Ok(open) => open,
+        Err(error) => {
+            eprintln!("{error}\n\n{}", open::USAGE);
+            std::process::exit(2);
+        }
+    };
     let Some(data_dir) = identity::data_dir() else {
         eprintln!("Could not find this user's data folder");
         std::process::exit(1);
@@ -65,6 +83,6 @@ fn main() {
             }
         })
         .detach();
-        open_main_window(cx);
+        open_main_window(open, cx);
     });
 }

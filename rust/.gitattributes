@@ -1,0 +1,5 @@
+# Windows must not change line endings: patches and build scripts would break.
+* text=auto eol=lf
+vendor/** -text
+*.mp4 binary
+*.m4s binary

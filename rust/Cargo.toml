@@ -1,5 +1,7 @@
 [workspace]
-members = ["crates/*"]
+members = ["crates/*", "vendor/giligili/apps/desktop/*", "vendor/giligili/shared/*"]
+default-members = ["crates/*"]
+exclude = ["vendor/gpui"]
 resolver = "3"
 
 [workspace.package]
@@ -9,13 +11,45 @@ rust-version = "1.100.0"
 license-file = "../LICENSE"
 publish = false
 
+[workspace.lints.clippy]
+
 [workspace.dependencies]
-dirs = "6"
-# The GPUI fork that GiliGili's video player needs (task 5). The full commit is
-# pinned so every build uses the same code. Keep all GPUI crates on one commit.
-gpui = { git = "https://github.com/mengdehong/gpui.git", rev = "18afa42672223319508ddae84655fbf24c0caefb" }
+# Our copy of the GPUI fork that the video player needs. See vendor/README.md.
+gpui = { path = "vendor/gpui/crates/gpui" }
 # runtime_shaders: the Mac build doesn't need Xcode's separate Metal toolchain.
-gpui_platform = { git = "https://github.com/mengdehong/gpui.git", rev = "18afa42672223319508ddae84655fbf24c0caefb", default-features = false, features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
+gpui_platform = { path = "vendor/gpui/crates/gpui_platform", default-features = false, features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
+
+# The video player and what it needs.
+async-channel = "2"
+base64 = "0.22.1"
+desktop-components = { path = "vendor/giligili/apps/desktop/components" }
+dirs = "5"
+flate2 = "1"
+futures-util = { version = "0.3", features = ["sink"] }
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+libmpv2 = "7.0.1"
+libmpv2-sys = "4.0.1"
+media-core = { path = "vendor/giligili/shared/media-core" }
+media-mpv = { path = "vendor/giligili/shared/media-mpv" }
+media-output = { path = "vendor/giligili/apps/desktop/media-output" }
+media-mpv-desktop = { path = "vendor/giligili/apps/desktop/media-mpv" }
+memory-allocator = { path = "vendor/giligili/apps/desktop/memory-allocator" }
+memory-stats = "1.2"
+proptest = "1"
+regex = "1.13"
+ring = "0.17"
+rustix = { version = "1.1", features = ["fs", "process"] }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+smallvec = "1"
+tempfile = "3.27"
+url = "2"
+video-frame = { package = "gpui_video_frame", path = "vendor/gpui/crates/gpui_video_frame" }
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_System_RemoteDesktop", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
+
+[patch.crates-io]
+libmpv2-sys = { path = "vendor/giligili/vendor/libmpv2-sys" }
 
 [profile.dev]
 debug = "line-tables-only"

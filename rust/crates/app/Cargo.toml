@@ -10,3 +10,16 @@ publish.workspace = true
 dirs.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
+image.workspace = true
+media-core.workspace = true
+media-mpv-desktop.workspace = true
+media-output.workspace = true
+memory-stats.workspace = true
+smallvec.workspace = true
+
+[dev-dependencies]
+async-io = "2"
+futures-lite = "2"
+
+[lints]
+workspace = true
