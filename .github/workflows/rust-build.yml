@@ -83,7 +83,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: make diffutils tar xz curl
+          install: make diffutils tar xz curl git
           pacboy: >-
             toolchain:p vulkan-headers:p ninja:p pkgconf:p python:p python-jinja:p libass:p
             lcms2:p zimg:p libiconv:p zlib:p shaderc:p spirv-cross:p nasm:p
