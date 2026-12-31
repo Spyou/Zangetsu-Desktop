@@ -10,22 +10,22 @@ This is the one that holds things up most: without it you would have to build mp
 ## 2. Do you have the source for the modified Miwayomi engine? (task 3)
 Your account uploaded the engine, and its notice mentions a "matching source archive". Look on your PC for a folder or zip with "miwayomi" in its name, from around 23 November 2026.
 - **Default:** plan on reusing the existing `miwayomi-all.jar`. It works from the Rust app. Task 3 stays unticked until you agree.
-- **Answer:**
+- **Answer:** The dev made the engine and says we may change it. The source isn't in any release: `Zangetsu-engines.zip` holds only the finished `miwayomi-all.jar`. We're recovering it from that jar and the public Miwayomi 0.2.9.
 
 ## 3. Which real sources should we test with? (task 8)
 The plan needs one CloudStream, one Aniyomi, one Mihon and one Dart Mangayomi source, with one of them behind Cloudflare. Please name ones you use yourself. I don't want to pick sites for you.
 - **Default:** only made-up test sources. Task 8 stays unticked.
-- **Answer:**
+- **Answer:** I should find sources myself (31 Dec 2026). They have to be legal and public.
 
 ## 4. Who tests on the other computers? (task 2)
 Still needed: a Windows PC with 8 GB RAM, a Mac with an Apple chip, a Linux PC, and a name for each. Do we support Intel Macs?
 - **Default:** you test on your Windows PC. Tasks that need the others stay unticked.
-- **Answer:**
+- **Answer:** Ask Spyou.
 
 ## 5. What does Spyou say at the STOP after task 8?
 The plan stops there until Spyou decides, so I won't start task 9 or later without that.
 - **Default:** wait.
-- **Answer:**
+- **Answer:** Waiting. The dev sends Spyou an update.
 
 ---
 
