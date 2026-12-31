@@ -1,22 +1,32 @@
 Zangetsu Rust: test build for Windows
 =====================================
 
-This is not the app yet. It only tests video and speed. It has its own folder
-and doesn't touch your normal Zangetsu app.
+This is not the real app yet. The screen is a simple one for testing, and it will
+be thrown away. It has its own folder and doesn't touch your normal Zangetsu app.
 
 Extract the whole zip first. Windows may warn that the app is unknown: choose
 "More info", then "Run anyway".
 
-What to do
+Try the app
+  Open zangetsu-rust.exe. It starts with one source of old, free films.
+  - Click a film, then "Film", to play it.
+  - Add sources: paste a CloudStream, Aniyomi or Mihon repository link, or choose
+    .cs3 and .apk files. You can also drop them on the window.
+  - Play a file: any video on your PC. You can also drop it on the window, or
+    paste a video link in the search box.
+  Not there yet: sites with a Cloudflare check, separate subtitle files, login,
+  My List and history.
+
+Tests
   1 Speed test         Scrolls through 1,000 posters for a minute, then closes.
                        Run it twice. The first time it makes the test pictures,
                        which can take a minute without showing a window.
   2 ClearKey test      Plays a small encrypted test clip.
-  Play your own video  Drag a video file onto zangetsu-rust.exe.
   3 The 2 hour test    Drag a video onto file 3. It repeats for 2 hours, then
                        closes.
-  4 Open the logs      Send latest.log after each test. The next start moves it
-                       to previous.log, and the one before that is lost.
+  4 Open the logs      Send latest.log and frames.csv after each test. The next
+                       start moves them to previous.log and frames-previous.csv,
+                       and the ones before that are lost.
 
 Keys while a video plays
   Space        pause
@@ -31,9 +41,11 @@ Please check
   - resizing and fullscreen work while playing
   - it still plays after the PC slept and woke up
 
-The logs hold your graphics card's name, memory, dropped frames and errors.
-They don't hold the names or links of your videos, unless an error message
-from the player repeats one.
+latest.log holds your graphics card's name, memory, errors, and how long each
+step took. frames.csv holds the time of every single frame. Neither holds the
+names or links of what you watch, unless an error message from the player
+repeats one.
 
-License: GPL-3.0 with additional terms, see LICENSE and NOTICE.md. The source
-is at https://github.com/Spyou/Zangetsu-Desktop on the branch zangetsu-rust.
+License: GPL-3.0 with additional terms, see LICENSE, NOTICE.md and
+engines\licenses. The source is at https://github.com/Spyou/Zangetsu-Desktop on
+the branch zangetsu-rust.

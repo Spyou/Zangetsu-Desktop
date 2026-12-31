@@ -7,6 +7,7 @@ mod open;
 mod player;
 mod poster_test;
 mod posters;
+mod throwaway;
 
 use std::{path::PathBuf, time::Instant};
 
@@ -17,13 +18,18 @@ use gpui::{
 
 use open::Request;
 
-/// The window shows a test when one is asked for, and just the app's name otherwise.
+/// The window shows a test when one is asked for, and the throwaway screen otherwise.
 struct MainWindow {
-    content: Option<AnyView>,
+    content: AnyView,
 }
 
 impl Render for MainWindow {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let began = Instant::now();
+        // Runs right after this frame is drawn and handed to the graphics card.
+        cx.defer(move |_| {
+            throwaway::frames::record(throwaway::frames::Kind::Screen, began);
+        });
         div()
             .size_full()
             .flex()
@@ -31,10 +37,7 @@ impl Render for MainWindow {
             .justify_center()
             .bg(rgb(0x0b0b0f))
             .text_color(rgb(0xffffff))
-            .map(|window| match &self.content {
-                Some(content) => window.child(content.clone()),
-                None => window.child(identity::APP_NAME),
-            })
+            .child(self.content.clone())
     }
 }
 
@@ -70,16 +73,14 @@ fn open_main_window(
                 }
             );
         }
-        let content = match request {
-            Request::Nothing => None,
-            Request::Video(open) => Some(
-                cx.new(|cx| player::PlayerView::new(*open, window, cx))
-                    .into(),
-            ),
-            Request::PosterTest(length) => Some(
-                cx.new(|cx| poster_test::PosterTest::new(posters, length, launched, window, cx))
-                    .into(),
-            ),
+        let content: AnyView = match request {
+            Request::Nothing => cx.new(|cx| throwaway::Screen::new(window, cx)).into(),
+            Request::Video(open) => cx
+                .new(|cx| player::PlayerView::new(*open, window, cx))
+                .into(),
+            Request::PosterTest(length) => cx
+                .new(|cx| poster_test::PosterTest::new(posters, length, launched, window, cx))
+                .into(),
         };
         cx.new(|_| MainWindow { content })
     });
@@ -116,6 +117,9 @@ fn main() {
         && let Err(error) = log_file::start(&data_dir.join("logs"))
     {
         eprintln!("Could not start the log file: {error}");
+    }
+    if let Err(error) = throwaway::frames::start(&data_dir.join("logs")) {
+        eprintln!("Could not start the frame log: {error}");
     }
     eprintln!(
         "{} {} ({}), {} {}",

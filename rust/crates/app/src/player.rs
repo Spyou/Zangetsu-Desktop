@@ -16,9 +16,9 @@ use media_core::playback::{
 use media_mpv_desktop::MpvBackend;
 use media_output::{Backend, Command, Frame, FrameRelease, Options, Player, Target};
 
-use crate::{identity, open::Open};
+use crate::{identity, open::Open, throwaway::frames};
 
-const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+pub const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 const LOG_EVERY: Duration = Duration::from_secs(10);
 
 /// The picture on screen. mpv reuses a shared picture once `_release` is dropped.
@@ -142,6 +142,32 @@ impl PlayerView {
         view
     }
 
+    pub fn status(&self) -> &Status {
+        &self.status
+    }
+
+    pub fn toggle_pause(&self) {
+        self.send(Command::TogglePause);
+    }
+
+    pub fn seek_to(&mut self, position: f64) {
+        self.revision += 1;
+        self.send(Command::SeekTo {
+            position,
+            revision: self.revision,
+        });
+    }
+
+    /// Frees the last picture. Call it before dropping the view.
+    pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.player = None;
+        if let Some(old) = self.shown.take()
+            && !old.shared
+        {
+            cx.drop_image(old.image, Some(window));
+        }
+    }
+
     fn send_display_timing(&self, window: &Window, cx: &gpui::App) {
         let timing = window.refresh_interval(cx).map(|interval| DisplayTiming {
             interval,
@@ -169,6 +195,7 @@ impl PlayerView {
     }
 
     fn set_frame(&mut self, frame: Frame, window: &mut Window, cx: &mut Context<Self>) {
+        let began = Instant::now();
         let next = match frame {
             Frame::Pixels(pixels) => Shown {
                 image: Arc::new(RenderImage::new(smallvec::smallvec![image::Frame::new(
@@ -184,6 +211,7 @@ impl PlayerView {
             },
         };
         if self.frames == 0 {
+            frames::step("first picture of the video", self.started);
             let size = next.image.size(0);
             eprintln!(
                 "video: first picture, {}x{}, {}",
@@ -210,6 +238,7 @@ impl PlayerView {
         if !presented {
             cx.notify();
         }
+        frames::record(frames::Kind::Video, began);
     }
 
     /// Task 5 needs numbers for a two-hour run: memory, dropped frames and sync.
@@ -254,12 +283,7 @@ impl PlayerView {
     }
 
     fn seek(&mut self, seconds: f64) {
-        self.revision += 1;
-        let position = (self.status.position + seconds).max(0.);
-        self.send(Command::SeekTo {
-            position,
-            revision: self.revision,
-        });
+        self.seek_to((self.status.position + seconds).max(0.));
     }
 
     fn on_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {

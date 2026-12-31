@@ -7,7 +7,8 @@ on:
     branches: [zangetsu-rust]
     paths:
       - 'rust/**'
-      - '!rust/crates/engines/**'
+      - 'dart-helper/**'
+      - 'extension-engine/**'
       - '.github/workflows/windows-test-build.yml'
 
 permissions:
@@ -70,6 +71,53 @@ jobs:
       - name: Build the app
         run: cargo build --release --locked -p zangetsu-rust
 
+      - name: Get the CloudStream engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d0ddfd4adae57b4406ffe2fb782a2d2b6ab93e9d
+          path: old-app
+          persist-credentials: false
+          sparse-checkout: |
+            packages/cs3_engine/assets/engine
+            packages/cs3_engine/engine/test-fixtures
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: '3.14.5'
+
+      - name: Build the extension engine
+        working-directory: .
+        run: ./extension-engine/build.sh
+
+      - name: Build the Dart helper
+        working-directory: dart-helper
+        run: |
+          dart pub get --enforce-lockfile
+          mkdir -p build
+          dart compile exe bin/zangetsu_dart_sources.dart -o build/zangetsu_dart_sources.exe
+
+      # With its own Java, so testers don't have to install anything.
+      - name: Put the engines together
+        run: |
+          engines=target/kit-engines
+          rm -rf "$engines"
+          mkdir -p "$engines/licenses/dart-helper"
+          jlink --add-modules ALL-MODULE-PATH --strip-debug --no-man-pages \
+            --no-header-files --compress zip-6 --output "$engines/java"
+          cp -r ../old-app/packages/cs3_engine/assets/engine "$engines/cloudstream"
+          cp ../old-app/packages/cs3_engine/LICENSE "$engines/licenses/cloudstream.txt"
+          cp ../extension-engine/build/miwayomi-all.jar "$engines/"
+          cp ../extension-engine/LICENSE "$engines/licenses/extension-engine.txt"
+          cp ../extension-engine/NOTICE-ANIYOMI.md "$engines/licenses/"
+          cp ../dart-helper/build/zangetsu_dart_sources.exe "$engines/"
+          cp -r ../dart-helper/NOTICE.txt ../dart-helper/LICENSES "$engines/licenses/dart-helper/"
+          du -sh "$engines"/*
+
       - name: Put the test build together
         run: |
           kit=target/kit
@@ -78,6 +126,7 @@ jobs:
           cp target/release/zangetsu-rust.exe target/mpv/* "$kit/"
           cp test-kit/*.bat test-kit/*.txt ../LICENSE ../NOTICE.md "$kit/"
           cp -r crates/app/tests/clips/two-keys "$kit/clips/"
+          mv target/kit-engines "$kit/engines"
           ls -la "$kit"
 
       # Without MPV_DIR, as on a tester's PC: everything must be in the folder.
@@ -96,6 +145,23 @@ jobs:
             'clips\two-keys\a.mpd'
           cat "$log"
           grep -q 'long test finished' "$log"
+
+      # CloudStream's own test extension shows that the bundled Java works.
+      - name: Check that the screen finds and plays a film
+        env:
+          MPV_DIR: ''
+          ZANGETSU_WALK: night of the living dead
+        run: |
+          data=$(cygpath "$LOCALAPPDATA")/com.spyou.zangetsu-rust
+          mkdir -p "$data/throwaway/sources"
+          cp ../old-app/packages/cs3_engine/engine/test-fixtures/SkyStreamTest.cs3 "$data/throwaway/sources/"
+          cd target/kit
+          timeout 180 ./zangetsu-rust.exe || true
+          cat "$data/logs/latest.log"
+          head -5 "$data/logs/frames.csv"
+          grep -q 'screen: 2 sources' "$data/logs/latest.log"
+          grep -q 'walk: playing' "$data/logs/latest.log"
+          grep -q ',Video,' "$data/logs/frames.csv"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

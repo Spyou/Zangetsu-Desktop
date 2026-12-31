@@ -1,7 +1,7 @@
 # Starts the Java engines and the Dart helper from Rust (task 8 in plan.md).
 # The CloudStream engine comes from the old-flutter-app branch. The Mihon
 # and Aniyomi engine is built once from extension-engine/ and used on all three.
-# No releases, no uploads and no secrets.
+# No releases and no secrets.
 name: Engine tests
 
 on:
@@ -15,6 +15,7 @@ on:
       - '.github/workflows/engine-tests.yml'
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -30,29 +31,26 @@ jobs:
     name: Extension engine
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    outputs:
-      key: ${{ steps.engine.outputs.cache-primary-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - id: engine
-        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
-        with:
-          path: extension-engine/build/miwayomi-all.jar
-          key: extension-engine-${{ hashFiles('extension-engine/**') }}
-          enableCrossOsArchive: true
-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: steps.engine.outputs.cache-hit != 'true'
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Build it from source
-        if: steps.engine.outputs.cache-hit != 'true'
         run: ./extension-engine/build.sh
+
+      # Only for the jobs below. Caches aren't saved on this branch.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension-engine
+          path: extension-engine/build/miwayomi-all.jar
+          if-no-files-found: error
+          retention-days: 1
 
   engines:
     name: ${{ matrix.name }}
@@ -94,12 +92,9 @@ jobs:
           sdk: '3.14.5'
 
       - name: Get the extension engine
-        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
-        with:
-          path: extension-engine/build/miwayomi-all.jar
-          key: ${{ needs.extension-engine.outputs.key }}
-          enableCrossOsArchive: true
-          fail-on-cache-miss: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name extension-engine --dir extension-engine/build
 
       - name: Build the Dart helper
         working-directory: dart-helper

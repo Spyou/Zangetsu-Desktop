@@ -295,6 +295,11 @@ ureq, getrandom and memory-stats
   License: MIT OR Apache-2.0
   Local requests to the extension engine, its secret key, and the memory log.
 
+rustls and webpki-roots
+  https://github.com/rustls/rustls, https://github.com/rustls/webpki-roots
+  License: Apache-2.0 OR ISC OR MIT, and CDLA-Permissive-2.0 for webpki-roots.
+  Secure downloads for the test screen.
+
 Dart source helper (dart-helper/)
   Bridge code from Spyou/Zangetsu-Source-Bridge, copied from the Flutter app.
   Notices: dart-helper/NOTICE.txt, dart-helper/LICENSES and dart-helper/CHANGES.md.
