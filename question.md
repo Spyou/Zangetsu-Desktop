@@ -10,7 +10,7 @@ This is the one that holds things up most: without it you would have to build mp
 ## 2. Do you have the source for the modified Miwayomi engine? (task 3)
 Your account uploaded the engine, and its notice mentions a "matching source archive". Look on your PC for a folder or zip with "miwayomi" in its name, from around 23 November 2026.
 - **Default:** plan on reusing the existing `miwayomi-all.jar`. It works from the Rust app. Task 3 stays unticked until you agree.
-- **Answer:** The dev made the engine and says we may change it. The source isn't in any release: `Zangetsu-engines.zip` holds only the finished `miwayomi-all.jar`. We're recovering it from that jar and the public Miwayomi 0.2.9.
+- **Answer:** The dev made the engine and says we may change it. The source isn't in any release: `Zangetsu-engines.zip` holds only the finished `miwayomi-all.jar`. We recovered it from that jar and the public Miwayomi 0.2.9. It is in `extension-engine/`.
 
 ## 3. Which real sources should we test with? (task 8)
 The plan needs one CloudStream, one Aniyomi, one Mihon and one Dart Mangayomi source, with one of them behind Cloudflare. Please name ones you use yourself. I don't want to pick sites for you.

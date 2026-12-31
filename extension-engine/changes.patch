@@ -1,0 +1,334 @@
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 49e1c92..ca5eee5 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -31,6 +31,7 @@ injekt = { module = "com.github.mihonapp:injekt", version.ref = "injekt" }
+ nanohttpd = { module = "org.nanohttpd:nanohttpd", version.ref = "nanohttpd" }
+ asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+ asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
++asm-analysis = { module = "org.ow2.asm:asm-analysis", version.ref = "asm" }
+ 
+ # Server
+ ktor-server-core = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }
+diff --git a/server/build.gradle.kts b/server/build.gradle.kts
+index 14394b1..5dcffed 100644
+--- a/server/build.gradle.kts
++++ b/server/build.gradle.kts
+@@ -30,6 +30,7 @@ dependencies {
+ 
+     implementation(libs.asm)
+     implementation(libs.asm.tree)
++    implementation(libs.asm.analysis)
+ 
+     implementation("de.femtopedia.dex2jar:dex-translator:2.4.38")
+     implementation("de.femtopedia.dex2jar:dex-tools:2.4.38")
+diff --git a/server/src/main/kotlin/miwayomi/Main.kt b/server/src/main/kotlin/miwayomi/Main.kt
+index 6405438..328c361 100644
+--- a/server/src/main/kotlin/miwayomi/Main.kt
++++ b/server/src/main/kotlin/miwayomi/Main.kt
+@@ -14,11 +14,14 @@ import miwayomi.di.ConfigHolder
+ import miwayomi.extension.ExtensionManager
+ import miwayomi.source.MangaSourceManager
+ import miwayomi.update.UpdateManager
++import miwayomi.zangetsu.registerZangetsuBridge
+ import uy.kohesive.injekt.Injekt
+ import uy.kohesive.injekt.api.get
+ import java.awt.Desktop
+ import java.net.URI
+ import java.util.concurrent.CountDownLatch
++import kotlin.concurrent.thread
++import kotlin.system.exitProcess
+ 
+ fun buildServer(config: ServerConfig): EmbeddedServer<*, *> {
+     CompatRuntime.setup(config.dataDir)
+@@ -27,9 +30,14 @@ fun buildServer(config: ServerConfig): EmbeddedServer<*, *> {
+     ConfigHolder.config = config
+     Injekt.importModule(AppModule)
+ 
+-    UpdateManager.configure(config.dataDir)
+-    UpdateManager.applyPendingUpdate(config.dataDir)
+-    UpdateManager.start()
++    // Started by Zangetsu: no self-updates, no web UI, only the two bridge addresses.
++    val zangetsu = System.getenv("ZANGETSU_TOKEN") != null
++
++    if (!zangetsu) {
++        UpdateManager.configure(config.dataDir)
++        UpdateManager.applyPendingUpdate(config.dataDir)
++        UpdateManager.start()
++    }
+ 
+     if (config.flareSolverrUrl != null) {
+         println("[miwayomi] FlareSolverr enabled at ${config.flareSolverrUrl}")
+@@ -40,11 +48,13 @@ fun buildServer(config: ServerConfig): EmbeddedServer<*, *> {
+     println("[miwayomi] $loaded extension(s) loaded")
+     syncExtensionRegistry(extensionManager)
+ 
+-    Injekt.get<MangaSourceManager>().register(DemoSource())
+-    Injekt.get<MangaSourceManager>().register(MockCfSource())
++    if (!zangetsu) {
++        Injekt.get<MangaSourceManager>().register(DemoSource())
++        Injekt.get<MangaSourceManager>().register(MockCfSource())
++    }
+ 
+     val srv = embeddedServer(Netty, port = config.port, host = config.host) {
+-        registerApi()
++        if (zangetsu) registerZangetsuBridge() else registerApi()
+     }
+     UpdateManager.attachServer(srv)
+     return srv
+@@ -61,7 +71,16 @@ fun openBrowser(port: Int) {
+     }
+ }
+ 
++/** Stops the engine once the app that started it is gone, however it ended. */
++private fun watchParent(pid: Long) {
++    thread(isDaemon = true, name = "zangetsu-parent-watch") {
++        while (ProcessHandle.of(pid).map { it.isAlive }.orElse(false)) Thread.sleep(1000)
++        exitProcess(0)
++    }
++}
++
+ fun main(args: Array<String>) {
++    System.getenv("ZANGETSU_PARENT_PID")?.toLongOrNull()?.let(::watchParent)
+     UpdateManager.setLaunchArgs(args)
+     val config = parseArgs(args)
+     val server = buildServer(config)
+diff --git a/server/src/main/kotlin/miwayomi/di/AppModule.kt b/server/src/main/kotlin/miwayomi/di/AppModule.kt
+index 1171f58..a36b3f7 100644
+--- a/server/src/main/kotlin/miwayomi/di/AppModule.kt
++++ b/server/src/main/kotlin/miwayomi/di/AppModule.kt
+@@ -4,6 +4,7 @@ import android.app.Application
+ import eu.kanade.tachiyomi.network.NetworkHelper
+ import eu.kanade.tachiyomi.network.NetworkPreferences
+ import kotlinx.serialization.json.Json
++import kotlinx.serialization.protobuf.ProtoBuf
+ import miwayomi.extension.ExtensionManager
+ import miwayomi.source.AnimeSourceManager
+ import miwayomi.source.MangaSourceManager
+@@ -28,6 +29,8 @@ object AppModule : InjektModule {
+                 explicitNulls = false
+             }
+         }
++        // Newer extensions ask for it, as they do in Mihon.
++        addSingletonFactory<ProtoBuf> { ProtoBuf }
+         addSingletonFactory { ExtensionManager(get(), get()) }
+         addSingletonFactory { MangaSourceManager() }
+         addSingletonFactory { AnimeSourceManager() }
+diff --git a/server/src/main/kotlin/miwayomi/extension/ExtensionManager.kt b/server/src/main/kotlin/miwayomi/extension/ExtensionManager.kt
+index 44faf60..59f9361 100644
+--- a/server/src/main/kotlin/miwayomi/extension/ExtensionManager.kt
++++ b/server/src/main/kotlin/miwayomi/extension/ExtensionManager.kt
+@@ -159,6 +159,9 @@ class ExtensionManager(
+         val meta = PackageTools.parseMeta(apk)
+             ?: throw IllegalStateException("Could not read manifest of $apk")
+ 
++        // An update replaces the old version, whose open files would block that.
++        unload(meta.pkgName)
++
+         val jar = File(apk.parentFile, apk.nameWithoutExtension + ".jar")
+         if (!jar.exists() || jar.lastModified() < apk.lastModified()) {
+             println("[miwayomi] converting ${apk.name} (dex -> jar)...")
+@@ -257,7 +260,8 @@ class ExtensionManager(
+         return LoadedExtension(meta, apk, jar, classLoader, manga, anime, registered)
+     }
+ 
+-    fun uninstall(pkg: String): LoadedExtension? {
++    /** Takes an extension out of use and closes its files, without deleting them. */
++    fun unload(pkg: String): LoadedExtension? {
+         val ext = extensions.remove(pkg) ?: return null
+         runCatching {
+             for (s in ext.sources) {
+@@ -274,6 +278,11 @@ class ExtensionManager(
+             }
+         }
+         runCatching { ext.classLoader.close() }
++        return ext
++    }
++
++    fun uninstall(pkg: String): LoadedExtension? {
++        val ext = unload(pkg) ?: return null
+         runCatching { ext.apk.delete() }
+         runCatching { ext.jar.delete() }
+         println("[miwayomi] Extension uninstalled: ${ext.meta.name} (${ext.meta.pkgName})")
+diff --git a/server/src/main/kotlin/miwayomi/extension/JarFixer.kt b/server/src/main/kotlin/miwayomi/extension/JarFixer.kt
+index 7be3a48..5bd3eba 100644
+--- a/server/src/main/kotlin/miwayomi/extension/JarFixer.kt
++++ b/server/src/main/kotlin/miwayomi/extension/JarFixer.kt
+@@ -4,18 +4,25 @@ import org.objectweb.asm.ClassReader
+ import org.objectweb.asm.ClassWriter
+ import org.objectweb.asm.Opcodes
+ import org.objectweb.asm.Type
++import org.objectweb.asm.tree.AbstractInsnNode
+ import org.objectweb.asm.tree.ClassNode
+ import org.objectweb.asm.tree.FieldInsnNode
+ import org.objectweb.asm.tree.FrameNode
+ import org.objectweb.asm.tree.InsnList
+ import org.objectweb.asm.tree.InsnNode
++import org.objectweb.asm.tree.JumpInsnNode
+ import org.objectweb.asm.tree.LabelNode
+ import org.objectweb.asm.tree.LdcInsnNode
+ import org.objectweb.asm.tree.LineNumberNode
++import org.objectweb.asm.tree.LookupSwitchInsnNode
+ import org.objectweb.asm.tree.MethodInsnNode
+ import org.objectweb.asm.tree.MethodNode
++import org.objectweb.asm.tree.TableSwitchInsnNode
+ import org.objectweb.asm.tree.TypeInsnNode
+ import org.objectweb.asm.tree.VarInsnNode
++import org.objectweb.asm.tree.analysis.Analyzer
++import org.objectweb.asm.tree.analysis.SourceInterpreter
++import org.objectweb.asm.tree.analysis.SourceValue
+ import java.io.File
+ import java.io.FileOutputStream
+ import java.util.jar.JarEntry
+@@ -144,7 +151,19 @@ object JarFixer {
+                     jos.write("fixed\n".toByteArray())
+                     jos.closeEntry()
+                     classes.forEach { (name, cn) ->
+-                        val bytes = if (!dirty.contains(name)) {
++                        // Java 7 and later refuse a class whose branches have no frames,
++                        // and dex2jar leaves them out of some classes.
++                        val missingFrames = cn.version >= Opcodes.V1_7 && cn.methods.any { method ->
++                            (
++                                method.tryCatchBlocks.isNotEmpty() ||
++                                    method.instructions.any {
++                                        it is JumpInsnNode || it is TableSwitchInsnNode || it is LookupSwitchInsnNode
++                                    }
++                                ) && method.instructions.none { it is FrameNode }
++                        }
++                        val bytes = if (missingFrames) {
++                            FrameWriter(classes, appLoader).also { cn.accept(it) }.toByteArray()
++                        } else if (!dirty.contains(name)) {
+                             // Unchanged class: keep the original bytes untouched.
+                             originalBytes[name]
+                         } else {
+@@ -192,39 +211,70 @@ object JarFixer {
+         }
+     }
+ 
++    /**
++     * Works out missing frames without loading the extension's classes, which
++     * the normal [ClassWriter] would do and which fails for broken ones.
++     */
++    private class FrameWriter(
++        private val classes: Map<String, ClassNode>,
++        private val appLoader: ClassLoader,
++    ) : ClassWriter(COMPUTE_FRAMES or COMPUTE_MAXS) {
++
++        /** The superclass first, then the interfaces. */
++        private fun parents(type: String): List<String> {
++            classes["$type.class"]?.let { return listOfNotNull(it.superName) + it.interfaces }
++            return try {
++                val cls = Class.forName(type.replace('/', '.'), false, appLoader)
++                listOfNotNull(cls.superclass?.name?.replace('.', '/')) +
++                    cls.interfaces.map { it.name.replace('.', '/') }
++            } catch (_: Throwable) {
++                listOf("java/lang/Object")
++            }
++        }
++
++        private fun assignable(target: String, from: String, seen: MutableSet<String> = HashSet()): Boolean {
++            if (target == from || target == "java/lang/Object") return true
++            if (!seen.add(from)) return false
++            return parents(from).any { assignable(target, it, seen) }
++        }
++
++        override fun getCommonSuperClass(a: String, b: String): String {
++            if (assignable(a, b)) return a
++            if (assignable(b, a)) return b
++            var ancestor = a
++            val seen = HashSet<String>()
++            while (seen.add(ancestor)) {
++                ancestor = parents(ancestor).firstOrNull() ?: return "java/lang/Object"
++                if (assignable(ancestor, b)) return ancestor
++            }
++            return "java/lang/Object"
++        }
++    }
++
+     private fun fixWrongInitOwner(cn: ClassNode, needInit: MutableSet<Pair<String, String>>, classes: Map<String, ClassNode>) {
+         cn.methods.forEach { m ->
+-            val insns = m.instructions
+-            val pending = java.util.ArrayDeque<TypeInsnNode>()
+-            var pendingDup: TypeInsnNode? = null
+-            var i = 0
+-            while (i < insns.size()) {
+-                val n = insns[i]
+-                when {
+-                    n is TypeInsnNode && n.opcode == Opcodes.NEW -> pendingDup = n
+-                    n is InsnNode && n.opcode == Opcodes.DUP && pendingDup != null -> {
+-                        pending.push(pendingDup)
+-                        pendingDup = null
+-                    }
+-                    n is MethodInsnNode && n.opcode == Opcodes.INVOKESPECIAL && n.name == "<init>" -> {
+-                        if (!pending.isEmpty()) {
+-                            val newInsn = pending.pop()
+-                            val t = newInsn.desc
+-                            if (n.owner != t) {
+-                                // The receiver of an `invokespecial <init>` that follows a
+-                                // `new T; dup` is an object of type T, so T must own the
+-                                // <init> (the JVM verifier enforces this). dex2jar sometimes
+-                                // rewrites the owner to an unrelated class (e.g. ArrayList ->
+-                                // Filter.Select, Pair -> Filter subclass); the constructed
+-                                // type is always the correct owner.
+-                                n.owner = t
+-                                needInit.add(t to n.desc)
+-                            }
+-                        }
+-                    }
+-                    else -> {}
++            if (m.instructions.size() == 0) return@forEach
++            // Follow each object from its `new` to its constructor call. Counting
++            // `new; dup` pairs isn't enough: branches and other instructions between
++            // them would pair a call with the wrong `new`.
++            val interpreter = object : SourceInterpreter(Opcodes.ASM9) {
++                // Keep the `new` as the origin through `dup`, loads and stores.
++                override fun copyOperation(insn: AbstractInsnNode, value: SourceValue): SourceValue = value
++            }
++            val frames = Analyzer(interpreter).analyzeAndComputeMaxs(cn.name, m)
++            for (i in 0 until m.instructions.size()) {
++                val call = m.instructions[i] as? MethodInsnNode ?: continue
++                if (call.opcode != Opcodes.INVOKESPECIAL || call.name != "<init>") continue
++                val frame = frames[i] ?: continue
++                val receiver = frame.getStack(frame.stackSize - Type.getArgumentTypes(call.desc).size - 1)
++                val origins = receiver.insns.filterIsInstance<TypeInsnNode>().filter { it.opcode == Opcodes.NEW }
++                val types = origins.map { it.desc }.distinct()
++                if (types.size == 1 && call.owner != types[0]) {
++                    // The JVM verifier wants the constructed type as the owner. dex2jar
++                    // sometimes names an unrelated class instead.
++                    call.owner = types[0]
++                    needInit.add(types[0] to call.desc)
+                 }
+-                i++
+             }
+         }
+     }
+diff --git a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt
+index 948b7c4..ea6996e 100644
+--- a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt
++++ b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt
+@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.source
+ import eu.kanade.tachiyomi.source.model.Page
+ import eu.kanade.tachiyomi.source.model.SChapter
+ import eu.kanade.tachiyomi.source.model.SManga
++import eu.kanade.tachiyomi.source.model.SMangaUpdate
+ import eu.kanade.tachiyomi.util.awaitSingle
+ import rx.Observable
+ 
+@@ -15,6 +16,17 @@ interface MangaSource {
+     val lang: String
+         get() = ""
+ 
++    /** Newer extensions fetch the details and the chapters in one go. */
++    suspend fun getMangaUpdate(
++        manga: SManga,
++        chapters: List<SChapter>,
++        fetchDetails: Boolean,
++        fetchChapters: Boolean,
++    ): SMangaUpdate = SMangaUpdate(
++        if (fetchDetails) getMangaDetails(manga) else manga,
++        if (fetchChapters) getChapterList(manga) else chapters,
++    )
++
+     @Suppress("DEPRECATION")
+     suspend fun getMangaDetails(manga: SManga): SManga {
+         return fetchMangaDetails(manga).awaitSingle()

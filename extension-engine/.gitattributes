@@ -1,0 +1,2 @@
+# The patch only fits files with Unix line endings, on every system.
+* text eol=lf

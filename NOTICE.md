@@ -219,11 +219,12 @@ Eclipse Temurin (Java runtime)
 
 Miwayomi (modified)
   https://github.com/miwayomi/miwayomi
-  License: Apache-2.0 (extension-engine/MIWAYOMI-LICENSE.txt).
-  The Windows extension engine (extension-engine/miwayomi-all.jar) is based on
+  License: Apache-2.0 (extension-engine/LICENSE).
+  The extension engine (miwayomi-all.jar) is built from extension-engine/, based on
   Miwayomi, modified for Zangetsu: authenticated loopback API, native protocol
   adapters, extension compatibility, source preferences and lifecycle
-  management. See extension-engine/NOTICE.txt.
+  management. See extension-engine/README.md for every change and
+  extension-engine/NOTICE-ANIYOMI.md.
 
 mpv / libmpv
   https://mpv.io (source: https://github.com/mpv-player/mpv)

@@ -6,6 +6,8 @@ GPUI. It is in early development and has no release yet.
 - [`plan.md`](plan.md): the tasks and rules
 - [`feature-list.md`](feature-list.md): every feature the app must have
 - [`rust/`](rust): the code
+- [`extension-engine/`](extension-engine): the Java engine for Mihon and Aniyomi extensions
+- [`dart-helper/`](dart-helper): the program that runs Dart sources
 
 The current Flutter app is on the
 [`old-flutter-app`](https://github.com/Spyou/Zangetsu-Desktop/tree/old-flutter-app) branch.

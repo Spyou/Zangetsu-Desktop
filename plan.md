@@ -61,7 +61,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - *Test: Spyou approves the list.*
 - [ ] **2. Test PCs.** One Windows PC with Intel or AMD graphics, and one with 8 GB RAM if possible. Also a real Mac (Apple chip, plus Intel if we support it) and a real Linux PC (Wayland and X11). Virtual machines aren't enough for video. *Test: every machine has a named tester, and Flutter's startup time, memory and dropped frames are written down on Windows.*
   - Windows with Intel graphics: done, see [Flutter numbers](#flutter-numbers-on-windows). Still to come: the 8 GB Windows PC, the Mac, the Linux PC, and a named tester for each.
-- [ ] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`). It isn't in the two public repos. The existing file already starts on an Apple chip Mac with Java 21, so this doesn't block Mac. We need the source to fix bugs. Found so far: the engine is the public [Miwayomi](https://github.com/miwayomi/miwayomi) at `a3a776e` with 24 classes added and 25 changed, all by the dev, and the public version builds. Next: recover those classes as source. *Test: it builds, or we agree to reuse the existing file.*
+- [x] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`), so that we can fix bugs. The dev made it, but the source wasn't in any repo or release. It is now recovered in [`extension-engine/`](extension-engine): the public [Miwayomi](https://github.com/miwayomi/miwayomi) at `a3a776e` plus our changes. *Test: it builds, or we agree to reuse the existing file.* It builds, and the old and new file gave the same answers to the same 50 or so calls, apart from the `ProtoBuf` fix.
 
 ## Phase 1: Prove it
 - [x] **4. Branch and empty app.** Done on 31 Dec 2026: [all three builds passed](https://github.com/Spyou/Zangetsu-Desktop/actions/runs/52962815608). The window has been opened on Linux and on GitHub's Windows machine, not yet on a Mac. Bring in this `plan.md` and `feature-list.md`, open a GPUI window, and set up automatic builds for Windows, Linux and Mac. *Test: all three builds pass and `main` is unchanged.*
@@ -88,8 +88,9 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - *Test on Windows, Mac and Linux: one CloudStream, Aniyomi, Mihon and Dart Mangayomi source each go from search to a playable link or pages, including one Cloudflare site.*
   - **So far:** `rust/crates/engines` starts all three engines and `dart-helper` is the Dart program (17 MB, no Flutter). CloudStream's own test extension goes from its home page to a link, a made-up Dart source goes from search to a link, and the Aniyomi and Mihon engine starts and answers. All of this passes on Windows, Mac and Linux. A stuck Dart source is ended alone, and a Cloudflare page is reported so that the app can open its window.
   - Real websites, tried by hand on Linux: CloudStream and a Dart source both find a film on the Internet Archive and its link.
-  - The Mihon source Pepper&Carrot loads but fails: our engine lacks `ProtoBuf`, which new extensions ask for. Fix it once task 3 has the source.
-  - **Still to test:** a working Aniyomi and Mihon source, one Cloudflare site, and all of it on all three systems.
+  - The Mihon source Pepper&Carrot goes from its list to its pages and a picture, tried by hand on Linux. It needed the `ProtoBuf` fix in our engine.
+  - The Aniyomi source Newgrounds loads, but its site refuses our test server (403).
+  - **Still to test:** a working Aniyomi source, one Cloudflare site, and all of it on all three systems.
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
 
 ## Phase 2: First beta (Windows, Mac and Linux)
