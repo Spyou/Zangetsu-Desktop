@@ -250,11 +250,28 @@ branch and is not on this one.
 GPUI (Zed Industries), modified fork by mengdehong
   https://github.com/mengdehong/gpui
   Original: https://github.com/zed-industries/gpui
-  License: Apache-2.0 (LICENSE-Apache-2.0.txt).
+  License: Apache-2.0 (rust/vendor/gpui/LICENSE-APACHE).
   Copyright 2022 - 2025 Zed Industries, Inc.
-  Draws the Rust app's window and screens. Pinned at commit
-  18afa42672223319508ddae84655fbf24c0caefb and fetched by Cargo; its code is
-  not copied into this repository.
+  Draws the Rust app's window and screens. Copied into rust/vendor/gpui from
+  commit 18afa42672223319508ddae84655fbf24c0caefb. gpui_video_frame inside it is
+  MIT. Its IBM Plex Sans and Lilex fonts are under the SIL Open Font License 1.1
+  (license files beside the fonts).
+
+GiliGili video player (wenmou)
+  https://github.com/mengdehong/GiliGili
+  License: MIT (rust/vendor/giligili/LICENSE). Copyright (c) 2026 wenmou.
+  The Rust app's video player and mpv build scripts. Copied into
+  rust/vendor/giligili from commit 51b59190cde1d45306377149823f0b5df2554298.
+  Our changes are listed in rust/vendor/README.md.
+  It includes:
+    libmpv2-sys, LGPL-2.1 (vendor/libmpv2-sys/LICENSE)
+    Anime4K, ArtCNN and other shaders, MIT (shared/media-mpv/shaders/LICENSE)
+    FidelityFX CAS and FSR (AMD), MIT (LICENSE.CAS, fsr/LICENSE.AMD)
+    FSRCNNX, LGPL-3.0 (shared/media-mpv/shaders/fsrcnnx)
+
+libxml2
+  https://gitlab.gnome.org/GNOME/libxml2
+  License: MIT. Built into our mpv library so that it can read DASH videos.
 
 dirs
   https://crates.io/crates/dirs
