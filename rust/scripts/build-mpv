@@ -7,7 +7,27 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 work="$root/target/mpv-build"
 rm -rf "$work"
 mkdir -p "$work"
+# Without this, `git apply` finds our own repository above the build folder and
+# silently skips every patch for mpv.
+export GIT_CEILING_DIRECTORIES="$work/work"
 (cd "$work" && bash "$root/vendor/giligili/scripts/desktop/build-libmpv")
+
+# Make sure the patches that let mpv draw on the graphics card are really in.
+case $(uname -s) in
+    Linux) symbols=$(nm -D --defined-only "$work/build/libmpv.so.2"); wanted=(mpv_giligili_vulkan_abi_v1) ;;
+    Darwin)
+        symbols=$(nm -gU "$work/build/libmpv.2.dylib")
+        wanted=(mpv_giligili_render_corevideo_v3 mpv_giligili_interpolate_v1)
+        ;;
+    *) symbols=; wanted=() ;;
+esac
+for symbol in ${wanted[@]+"${wanted[@]}"}; do
+    if ! grep -q "$symbol" <<< "$symbols"; then
+        echo "mpv was built without its patch: $symbol is missing" >&2
+        exit 1
+    fi
+done
+
 rm -rf "$root/target/mpv"
 mv "$work/build" "$root/target/mpv"
 rm -rf "$work"

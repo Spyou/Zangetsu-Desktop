@@ -1,5 +1,4 @@
-# Builds our mpv and plays small DASH and ClearKey clips with it (task 5 in plan.md).
-# Mac is added in task 6: mpv's Mac code doesn't compile on the runner yet.
+# Builds our mpv and plays small DASH and ClearKey clips with it (tasks 5 and 6 in plan.md).
 # No releases, no uploads and no secrets.
 name: Video tests
 
@@ -36,6 +35,8 @@ jobs:
             runner: windows-2025
           - name: Linux
             runner: ubuntu-24.04
+          - name: Mac
+            runner: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,6 +73,10 @@ jobs:
             libvdpau-dev libvulkan-dev libxpresent-dev libxrandr-dev libxss-dev libzimg-dev \
             nasm ninja-build patchelf zlib1g-dev
 
+      - name: Install mpv build tools (Mac)
+        if: runner.os == 'macOS' && steps.mpv.outputs.cache-hit != 'true'
+        run: brew install autoconf automake libtool pkgconf ninja
+
       - name: Install mpv build tools (Windows)
         if: runner.os == 'Windows' && steps.mpv.outputs.cache-hit != 'true'
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
@@ -84,7 +89,7 @@ jobs:
             lcms2:p zimg:p libiconv:p zlib:p shaderc:p spirv-cross:p nasm:p
 
       - name: Build mpv
-        if: runner.os == 'Linux' && steps.mpv.outputs.cache-hit != 'true'
+        if: runner.os != 'Windows' && steps.mpv.outputs.cache-hit != 'true'
         run: scripts/build-mpv
 
       - name: Build mpv (Windows)
