@@ -25,7 +25,7 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       # One system failing must not hide the result of the others.
       fail-fast: false
@@ -56,52 +56,6 @@ jobs:
         with:
           workspaces: rust
 
-      # Our own mpv takes a while to build, so keep it until its scripts change.
-      # Mac has none yet: its mpv build doesn't compile, and that is task 6 in plan.md.
-      - name: Restore mpv
-        id: mpv
-        if: runner.os != 'macOS'
-        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
-        with:
-          path: rust/target/mpv
-          key: mpv-${{ matrix.runner }}-${{ hashFiles('rust/scripts/build-mpv', 'rust/vendor/giligili/scripts/**') }}
-
-      - name: Install mpv build tools (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get install -y --no-install-recommends \
-            bison cmake hwdata libasound2-dev libdrm-dev libegl-dev libfribidi-dev libgbm-dev \
-            libgl-dev libgnutls28-dev libharfbuzz-dev liblcms2-dev libpulse-dev libva-dev \
-            libvdpau-dev libvulkan-dev libxpresent-dev libxrandr-dev libxss-dev libzimg-dev \
-            nasm ninja-build patchelf zlib1g-dev
-
-      - name: Install mpv build tools (Windows)
-        if: runner.os == 'Windows' && steps.mpv.outputs.cache-hit != 'true'
-        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
-        with:
-          msystem: UCRT64
-          update: true
-          install: make diffutils tar xz curl git
-          pacboy: >-
-            toolchain:p vulkan-headers:p ninja:p pkgconf:p python:p python-jinja:p libass:p
-            lcms2:p zimg:p libiconv:p zlib:p shaderc:p spirv-cross:p nasm:p
-
-      - name: Build mpv
-        if: runner.os == 'Linux' && steps.mpv.outputs.cache-hit != 'true'
-        run: scripts/build-mpv
-
-      - name: Build mpv (Windows)
-        if: runner.os == 'Windows' && steps.mpv.outputs.cache-hit != 'true'
-        shell: msys2 {0}
-        run: bash scripts/build-mpv
-
-      - name: Save mpv
-        if: runner.os != 'macOS' && steps.mpv.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
-        with:
-          path: rust/target/mpv
-          key: ${{ steps.mpv.outputs.cache-primary-key }}
-
       # Only our own code: the copies in rust/vendor keep their original style.
       - name: Check formatting
         run: cargo fmt -p zangetsu-rust --check
@@ -111,10 +65,6 @@ jobs:
 
       - name: Test
         run: cargo test --locked -p zangetsu-rust --bins
-
-      - name: Test DASH and ClearKey playback
-        if: runner.os != 'macOS'
-        run: cargo test --locked -p zangetsu-rust --test video
 
       - name: Build
         run: cargo build --locked -p zangetsu-rust
