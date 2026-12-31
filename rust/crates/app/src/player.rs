@@ -6,8 +6,8 @@ use std::{
 };
 
 use gpui::{
-    Context, FocusHandle, IntoElement, KeyDownEvent, ObjectFit, Render, RenderImage, Styled,
-    Subscription, Task, Window, div, img, prelude::*, px, rgb,
+    ActivityGuard, Context, FocusHandle, IntoElement, KeyDownEvent, ObjectFit, Render, RenderImage,
+    Styled, Subscription, Task, Window, div, img, prelude::*, px, rgb,
 };
 use media_core::playback::{
     Buffer, DisplayTiming, HdrOutput, Mode, OutputOptions, Phase, PictureFit, Start, Status,
@@ -37,6 +37,10 @@ pub struct PlayerView {
     revision: u64,
     super_resolution: SuperResolution,
     frames: u64,
+    started: Instant,
+    repeat_for: Option<Duration>,
+    /// Keeps the screen on while a video is open.
+    _awake: Task<Option<ActivityGuard>>,
     logged: Instant,
     focus: FocusHandle,
     _backend: MpvBackend,
@@ -46,6 +50,9 @@ pub struct PlayerView {
 
 impl PlayerView {
     pub fn new(open: Open, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let repeat_for = open.repeat_for;
+        let awake = window.prevent_display_sleep("Playing a video", cx);
+        let awake = cx.spawn(async move |_, _| awake.await.ok());
         let backend = MpvBackend::default();
         let options = Options {
             window_id: window.window_handle().window_id().as_u64(),
@@ -122,6 +129,9 @@ impl PlayerView {
             revision: 0,
             super_resolution: SuperResolution::Off,
             frames: 0,
+            started: Instant::now(),
+            repeat_for,
+            _awake: awake,
             logged: Instant::now(),
             focus,
             _backend: backend,
@@ -149,6 +159,9 @@ impl PlayerView {
     fn set_status(&mut self, status: Status, cx: &mut Context<Self>) {
         if status.phase != self.status.phase {
             eprintln!("video: {}", phase_name(&status.phase));
+            if status.phase == Phase::Ended {
+                self.on_end(cx);
+            }
         }
         self.status = status;
         self.log_progress();
@@ -221,6 +234,23 @@ impl PlayerView {
                 .and_then(|info| info.video.as_ref()?.hardware_decoder_mode.clone())
                 .unwrap_or_else(|| "unknown".into()),
         );
+    }
+
+    fn on_end(&mut self, cx: &mut Context<Self>) {
+        let Some(length) = self.repeat_for else {
+            return;
+        };
+        let played = self.started.elapsed();
+        eprintln!("video: {} minutes done", played.as_secs() / 60);
+        if played >= length {
+            eprintln!("video: long test finished");
+            cx.quit();
+            return;
+        }
+        self.revision += 1;
+        self.send(Command::Replay {
+            revision: self.revision,
+        });
     }
 
     fn seek(&mut self, seconds: f64) {

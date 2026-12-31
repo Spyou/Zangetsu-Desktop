@@ -12,12 +12,15 @@ Usage: zangetsu-rust [options] [file or link]
   --key KID:KEY          ClearKey pair, as hex or base64url. Repeat for more keys.
   --header 'Name: value' Extra request header. Repeat for more.
   --referer LINK         Referer for the request.
+  --minutes MINUTES      Play the video again and again for this long, then quit.
 
   --poster-test [SECONDS]  Scroll through 1,000 posters, print the speed, and quit.";
 
 pub struct Open {
     pub title: String,
     pub source: Source,
+    /// For long tests: start over at the end until this much time has passed.
+    pub repeat_for: Option<Duration>,
 }
 
 pub enum Request {
@@ -34,6 +37,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Request, String> 
     };
     let mut referer = String::new();
     let mut target = None;
+    let mut repeat_for = None;
     while let Some(arg) = args.next() {
         let mut value = || args.next().ok_or(format!("{arg} needs a value"));
         match arg.as_str() {
@@ -53,6 +57,12 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Request, String> 
                     .push((name.trim().into(), value.trim().into()));
             }
             "--referer" => referer = value()?,
+            "--minutes" => {
+                let minutes: u64 = value()?
+                    .parse()
+                    .map_err(|_| "--minutes needs a whole number")?;
+                repeat_for = Some(Duration::from_secs(minutes * 60));
+            }
             "--poster-test" => {
                 let seconds = args.next().map_or(Ok(30), |seconds| seconds.parse());
                 let seconds = seconds.map_err(|_| "--poster-test needs whole seconds")?;
@@ -67,6 +77,7 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Request, String> 
         Request::Video(Box::new(Open {
             title: target.clone(),
             source: source(target, referer, stream),
+            repeat_for,
         }))
     }))
 }

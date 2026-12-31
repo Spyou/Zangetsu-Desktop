@@ -6251,7 +6251,10 @@ dependencies = [
  "media-mpv-desktop",
  "media-output",
  "memory-stats",
+ "rustix",
  "smallvec",
+ "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

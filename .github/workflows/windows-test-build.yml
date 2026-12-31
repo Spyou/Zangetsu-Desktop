@@ -1,0 +1,105 @@
+# Makes a Windows test build that testers download from the run's page.
+# It isn't a release. GitHub deletes it after 14 days. No secrets.
+name: Windows test build
+
+on:
+  push:
+    branches: [zangetsu-rust]
+    paths:
+      - 'rust/**'
+      - '!rust/crates/engines/**'
+      - '.github/workflows/windows-test-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: rust
+
+env:
+  # The PC then doesn't need Microsoft's C++ runtime installed.
+  RUSTFLAGS: -C target-feature=+crt-static
+  ZANGETSU_COMMIT: ${{ github.sha }}
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup toolchain install --no-self-update
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+
+      # The video tests build it when its scripts change. See video-tests.yml.
+      - name: Restore mpv
+        id: mpv
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: rust/target/mpv
+          key: mpv-windows-2025-${{ hashFiles('rust/scripts/build-mpv', 'rust/vendor/giligili/scripts/**') }}
+
+      - name: Install mpv build tools
+        if: steps.mpv.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          update: true
+          install: make diffutils tar xz curl git
+          pacboy: >-
+            toolchain:p vulkan-headers:p ninja:p pkgconf:p python:p python-jinja:p libass:p
+            lcms2:p zimg:p libiconv:p zlib:p shaderc:p spirv-cross:p nasm:p
+
+      - name: Build mpv
+        if: steps.mpv.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: bash scripts/build-mpv
+
+      - name: Build the app
+        run: cargo build --release --locked -p zangetsu-rust
+
+      - name: Put the test build together
+        run: |
+          kit=target/kit
+          rm -rf "$kit"
+          mkdir -p "$kit/clips"
+          cp target/release/zangetsu-rust.exe target/mpv/* "$kit/"
+          cp test-kit/*.bat test-kit/*.txt ../LICENSE ../NOTICE.md "$kit/"
+          cp -r crates/app/tests/clips/two-keys "$kit/clips/"
+          ls -la "$kit"
+
+      # Without MPV_DIR, as on a tester's PC: everything must be in the folder.
+      - name: Check that it opens, plays and writes its log
+        env:
+          MPV_DIR: ''
+        run: |
+          log=$(cygpath "$LOCALAPPDATA")/com.spyou.zangetsu-rust/logs/latest.log
+          cd target/kit
+          timeout 180 ./zangetsu-rust.exe --poster-test 5
+          cat "$log"
+          grep -q 'missed' "$log"
+          timeout 120 ./zangetsu-rust.exe --minutes 0 \
+            --key 00112233445566778899aabbccddeeff:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+            --key ffeeddccbbaa99887766554433221100:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+            'clips\two-keys\a.mpd'
+          cat "$log"
+          grep -q 'long test finished' "$log"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zangetsu-rust-windows-test
+          path: rust/target/kit
+          if-no-files-found: error
+          retention-days: 14

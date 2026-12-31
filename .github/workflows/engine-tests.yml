@@ -111,4 +111,4 @@ jobs:
           export CLOUDSTREAM_TEST_PLUGIN="$root/old-app/packages/cs3_engine/engine/test-fixtures/SkyStreamTest.cs3"
           export EXTENSION_ENGINE="$root/engine/miwayomi-all.jar"
           export DART_HELPER="$root/dart-helper/build/zangetsu_dart_sources.exe"
-          cargo test --locked -p engines -- --include-ignored --nocapture
+          cargo test --locked -p engines --lib --test engines -- --include-ignored --nocapture

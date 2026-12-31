@@ -1,0 +1,39 @@
+Zangetsu Rust: test build for Windows
+=====================================
+
+This is not the app yet. It only tests video and speed. It has its own folder
+and doesn't touch your normal Zangetsu app.
+
+Extract the whole zip first. Windows may warn that the app is unknown: choose
+"More info", then "Run anyway".
+
+What to do
+  1 Speed test         Scrolls through 1,000 posters for a minute, then closes.
+                       Run it twice. The first time it makes the test pictures,
+                       which can take a minute without showing a window.
+  2 ClearKey test      Plays a small encrypted test clip.
+  Play your own video  Drag a video file onto zangetsu-rust.exe.
+  3 The 2 hour test    Drag a video onto file 3. It repeats for 2 hours, then
+                       closes.
+  4 Open the logs      Send latest.log after each test. The next start moves it
+                       to previous.log, and the one before that is lost.
+
+Keys while a video plays
+  Space        pause
+  Left, Right  10 seconds back or forward
+  F            fullscreen, Esc to leave
+  A            Anime4K: fast, quality, off
+
+Please check
+  - a 4K video is smooth
+  - styled subtitles look right
+  - Anime4K changes a small video in a big window
+  - resizing and fullscreen work while playing
+  - it still plays after the PC slept and woke up
+
+The logs hold your graphics card's name, memory, dropped frames and errors.
+They don't hold the names or links of your videos, unless an error message
+from the player repeats one.
+
+License: GPL-3.0 with additional terms, see LICENSE and NOTICE.md. The source
+is at https://github.com/Spyou/Zangetsu-Desktop on the branch zangetsu-rust.

@@ -17,9 +17,16 @@ media-output.workspace = true
 memory-stats.workspace = true
 smallvec.workspace = true
 
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true, features = ["stdio"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Console"] }
+
 [dev-dependencies]
 async-io = "2"
 futures-lite = "2"
+tempfile.workspace = true
 
 [lints]
 workspace = true

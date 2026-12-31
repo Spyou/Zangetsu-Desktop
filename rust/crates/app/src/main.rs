@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod identity;
+mod log_file;
 mod open;
 mod player;
 mod poster_test;
@@ -56,6 +57,19 @@ fn open_main_window(
     };
 
     let opening = cx.open_window(options, move |window, cx| {
+        if let Some(gpu) = window.gpu_specs() {
+            eprintln!(
+                "graphics: {}, {} {}{}",
+                gpu.device_name,
+                gpu.driver_name,
+                gpu.driver_info,
+                if gpu.is_software_emulated {
+                    ", without a graphics card"
+                } else {
+                    ""
+                }
+            );
+        }
         let content = match request {
             Request::Nothing => None,
             Request::Video(open) => Some(
@@ -96,6 +110,21 @@ fn main() {
         eprintln!("Could not create {}: {error}", data_dir.display());
         std::process::exit(1);
     }
+
+    // While developing, messages stay in the terminal.
+    if !cfg!(debug_assertions)
+        && let Err(error) = log_file::start(&data_dir.join("logs"))
+    {
+        eprintln!("Could not start the log file: {error}");
+    }
+    eprintln!(
+        "{} {} ({}), {} {}",
+        identity::APP_NAME,
+        env!("CARGO_PKG_VERSION"),
+        option_env!("ZANGETSU_COMMIT").unwrap_or("own build"),
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
 
     let (posters, launched) = match &request {
         Request::PosterTest(_) => match poster_test::make_posters(&data_dir.join("poster-test")) {
