@@ -81,8 +81,10 @@ jobs:
           curl -fsSL --retry 3 -o engines.zip "$ENGINES_URL"
           if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
           echo "$ENGINES_SHA256  engines.zip" | $sum --check
+          # Java's own tool, because Windows runners have no unzip.
+          jar xf engines.zip extension-engine/miwayomi-all.jar
           mkdir -p engine
-          unzip -q -j engines.zip extension-engine/miwayomi-all.jar -d engine
+          mv extension-engine/miwayomi-all.jar engine/
           rm engines.zip
 
       - name: Build the Dart helper
