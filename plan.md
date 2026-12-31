@@ -46,7 +46,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **2. Test PCs.** One Windows PC with Intel or AMD graphics, and one with 8 GB RAM if possible. Also a real Mac (Apple chip, plus Intel if we support it) and a real Linux PC (Wayland and X11). Virtual machines aren't enough for video. *Test: every machine has a named tester, and Flutter's startup time, memory and dropped frames are written down on Windows.*
 - [ ] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`). It isn't in the two public repos. The existing file already starts on an Apple chip Mac with Java 21, so this doesn't block Mac. We need the source to fix bugs. *Test: it builds, or we agree to reuse the existing file.*
 
-## Phase 1: Prove it (keep the Flutter code for now)
+## Phase 1: Prove it
 - [ ] **4. Branch and empty app.** Bring in this `plan.md` and `feature-list.md`, open a GPUI window, and set up automatic builds for Windows, Linux and Mac. *Test: all three builds pass and `main` is unchanged.*
 - [ ] **5. Video.** Use the player from [GiliGili](https://github.com/mengdehong/GiliGili) (MIT, commit `51b5919`).
   - Start with `apps/desktop/media-mpv`. It also needs `media-output`, `components`, `memory-allocator`, `shared/media-core`, `shared/media-mpv` and `vendor/libmpv2-sys`.
@@ -64,10 +64,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
 
 ## Phase 2: First beta (Windows, Mac and Linux)
-- [ ] **9. Clean up.** The current app is already saved in the `old-flutter-app` branch. Don't create `flutter-legacy`. If `main` got more fixes, update that branch first. Then delete the Flutter code on `zangetsu-rust` only.
-  - **First move the JavaScript inside `lib/core/provider/js_bootstrap.dart` to its own `.js` file.** Zangetsu providers need it.
-  - Keep icons, fonts, translations, `assets/js`, `extractors`, `packages/cs3_engine` (engine, assets, tools), the Dart helper's code and licenses.
-  - *Test: the Rust app and Dart helper build, and every kept file is there.*
+- [ ] **9. Bring back what we need.** The dev had the old code removed from `zangetsu-rust` early, during task 4. All of it is still on `old-flutter-app` (commit `d0ddfd4`), so old file paths in this plan mean that branch. If `main` got more fixes, update that branch first. Don't create `flutter-legacy`. Tasks 5 and 8 can bring back the parts they need sooner.
+  - **Move the JavaScript inside `lib/core/provider/js_bootstrap.dart` to its own `.js` file.** Zangetsu providers need it.
+  - Bring back icons, fonts, translations, `assets/js`, `extractors`, `packages/cs3_engine` (engine, assets, tools), the Dart helper's code and licenses.
+  - *Test: the Rust app and Dart helper build, and every file listed here is there.*
 - [ ] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
 - [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*
 - [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.

@@ -244,6 +244,9 @@ Inno Setup
 
 Rust desktop app (rust/, in development)
 
+The entries above are for the Flutter app. Its code is on the old-flutter-app
+branch and is not on this one.
+
 GPUI (Zed Industries), modified fork by mengdehong
   https://github.com/mengdehong/gpui
   Original: https://github.com/zed-industries/gpui
