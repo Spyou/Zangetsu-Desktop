@@ -269,6 +269,16 @@ GiliGili video player (wenmou)
     FidelityFX CAS and FSR (AMD), MIT (LICENSE.CAS, fsr/LICENSE.AMD)
     FSRCNNX, LGPL-3.0 (shared/media-mpv/shaders/fsrcnnx)
 
+Windows test build
+  It ships our own build of mpv (LGPL-2.1-or-later) with FFmpeg 8.1.4
+  (LGPL-2.1-or-later), dav1d (BSD-2-Clause), libplacebo (LGPL-2.1-or-later) and
+  libxml2 (MIT) inside. rust/vendor/giligili/scripts builds it and names every
+  source. The other DLLs beside it come unchanged from MSYS2
+  (https://packages.msys2.org, environment UCRT64), which has their sources:
+  libass and fontconfig, FreeType, HarfBuzz, FriBidi, Graphite2, GLib, PCRE2,
+  Little CMS, zimg, shaderc, SPIRV-Cross, libpng, zlib, bzip2, Brotli, Expat,
+  libiconv, gettext, libunibreak and the GCC runtime.
+
 libxml2
   https://gitlab.gnome.org/GNOME/libxml2
   License: MIT. Built into our mpv library so that it can read DASH videos.
