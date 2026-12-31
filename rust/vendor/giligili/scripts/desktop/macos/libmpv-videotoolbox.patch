@@ -1,6 +1,95 @@
+diff --git a/player/client.c b/player/client.c
+index de977a9..a9d7e85 100644
+--- a/player/client.c
++++ b/player/client.c
+@@ -394,6 +394,18 @@ static void unlock_core(mpv_handle *ctx)
+     mp_dispatch_unlock(ctx->mpctx->dispatch);
+ }
+
++MPV_EXPORT void mpv_giligili_interpolate_v1(mpv_handle *ctx, void *opaque,
++    void *(*interpolate)(void *, void *, double, void *, double));
++
++void mpv_giligili_interpolate_v1(mpv_handle *ctx, void *opaque,
++    void *(*interpolate)(void *, void *, double, void *, double))
++{
++    lock_core(ctx);
++    ctx->mpctx->interpolation_ctx = opaque;
++    ctx->mpctx->interpolate = interpolate;
++    unlock_core(ctx);
++}
++
+ void mpv_wait_async_requests(mpv_handle *ctx)
+ {
+     mp_mutex_lock(&ctx->lock);
+diff --git a/player/core.h b/player/core.h
+index f0124c7..50808cc 100644
+--- a/player/core.h
++++ b/player/core.h
+@@ -342,6 +342,8 @@ typedef struct MPContext {
+     // The +1 is for adding 1 additional frame in backstep mode.
+     struct mp_image *next_frames[VO_MAX_REQ_FRAMES + 1];
+     int num_next_frames;
++    void *interpolation_ctx;
++    void *(*interpolate)(void *, void *, double, void *, double);
+     struct mp_image *saved_frame;   // for hrseek_lastframe and hrseek_backstep
+
+     enum playback_status video_status, audio_status;
+diff --git a/player/video.c b/player/video.c
+index a4fb7e6..6624c4b 100644
+--- a/player/video.c
++++ b/player/video.c
+@@ -45,6 +45,12 @@
+ #include "core.h"
+ #include "command.h"
+ #include "screenshot.h"
++#include <CoreVideo/CoreVideo.h>
++
++static void release_interpolated(void *ref)
++{
++    CVPixelBufferRelease(ref);
++}
+
+ enum {
+     // update_video() - code also uses: <0 error, 0 eof, >0 progress
+@@ -487,6 +493,35 @@ static void add_new_frame(struct MPContext *mpctx, struct mp_image *frame)
+ {
+     mp_assert(mpctx->num_next_frames < MP_ARRAY_SIZE(mpctx->next_frames));
+     mp_assert(frame);
++    if (mpctx->interpolate && mpctx->num_next_frames == 1 &&
++        mpctx->video_speed == 1 && !mpctx->hrseek_active &&
++        frame->imgfmt == IMGFMT_VIDEOTOOLBOX && frame->planes[3] &&
++        !frame->params.repr.dovi && !frame->enhancement_layer &&
++        !frame->film_grain && !frame->icc_profile &&
++        !(frame->fields & MP_IMGFIELD_INTERLACED) &&
++        (frame->params.color.transfer == PL_COLOR_TRC_BT_1886 ||
++         frame->params.color.transfer == PL_COLOR_TRC_SRGB ||
++         frame->params.color.transfer == PL_COLOR_TRC_GAMMA22))
++    {
++        struct mp_image *prev = mpctx->next_frames[0];
++        if (prev->planes[3] && !(prev->fields & MP_IMGFIELD_INTERLACED) &&
++            mp_image_params_equal(&prev->params, &frame->params)) {
++            CVPixelBufferRef output = mpctx->interpolate(mpctx->interpolation_ctx,
++                prev->planes[3], prev->pts, frame->planes[3], frame->pts);
++            if (output) {
++                struct mp_image *mid = mp_image_new_custom_ref(frame, output, release_interpolated);
++                if (mid) {
++                    mid->planes[3] = (uint8_t *)output;
++                    mid->pkt_duration = (frame->pts - prev->pts) * 0.5;
++                    mid->pts = prev->pts + mid->pkt_duration;
++                    mid->dts = MP_NOPTS_VALUE;
++                    mpctx->next_frames[mpctx->num_next_frames++] = mid;
++                } else {
++                    CVPixelBufferRelease(output);
++                }
++            }
++        }
++    }
+     mpctx->next_frames[mpctx->num_next_frames++] = frame;
+     if (mpctx->num_next_frames == 1)
+         handle_new_frame(mpctx);
 diff --git a/video/out/giligili_corevideo.h b/video/out/giligili_corevideo.h
 new file mode 100644
-index 0000000..cde2e34
+index 0000000..e792ba0
 --- /dev/null
 +++ b/video/out/giligili_corevideo.h
 @@ -0,0 +1,40 @@
@@ -44,22 +133,33 @@ index 0000000..cde2e34
 +                                              void *sink_ctx);
 +
 +#endif
+diff --git a/video/out/libmpv.h b/video/out/libmpv.h
+index 02efefb..c41b851 100644
+--- a/video/out/libmpv.h
++++ b/video/out/libmpv.h
+@@ -81,3 +81,4 @@ struct render_backend_fns {
+
+ extern const struct render_backend_fns render_backend_gpu;
+ extern const struct render_backend_fns render_backend_sw;
++struct mp_image *zangetsu_draw_osd(struct render_backend *ctx, struct mp_image *img);
 diff --git a/video/out/libmpv_sw.c b/video/out/libmpv_sw.c
-index a4f8189..372b49c 100644
+index a4f8189..b0e3d5c 100644
 --- a/video/out/libmpv_sw.c
 +++ b/video/out/libmpv_sw.c
-@@ -2,8 +2,10 @@
+@@ -2,8 +2,12 @@
  #include "libmpv.h"
  #include "sub/osd.h"
  #include "video/sws_utils.h"
 +#include "video/hwdec.h"
++#include "video/mp_image_pool.h"
++#include "sub/draw_bmp.h"
 
  struct priv {
 +    struct mp_hwdec_ctx vt;
      struct libmpv_gpu_context *context;
 
      struct mp_sws_context *sws;
-@@ -24,6 +26,16 @@ static int init(struct render_backend *ctx, mpv_render_param *params)
+@@ -24,6 +28,16 @@ static int init(struct render_backend *ctx, mpv_render_param *params)
      if (!api)
          return MPV_ERROR_INVALID_PARAMETER;
 
@@ -76,7 +176,7 @@ index a4f8189..372b49c 100644
      if (strcmp(api, MPV_RENDER_API_TYPE_SW) != 0)
          return MPV_ERROR_NOT_IMPLEMENTED;
 
-@@ -39,6 +51,10 @@ static bool check_format(struct render_backend *ctx, int imgfmt)
+@@ -39,6 +53,10 @@ static bool check_format(struct render_backend *ctx, int imgfmt)
  {
      struct priv *p = ctx->priv;
 
@@ -87,7 +187,7 @@ index a4f8189..372b49c 100644
      // Note: we don't know the output format yet. Using an arbitrary supported
      //       format is fine, because we know that any supported input format can
      //       be converted to any supported output format.
-@@ -84,6 +100,8 @@ static void resize(struct render_backend *ctx, struct mp_rect *src,
+@@ -84,6 +102,8 @@ static void resize(struct render_backend *ctx, struct mp_rect *src,
  static int get_target_size(struct render_backend *ctx, mpv_render_param *params,
                             int *out_w, int *out_h)
  {
@@ -96,8 +196,37 @@ index a4f8189..372b49c 100644
      int *sz = get_mpv_render_param(params, MPV_RENDER_PARAM_SW_SIZE, NULL);
      if (!sz)
          return MPV_ERROR_INVALID_PARAMETER;
-@@ -191,7 +209,14 @@ static int render(struct render_backend *ctx, mpv_render_param *params,
+@@ -189,9 +209,43 @@ static int render(struct render_backend *ctx, mpv_render_param *params,
+     return 0;
+ }
 
++// Zangetsu: the "corevideo" output hands decoded pictures straight to the app,
++// so subtitles have to be drawn on them first. Returns NULL when there is
++// nothing to draw, which keeps the fast path without a copy.
++struct mp_image *zangetsu_draw_osd(struct render_backend *ctx, struct mp_image *img)
++{
++    struct priv *p = ctx->priv;
++    // Dolby Vision pictures have no usable colors before the app maps them.
++    if (!p->osd || img->params.repr.sys == PL_COLOR_SYSTEM_DOLBYVISION)
++        return NULL;
++
++    struct mp_osd_res res = osd_res_from_image_params(&img->params);
++    struct sub_bitmap_list *list =
++        osd_render(p->osd, res, img->pts, 0, mp_draw_sub_formats);
++    bool empty = !list->num_items;
++    talloc_free(list);
++    if (empty)
++        return NULL;
++
++    struct mp_image *copy = img->imgfmt == IMGFMT_VIDEOTOOLBOX
++        ? mp_image_hw_download(img, NULL) : mp_image_new_ref(img);
++    if (copy && copy->imgfmt != IMGFMT_NV12 && copy->imgfmt != IMGFMT_P010)
++        TA_FREEP(&copy);
++    if (copy)
++        osd_draw_on_image(p->osd, res, img->pts, 0, copy);
++    return copy;
++}
++
  static void destroy(struct render_backend *ctx)
  {
 -    // nop
@@ -112,8 +241,21 @@ index a4f8189..372b49c 100644
  }
 
  const struct render_backend_fns render_backend_sw = {
+diff --git a/video/out/mac/view.swift b/video/out/mac/view.swift
+index f8cc625..0f5c18a 100644
+--- a/video/out/mac/view.swift
++++ b/video/out/mac/view.swift
+@@ -29,7 +29,7 @@ class View: NSView, CALayerDelegate {
+     override var acceptsFirstResponder: Bool { return true }
+
+     override var isOpaque: Bool {
+-        if let metalLayer = layer as? MetalLayer {
++        if let metalLayer = layer as? CAMetalLayer {
+             return !metalLayer.isOpaque
+         }
+
 diff --git a/video/out/vo_libmpv.c b/video/out/vo_libmpv.c
-index 558a1de..088922d 100644
+index 558a1de..a1cf72d 100644
 --- a/video/out/vo_libmpv.c
 +++ b/video/out/vo_libmpv.c
 @@ -27,6 +27,8 @@
@@ -167,17 +309,21 @@ index 558a1de..088922d 100644
      mp_mutex_unlock(&ctx->lock);
 
      MP_STATS(ctx, "glcb-render");
-@@ -411,6 +420,9 @@ int mpv_render_context_render(mpv_render_context *ctx, mpv_render_param *params)
+@@ -411,6 +420,13 @@ int mpv_render_context_render(mpv_render_context *ctx, mpv_render_param *params)
      if (do_render)
          err = ctx->renderer->fns->render(ctx->renderer, params, frame);
 
-+    if (sink && valid && frame->current)
-+        err = sink(sink_ctx, frame->current, generation) ? 1 : MPV_ERROR_UNSUPPORTED;
++    if (sink && valid && frame->current) {
++        struct mp_image *drawn = zangetsu_draw_osd(ctx->renderer, frame->current);
++        err = sink(sink_ctx, drawn ? drawn : frame->current, generation)
++            ? 1 : MPV_ERROR_UNSUPPORTED;
++        talloc_free(drawn);
++    }
 +
      if (frame != &dummy)
          talloc_free(frame);
 
-@@ -426,6 +438,130 @@ int mpv_render_context_render(mpv_render_context *ctx, mpv_render_param *params)
+@@ -426,6 +442,130 @@ int mpv_render_context_render(mpv_render_context *ctx, mpv_render_param *params)
      return err;
  }
 
@@ -308,7 +454,7 @@ index 558a1de..088922d 100644
  void mpv_render_context_report_swap(mpv_render_context *ctx)
  {
      MP_STATS(ctx, "glcb-reportflip");
-@@ -545,6 +681,7 @@ done:
+@@ -545,6 +685,7 @@ done:
      if (ctx->next_frame) {
          talloc_free(ctx->cur_frame);
          ctx->cur_frame = ctx->next_frame;
@@ -316,7 +462,7 @@ index 558a1de..088922d 100644
          ctx->next_frame = NULL;
          ctx->present_count += 2;
          mp_cond_signal(&ctx->video_wait);
-@@ -606,6 +743,7 @@ static int control(struct vo *vo, uint32_t request, void *data)
+@@ -606,6 +747,7 @@ static int control(struct vo *vo, uint32_t request, void *data)
      case VOCTRL_RESET:
          mp_mutex_lock(&ctx->lock);
          forget_frames(ctx, false);
@@ -324,7 +470,7 @@ index 558a1de..088922d 100644
          ctx->need_reset = true;
          mp_mutex_unlock(&ctx->lock);
          vo->want_redraw = true;
-@@ -672,6 +810,7 @@ static int reconfig(struct vo *vo, struct mp_image_params *params)
+@@ -672,6 +814,7 @@ static int reconfig(struct vo *vo, struct mp_image_params *params)
 
      mp_mutex_lock(&ctx->lock);
      forget_frames(ctx, true);
@@ -332,101 +478,3 @@ index 558a1de..088922d 100644
      ctx->img_params = *params;
      ctx->need_reconfig = true;
      ctx->need_resize = true;
-diff --git a/player/client.c b/player/client.c
-index de977a9..a9d7e85 100644
---- a/player/client.c
-+++ b/player/client.c
-@@ -394,6 +394,18 @@ static void unlock_core(mpv_handle *ctx)
-     mp_dispatch_unlock(ctx->mpctx->dispatch);
- }
-
-+MPV_EXPORT void mpv_giligili_interpolate_v1(mpv_handle *ctx, void *opaque,
-+    void *(*interpolate)(void *, void *, double, void *, double));
-+
-+void mpv_giligili_interpolate_v1(mpv_handle *ctx, void *opaque,
-+    void *(*interpolate)(void *, void *, double, void *, double))
-+{
-+    lock_core(ctx);
-+    ctx->mpctx->interpolation_ctx = opaque;
-+    ctx->mpctx->interpolate = interpolate;
-+    unlock_core(ctx);
-+}
-+
- void mpv_wait_async_requests(mpv_handle *ctx)
- {
-     mp_mutex_lock(&ctx->lock);
-diff --git a/player/core.h b/player/core.h
-index f0124c7..50808cc 100644
---- a/player/core.h
-+++ b/player/core.h
-@@ -342,6 +342,8 @@ typedef struct MPContext {
-     // The +1 is for adding 1 additional frame in backstep mode.
-     struct mp_image *next_frames[VO_MAX_REQ_FRAMES + 1];
-     int num_next_frames;
-+    void *interpolation_ctx;
-+    void *(*interpolate)(void *, void *, double, void *, double);
-     struct mp_image *saved_frame;   // for hrseek_lastframe and hrseek_backstep
-
-     enum playback_status video_status, audio_status;
-diff --git a/player/video.c b/player/video.c
-index a4fb7e6..6624c4b 100644
---- a/player/video.c
-+++ b/player/video.c
-@@ -45,6 +45,12 @@
- #include "core.h"
- #include "command.h"
- #include "screenshot.h"
-+#include <CoreVideo/CoreVideo.h>
-+
-+static void release_interpolated(void *ref)
-+{
-+    CVPixelBufferRelease(ref);
-+}
-
- enum {
-     // update_video() - code also uses: <0 error, 0 eof, >0 progress
-@@ -487,6 +493,35 @@ static void add_new_frame(struct MPContext *mpctx, struct mp_image *frame)
- {
-     mp_assert(mpctx->num_next_frames < MP_ARRAY_SIZE(mpctx->next_frames));
-     mp_assert(frame);
-+    if (mpctx->interpolate && mpctx->num_next_frames == 1 &&
-+        mpctx->video_speed == 1 && !mpctx->hrseek_active &&
-+        frame->imgfmt == IMGFMT_VIDEOTOOLBOX && frame->planes[3] &&
-+        !frame->params.repr.dovi && !frame->enhancement_layer &&
-+        !frame->film_grain && !frame->icc_profile &&
-+        !(frame->fields & MP_IMGFIELD_INTERLACED) &&
-+        (frame->params.color.transfer == PL_COLOR_TRC_BT_1886 ||
-+         frame->params.color.transfer == PL_COLOR_TRC_SRGB ||
-+         frame->params.color.transfer == PL_COLOR_TRC_GAMMA22))
-+    {
-+        struct mp_image *prev = mpctx->next_frames[0];
-+        if (prev->planes[3] && !(prev->fields & MP_IMGFIELD_INTERLACED) &&
-+            mp_image_params_equal(&prev->params, &frame->params)) {
-+            CVPixelBufferRef output = mpctx->interpolate(mpctx->interpolation_ctx,
-+                prev->planes[3], prev->pts, frame->planes[3], frame->pts);
-+            if (output) {
-+                struct mp_image *mid = mp_image_new_custom_ref(frame, output, release_interpolated);
-+                if (mid) {
-+                    mid->planes[3] = (uint8_t *)output;
-+                    mid->pkt_duration = (frame->pts - prev->pts) * 0.5;
-+                    mid->pts = prev->pts + mid->pkt_duration;
-+                    mid->dts = MP_NOPTS_VALUE;
-+                    mpctx->next_frames[mpctx->num_next_frames++] = mid;
-+                } else {
-+                    CVPixelBufferRelease(output);
-+                }
-+            }
-+        }
-+    }
-     mpctx->next_frames[mpctx->num_next_frames++] = frame;
-     if (mpctx->num_next_frames == 1)
-         handle_new_frame(mpctx);
-diff --git a/video/out/mac/view.swift b/video/out/mac/view.swift
---- a/video/out/mac/view.swift
-+++ b/video/out/mac/view.swift
-@@ -31,4 +31,4 @@
-     override var isOpaque: Bool {
--        if let metalLayer = layer as? MetalLayer {
-+        if let metalLayer = layer as? CAMetalLayer {
-             return !metalLayer.isOpaque
-         }

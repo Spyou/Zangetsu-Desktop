@@ -265,7 +265,7 @@ impl PlayerView {
 fn target(window: &Window) -> Option<Target> {
     let target = window.video_target();
     // Raw decoded pictures would skip mpv's drawing, and with it the styled
-    // subtitles. Mac has no such switch yet (task 6).
+    // subtitles. On Mac our mpv patch draws them first.
     #[cfg(target_os = "linux")]
     let target = target.map(|Target::DmaBuf(mut target)| {
         target.direct_yuv = false;

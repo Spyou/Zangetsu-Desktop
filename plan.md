@@ -77,7 +77,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - The mpv file that the Flutter app ships (2.3.9 Beta 2) has DASH, but its FFmpeg is 7.1.5, so it takes only one ClearKey key.
   - For task 19: without a key the player says "ended", not "failed". Show a clear error.
 - [ ] **6. Video on Mac and Linux.** Both use a patched mpv that we build ourselves (`scripts/desktop/build-libmpv`), with the same DASH fix and FFmpeg version. *Test: the same checks as task 5 on a real Mac and Linux PC, with a 30-minute run.*
-  - On Mac, pictures go straight from the decoder to the window, so styled subtitles aren't drawn yet. mpv has to draw them on top. Windows and Linux are fine.
+  - On Mac, pictures go straight from the decoder to the window, so our mpv patch draws styled subtitles on them first. Dolby Vision videos don't get them this way yet.
   - **So far (31 Dec 2026):** our mpv builds on both, and [the DASH and ClearKey tests pass](https://github.com/Spyou/Zangetsu-Desktop/actions/runs/52967231565) on both, drawn without the graphics card. A real Mac and a real Linux PC still have to run the full checks.
 - [ ] **7. Speed.** A grid of 1,000 posters. *Test: on the same PC, startup and memory (without Java) are at most half of Flutter's, and under 1% of frames drop while scrolling.*
   - **So far:** `zangetsu-rust --poster-test` scrolls through 1,000 posters and prints start time, missed frames and memory. At most 120 pictures are in memory at once. The numbers have to come from the Windows PC in [Flutter numbers](#flutter-numbers-on-windows), with a release build.
