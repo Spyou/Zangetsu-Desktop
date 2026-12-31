@@ -156,6 +156,7 @@ class DesktopWatchPageState extends State<PlayerWatchPage> {
     try {
       final codec = await ui.instantiateImageCodec(bytes, targetWidth: 32);
       final frame = await codec.getNextFrame();
+      codec.dispose();
       final img = frame.image;
       final data = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
       final w = img.width, h = img.height;

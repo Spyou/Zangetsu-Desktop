@@ -69,8 +69,12 @@ class MihonImage extends ImageProvider<MihonImage> {
       bytes,
     );
     final ui.Codec codec = await decode(buffer);
-    final ui.FrameInfo frame = await codec.getNextFrame();
-    return ImageInfo(image: frame.image);
+    try {
+      final ui.FrameInfo frame = await codec.getNextFrame();
+      return ImageInfo(image: frame.image);
+    } finally {
+      codec.dispose();
+    }
   }
 
   @override

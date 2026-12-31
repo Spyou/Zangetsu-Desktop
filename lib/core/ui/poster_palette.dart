@@ -34,29 +34,30 @@ Future<Color?> extractDominantColorFrom(
   if (cached != null) return cached;
   try {
     Color? c;
-    if (adaptive) {
-      final image = await _loadPaletteImage(provider);
-      try {
+    // Loaded here for both: the palette package never frees the picture it
+    // loads by itself.
+    final image = await _loadPaletteImage(provider);
+    try {
+      if (adaptive) {
         final bytes = await image.toByteData(
           format: ui.ImageByteFormat.rawStraightRgba,
         );
         if (bytes != null) {
           c = adaptiveDominantColor(bytes.buffer.asUint8List());
         }
-      } finally {
-        image.dispose();
+      } else {
+        final pal = await PaletteGenerator.fromImage(
+          image,
+          maximumColorCount: 8,
+        );
+        c =
+            pal.vibrantColor?.color ??
+            pal.dominantColor?.color ??
+            pal.darkVibrantColor?.color ??
+            pal.mutedColor?.color;
       }
-    } else {
-      final pal = await PaletteGenerator.fromImageProvider(
-        provider,
-        size: const Size(180, 270),
-        maximumColorCount: 8,
-      );
-      c =
-          pal.vibrantColor?.color ??
-          pal.dominantColor?.color ??
-          pal.darkVibrantColor?.color ??
-          pal.mutedColor?.color;
+    } finally {
+      image.dispose();
     }
     if (c != null) _dominantCache[key] = c;
     return c;

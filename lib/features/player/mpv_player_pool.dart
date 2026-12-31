@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:media_kit/media_kit.dart';
 
+import '../../core/logging/open_players.dart';
+
 /// Prepares one unused player. Played sessions are always disposed, never reused.
 class MpvPlayerPool {
   MpvPlayerPool({Player Function(bool libass)? createPlayer})
@@ -48,11 +50,14 @@ class MpvPlayerPool {
     }
   }
 
-  static Player _newPlayer(bool libass) => Player(
-    configuration: PlayerConfiguration(
-      libass: libass,
-      libassAndroidFont: 'assets/fonts/NotoSans-Regular.ttf',
-      libassAndroidFontName: 'Noto Sans',
+  static Player _newPlayer(bool libass) => OpenPlayers.track(
+    Player(
+      configuration: PlayerConfiguration(
+        libass: libass,
+        libassAndroidFont: 'assets/fonts/NotoSans-Regular.ttf',
+        libassAndroidFontName: 'Noto Sans',
+      ),
     ),
+    'episode',
   );
 }

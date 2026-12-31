@@ -474,6 +474,7 @@ Future<ui.Image> _loadImage(ImageProvider provider) {
   listener = ImageStreamListener(
     (info, _) {
       if (!completer.isCompleted) completer.complete(info.image.clone());
+      info.dispose();
       stream.removeListener(listener);
     },
     onError: (error, stack) {

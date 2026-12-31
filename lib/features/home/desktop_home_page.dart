@@ -56,9 +56,10 @@ const desktopHomeBannerInterval = Duration(seconds: 8);
 /// one shelf at a time (see [DesktopHomeWarmup]).
 const double desktopHomeCacheExtent = 900;
 
-/// Windows PCs with more than 8 GB: furthest the build-ahead may grow. Far
-/// more than any Home needs, so every shelf ends up built and stays built.
-const double desktopHomeWarmCapRoomy = 20000;
+/// Furthest the build-ahead may grow, in screens. A built shelf keeps its
+/// pictures in memory outside the picture cache's limit, so building the
+/// whole page made a long Home hold every poster on it.
+const desktopHomeWarmScreens = 2;
 
 /// Rows "New from your list" shows on Windows before the "+N more" line.
 /// Three keeps the column no taller than the Continue cards beside it.
@@ -668,14 +669,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         (_route?.isCurrent ?? true);
   }
 
-  /// Furthest shelves are built ahead: everything on PCs with more than 8 GB,
-  /// two screens on 8 GB (or unknown) ones.
+  /// Furthest shelves are built ahead (see [desktopHomeWarmScreens]).
   double _warmCap() {
-    if (_roomy) return desktopHomeWarmCapRoomy;
     final view = _scroll.hasClients && _scroll.position.hasViewportDimension
         ? _scroll.position.viewportDimension
         : 0.0;
-    return math.max(desktopHomeCacheExtent, view * 2);
+    return math.max(desktopHomeCacheExtent, view * desktopHomeWarmScreens);
   }
 
   static bool get _roomy =>
@@ -2766,9 +2765,15 @@ class _HorizontalShelfState extends State<_HorizontalShelf> {
   /// Loads the pictures of the cards just past [built] (the lazy list
   /// already builds the ones beside it). Best effort: a failed load only
   /// means that card loads its own picture later.
+  ///
+  /// Only once this shelf was moved sideways: the second screen of a shelf at
+  /// rest is loaded one picture at a time by [DesktopPictureWarmer]. Doing it
+  /// here as well loaded a second screen for every shelf that came into view,
+  /// all at once, during the scroll and on 8 GB PCs too.
   void _warmAhead(int built) {
     final pictureAt = widget.pictureAt;
     if (pictureAt == null || !mounted) return;
+    if (!_scroll.hasClients || _scroll.position.pixels <= 0) return;
     for (var i = built + 3; i <= built + 8 && i < widget.count; i++) {
       if (!_warmed.add(i)) continue;
       final picture = pictureAt(i);

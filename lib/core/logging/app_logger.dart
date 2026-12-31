@@ -10,8 +10,14 @@ import '../platform/app_paths.dart';
 /// native crashes (force-close) go to Android logcat, which an app can't read.
 /// Secrets (tokens, keys, emails) are redacted before anything is stored.
 class AppLogger {
-  AppLogger._();
+  AppLogger._([this._fileName = 'zangetsu.log']);
   static final AppLogger instance = AppLogger._();
+
+  /// The memory log (see `MemoryWatch`). Kept apart so its lines never push
+  /// the normal ones out; both leave the app together in [report].
+  static final AppLogger memory = AppLogger._('zangetsu-memory.log');
+
+  final String _fileName;
 
   static const int _maxLines = 2000;
 
@@ -42,7 +48,7 @@ class AppLogger {
   Future<void> init() async {
     try {
       final dir = await getWritableAppDirectory();
-      await _openAt(File('${dir.path}/zangetsu.log'));
+      await _openAt(File('${dir.path}/$_fileName'));
     } catch (_) {
       _file = null;
     }
@@ -71,9 +77,11 @@ class AppLogger {
       final line = '${_stamp()} $level $raw';
       fresh.add(line);
       _buffer.add(line);
-      onLine?.call(
-        line.length > _hookChars ? line.substring(0, _hookChars) : line,
-      );
+      if (identical(this, instance)) {
+        onLine?.call(
+          line.length > _hookChars ? line.substring(0, _hookChars) : line,
+        );
+      }
       // Errors also go to the console. Until now they went ONLY here, so a
       // failure like "download resolve failed" was invisible to logcat and
       // could only be read by exporting the log from inside the app — which
@@ -95,12 +103,21 @@ class AppLogger {
 
   String get contents => _buffer.join('\n');
 
+  /// The newest line, or an empty text.
+  String get lastLine => _buffer.isEmpty ? '' : _buffer.last;
+
+  /// Everything a bug report needs: this log, then the memory log.
+  String get report {
+    final moves = memory.contents;
+    return moves.isEmpty ? contents : '$contents\n\n==== Memory ====\n$moves';
+  }
+
   /// Write the current buffer to a shareable temp file; returns null on failure.
   Future<File?> exportFile() async {
     try {
       final dir = await getTemporaryDirectory();
       final f = File('${dir.path}/zangetsu-logs.txt');
-      await f.writeAsString('Zangetsu logs\n\n$contents\n');
+      await f.writeAsString('Zangetsu logs\n\n$report\n');
       return f;
     } catch (_) {
       return null;

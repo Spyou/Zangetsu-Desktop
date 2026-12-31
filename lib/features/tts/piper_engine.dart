@@ -4,6 +4,8 @@ import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
+
+import '../../core/logging/open_players.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
@@ -197,8 +199,11 @@ class PiperEngine {
     final path = await _clip(text, speed);
     if (gen != _generation) return false;
     if (path == null) return null;
-    final player = _player ??= Player(
-      configuration: const PlayerConfiguration(vo: 'null'), // audio only
+    final player = _player ??= OpenPlayers.track(
+      Player(
+        configuration: const PlayerConfiguration(vo: 'null'), // audio only
+      ),
+      'read aloud',
     );
     final done = _playing = Completer<bool>();
     final sub = player.stream.completed.listen((c) {

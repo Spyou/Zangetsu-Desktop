@@ -1,5 +1,5 @@
-// Windows Home stays smooth: the whole page is built ahead while the user is
-// idle and stays built, shelves keep their own sideways position, and the
+// Windows Home stays smooth: two screens are built ahead while the user is
+// idle and stay built, shelves keep their own sideways position, and the
 // next pictures are loaded with exactly the keys the cards use.
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -25,7 +25,11 @@ import 'package:watch_app/features/player/player_controller.dart';
 final _windows = TargetPlatformVariant.only(TargetPlatform.windows);
 final _phone = TargetPlatformVariant.only(TargetPlatform.android);
 
-const _shelves = 14;
+/// As many as fit in the two screens that are built ahead.
+const _shelves = 5;
+
+/// More than are built ahead.
+const _longHome = 14;
 const _key = ValueKey('home');
 
 MediaItem _item(String id, {bool art = false}) => MediaItem(
@@ -299,16 +303,23 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }, variant: _windows);
 
-  testWidgets('8 GB and unknown PCs build at most two screens ahead', (
+  testWidgets('a long Home is built at most two screens ahead', (
     tester,
   ) async {
     await _size(tester);
-    for (final mb in [0, 8192]) {
+    for (final mb in [0, 8192, 24000]) {
       _memory(mb);
-      await tester.pumpWidget(_app(_page(pageKey: ValueKey(mb))));
+      await tester.pumpWidget(
+        _app(
+          _page(
+            pageKey: ValueKey(mb),
+            sections: _sections(shelves: _longHome),
+          ),
+        ),
+      );
       await _idle(tester, const Duration(seconds: 8));
       expect(_extent(tester), 768 * 2, reason: '$mb MB');
-      expect(_rows(tester).length, lessThan(_shelves), reason: '$mb MB');
+      expect(_rows(tester).length, lessThan(_longHome), reason: '$mb MB');
     }
     await tester.pumpWidget(const SizedBox());
   }, variant: _windows);
@@ -316,7 +327,7 @@ void main() {
   testWidgets('rows that arrive later are built ahead too', (tester) async {
     await _size(tester);
     _memory(24000);
-    await tester.pumpWidget(_app(_page(sections: _sections(shelves: 4))));
+    await tester.pumpWidget(_app(_page(sections: _sections(shelves: 2))));
     await _idle(tester, const Duration(seconds: 5));
     await tester.pumpWidget(_app(_page()));
     await _idle(tester, const Duration(seconds: 6));
@@ -328,7 +339,7 @@ void main() {
     tester,
   ) async {
     await _size(tester);
-    await tester.pumpWidget(_app(_page()));
+    await tester.pumpWidget(_app(_page(sections: _sections(shelves: _longHome))));
     await tester.pump();
     await _scrollTo(tester, _position(tester).maxScrollExtent);
     await _scrollTo(tester, 0);
@@ -761,6 +772,36 @@ void main() {
       }
       await settle();
       expect(loaded, contains(_posterOf(sections[1].items[13], cell)));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    }, variant: _windows);
+
+    testWidgets('a shelf loads its next cards only once moved sideways', (
+      tester,
+    ) async {
+      await _size(tester);
+      _memory(8192);
+      addTearDown(PaintingBinding.instance.imageCache.clear);
+      final sections = _sections(art: true, shelves: 1);
+      bool asked(int item) {
+        Object? key;
+        _posterOf(
+          sections.first.items[item],
+          _cellWidth,
+        ).obtainKey(ImageConfiguration.empty).then((k) => key = k);
+        return PaintingBinding.instance.imageCache.statusForKey(key!).tracked;
+      }
+
+      await tester.pumpWidget(
+        _app(_page(sections: sections, featured: const [])),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      // Nine cards are built; nothing past them is loaded.
+      expect([for (var i = 9; i < 20; i++) asked(i)], everyElement(isFalse));
+      _rows(tester).first.jumpTo(400);
+      await tester.pump();
+      await tester.pump();
+      expect(asked(15), isTrue);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
     }, variant: _windows);

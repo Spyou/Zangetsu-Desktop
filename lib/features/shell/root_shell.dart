@@ -6,6 +6,7 @@ import '../../core/desktop/desktop_media_selector.dart';
 import '../../core/desktop/desktop_settings_opener.dart';
 import '../../core/desktop/desktop_shortcuts.dart';
 import '../../core/desktop/desktop_window.dart';
+import '../../core/logging/memory_watch.dart';
 import '../../core/notify/new_episode_inbox.dart';
 // dl-11: the notification-click hook for the Downloads page.
 import '../../core/notify/notification_router.dart'
@@ -373,6 +374,8 @@ class _RootShellState extends State<RootShell>
   @override
   void initState() {
     super.initState();
+    MemoryWatch.tab = _tab.name;
+    _selectedTab.addListener(() => MemoryWatch.tab = _tab.name);
     _switchCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 200),

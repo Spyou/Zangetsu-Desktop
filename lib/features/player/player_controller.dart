@@ -1266,6 +1266,11 @@ class PlayerCubit extends Cubit<PlayerState> {
           'demuxer-max-back-bytes',
           bufPrefs.bufferMaxBackBytes,
         );
+        // Without this mpv lets already-watched video also fill whatever the
+        // read-ahead limit leaves free. Only ~60 s is read ahead, so nearly
+        // the whole limit filled up with watched video at stream speed: on
+        // 'high' about 520 MB in an hour that never came back.
+        await p.setProperty('demuxer-donate-buffer', 'no');
         // ── A/V stays in sync after a mid-stream stall. ───────────────────────
         // Symptom this fixes: a movie/episode freezes mid-playback (host throttle
         // or a brief dip — not a visible "buffering"), and on recovery the audio

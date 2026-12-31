@@ -92,6 +92,12 @@ flutter_inappwebview_windows
   channel-id fix: environment disposal targets the created environment rather
   than the static factory, preserving successful verification/browser sessions.
 
+cached_network_image
+  https://github.com/Baseflow/flutter_cached_network_image
+  License: MIT (included in third_party/cached_network_image/LICENSE)
+  Version 3.4.1 is vendored under third_party/ with a memory fix: decoded
+  pictures are freed when their card is gone and still pictures decode once.
+
 Other dependencies (Flutter/Dart packages and Android libraries) are used under
 their respective open-source licenses; refer to each package for details.
 

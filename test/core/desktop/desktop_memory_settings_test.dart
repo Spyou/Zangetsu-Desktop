@@ -34,7 +34,9 @@ void main() {
       expect(args, isNot(contains('-Xmx512m')), reason: '$mb MB');
       // The heap still starts small and shrinks back after use.
       expect(args, contains('-Xms32m'));
-      expect(args, contains('-XX:+UseSerialGC'));
+      // Only this collector gives memory back while the engine is idle.
+      expect(args, contains('-XX:+UseG1GC'));
+      expect(args, contains('-XX:G1PeriodicGCInterval=30000'));
       expect(args, contains('-XX:MaxHeapFreeRatio=30'));
     }
   });
@@ -48,7 +50,9 @@ void main() {
     for (final mb in [0, 8192]) {
       final args = extensionEngineJvmArgs(mb);
       expect(args, contains('-Xms64m'));
-      expect(args, contains('-XX:+UseSerialGC'));
+      // Only this collector gives memory back while the engine is idle.
+      expect(args, contains('-XX:+UseG1GC'));
+      expect(args, contains('-XX:G1PeriodicGCInterval=30000'));
       expect(args, contains('-XX:+ExitOnOutOfMemoryError'));
     }
   });

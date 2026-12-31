@@ -3,6 +3,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../core/di/injector.dart';
+import '../../core/logging/open_players.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -28,7 +29,7 @@ class TrailerScreen extends StatefulWidget {
 }
 
 class _TrailerScreenState extends State<TrailerScreen> {
-  final Player _player = Player();
+  final Player _player = OpenPlayers.track(Player(), 'full trailer');
   late final VideoController _controller = VideoController(_player);
 
   // null = resolving; true = a stream is open; false = extraction failed.

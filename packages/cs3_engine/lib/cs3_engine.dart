@@ -56,6 +56,12 @@ class Cs3Engine {
   /// plugins it had loaded are gone with it; start another engine to go on.
   bool get isRunning => _transport.isRunning;
 
+  /// Process id of the engine, or null where it is not a process of its own.
+  int? get pid => switch (_transport) {
+    final _SidecarTransport sidecar => sidecar.pid,
+    _ => null,
+  };
+
   /// Sends one request; returns its `result` or throws [Cs3EngineException]. Throws a
   /// [StateError] if the engine has stopped.
   Future<Map<String, dynamic>> call(String method, [Map<String, Object?> params = const {}]) async {
@@ -305,6 +311,9 @@ class _SidecarTransport implements _Transport {
   }
 
   final Process _process;
+
+  /// Process id of the running engine.
+  int get pid => _process.pid;
 
   /// Completes when the engine has ended, with its exit code when it has one.
   late final Future<int?> _gone;

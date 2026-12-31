@@ -182,9 +182,14 @@ class StreamingLogoTint {
   static Future<StreamingTint?> _read(String url) async {
     try {
       final image = await _resolve(NetworkImage(url));
-      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      if (data == null) return null;
-      return sample(data.buffer.asUint8List(), image.width, image.height);
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        if (data == null) return null;
+        return sample(data.buffer.asUint8List(), image.width, image.height);
+      } finally {
+        // This copy is ours; without this the full-size logo stays in memory.
+        image.dispose();
+      }
     } catch (_) {
       return null;
     }

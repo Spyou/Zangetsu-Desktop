@@ -119,6 +119,7 @@ import '../../core/reading/read_history.dart';
 import '../../core/reading/read_store.dart';
 import '../../core/reading/reading_resume.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/logging/open_players.dart';
 import '../../core/repository/catalogue_repository.dart';
 import '../../core/repository/source_actions.dart' as source_actions;
 import '../../core/repository/source_repository.dart';

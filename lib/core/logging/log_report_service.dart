@@ -33,7 +33,7 @@ class LogReportService {
   /// null if it couldn't be sent.
   Future<String?> send({String note = ''}) async {
     if (!configured) return null;
-    final text = AppLogger.instance.contents;
+    final text = AppLogger.instance.report;
     if (text.trim().isEmpty) return null;
 
     try {

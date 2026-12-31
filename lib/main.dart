@@ -37,6 +37,7 @@ import 'features/auth/auth_connection_screen.dart';
 import 'core/stremio/stremio_sync.dart';
 import 'core/logging/app_logger.dart';
 import 'core/logging/crash_reports.dart';
+import 'core/logging/memory_watch.dart';
 import 'core/notify/new_episode_inbox.dart';
 import 'core/notify/notification_service.dart';
 import 'core/ui/home_rows_prefs.dart';
@@ -211,6 +212,8 @@ Future<void> main() async {
       // Writes down what the app was doing when it stops responding, and shows
       // it in the log on the next start.
       unawaited(DesktopHangWatch.start());
+      // Writes every real rise and fall in memory to the memory log.
+      unawaited(MemoryWatch.start());
       // Fire the list-reveal animations promptly as items scroll in — the
       // detector defaults to a 500ms batch interval, which would blank-flash each
       // card before it reveals.
@@ -440,6 +443,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
 
   /// Rebuilds live routes when the theme's mutable colours change.
   final ThemeRepaintObserver _themeRepaint = ThemeRepaintObserver();
+  final MemoryPageObserver _memoryPages = MemoryPageObserver();
 
   bool _bootFailed = false;
   bool _reconnectRegistered = false;
@@ -1352,6 +1356,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
           _themeRepaint,
           if (shellFeatures) ...[
             Analytics.observer,
+            _memoryPages,
             appRouteObserver,
             RoutePopFocusObserver(),
           ],

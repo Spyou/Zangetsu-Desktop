@@ -152,6 +152,9 @@ class DesktopExtensionRuntime {
   /// True while the companion process is running and reachable.
   bool get isRunning => _process != null && _port != null;
 
+  /// Process id of the engine, also while it starts, for the memory log.
+  int? get enginePid => _process?.pid;
+
   /// True while a call or a start is running.
   bool get isBusy => _inFlight > 0 || _starting != null;
 
@@ -685,16 +688,23 @@ const extensionEngineMaxHeapMb = 1536;
 /// Aniyomi / Mihon heap limit when the PC's memory could not be read.
 const extensionEngineUnknownHeapMb = 768;
 
+/// An engine that did nothing for this long cleans up and gives memory back
+/// to Windows. The serial collector used before only cleaned up while it was
+/// busy, so after one big search an engine kept its highest size (1.6 GB in a
+/// test that needed 150 MB) until it was stopped.
+const engineIdleCleanupMs = 30000;
+
 /// Java memory options for the Aniyomi / Mihon engine (placed before
 /// `-jar`). The heap limit comes from [extensionEngineHeapMb]; the start
-/// size and the serial collector are unchanged. The free-ratio options keep
+/// size is unchanged and idle clean-up is [engineIdleCleanupMs]. The free-ratio options keep
 /// the heap close to what is really in use, so the higher limit does not
 /// mean higher memory use, and ExitOnOutOfMemoryError ends a broken engine
 /// so the next action starts a fresh one instead of failing until restart.
 List<String> extensionEngineJvmArgs(int systemMemoryMb) => [
   '-Xmx${extensionEngineHeapMb(systemMemoryMb)}m',
   '-Xms64m',
-  '-XX:+UseSerialGC',
+  '-XX:+UseG1GC',
+  '-XX:G1PeriodicGCInterval=$engineIdleCleanupMs',
   '-XX:MinHeapFreeRatio=10',
   '-XX:MaxHeapFreeRatio=30',
   '-XX:+ExitOnOutOfMemoryError',

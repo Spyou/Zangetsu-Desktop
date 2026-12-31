@@ -196,6 +196,10 @@ dependency_overrides:
   # of the created WebView2 environment; required for verification retries.
   flutter_inappwebview_windows:
     path: third_party/flutter_inappwebview_windows
+  # Frees decoded posters that scrolled away and decodes each poster once.
+  # See third_party/cached_network_image/PATCHES.txt for provenance.
+  cached_network_image:
+    path: third_party/cached_network_image
   media_kit:
     git:
       url: https://github.com/Predidit/media-kit.git

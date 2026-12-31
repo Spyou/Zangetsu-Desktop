@@ -1302,6 +1302,11 @@ class _PosterCardTitleState extends State<PosterCardTitle> {
           cacheManager: AppImageCache.manager,
           width: widget.width,
           height: widget.maxHeight,
+          // Logos come in full size (often 2000 px wide): decode only what
+          // the card shows, or a page of them takes gigabytes.
+          memCacheWidth: widget.width.isFinite && widget.width > 0
+              ? (widget.width * MediaQuery.devicePixelRatioOf(context)).ceil()
+              : null,
           fit: BoxFit.contain,
           alignment: Alignment.centerLeft,
           fadeInDuration: const Duration(milliseconds: 180),
