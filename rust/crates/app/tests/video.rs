@@ -13,7 +13,10 @@ use std::{
 
 use futures_lite::future;
 use media_core::{
-    playback::{Buffer, HdrOutput, Mode, OutputOptions, Phase, Status, SuperResolution, Volume},
+    playback::{
+        Buffer, EnhancementState, HdrOutput, Mode, OutputOptions, Phase, Status, SuperResolution,
+        Volume,
+    },
     source::{ClearKey, Media, MediaCandidate, Source, StreamOptions},
 };
 use media_mpv_desktop::MpvBackend;
@@ -33,6 +36,9 @@ struct Played {
     pictures: HashSet<u64>,
     /// Whether pictures came straight from the graphics system.
     shared: bool,
+    /// The widest picture, and whether Anime4K worked on any.
+    width: u32,
+    upscaled: bool,
     /// The most almost-white pixels in one picture.
     most_bright: usize,
     last: Status,
@@ -60,15 +66,37 @@ fn play(window_id: u64, clip: &str, keys: &[(&str, &str)]) -> Played {
             .collect(),
         ..Default::default()
     };
-    play_stream(window_id, clip, stream, None)
+    let setup = Setup {
+        stream,
+        ..Default::default()
+    };
+    play_with(window_id, clip, setup)
 }
 
-fn play_stream(
-    window_id: u64,
-    clip: &str,
+#[derive(Default)]
+struct Setup {
     stream: StreamOptions,
     target: Option<Target>,
-) -> Played {
+    upscale: SuperResolution,
+    /// Starts at half the video's size, and grows to three times it after a second.
+    grow: bool,
+}
+
+/// How the app gets its pictures. `None` copies them through memory.
+fn targets() -> Vec<Option<Target>> {
+    #[cfg(target_os = "macos")]
+    return vec![None, Some(Target::CoreVideo)];
+    #[cfg(not(target_os = "macos"))]
+    vec![None]
+}
+
+fn play_with(window_id: u64, clip: &str, setup: Setup) -> Played {
+    let Setup {
+        stream,
+        target,
+        upscale,
+        mut grow,
+    } = setup;
     static ENVIRONMENT: Once = Once::new();
     // SAFETY: every test comes through here before it starts any thread that reads it.
     ENVIRONMENT.call_once(|| unsafe { std::env::set_var("ZANGETSU_TEST_AUDIO", "1") });
@@ -94,7 +122,7 @@ fn play_stream(
             hardware: media_core::playback::HardwareDecode::Off,
             hardware_frames: None,
             render_precision: Default::default(),
-            super_resolution: SuperResolution::Off,
+            super_resolution: upscale,
             hdr: HdrOutput::Auto,
             interpolation: Default::default(),
             buffer: Buffer::VOD,
@@ -107,10 +135,13 @@ fn play_stream(
     };
     let backend = MpvBackend::default();
     let (player, mut updates) = backend.start(source, clip.into(), options, "test").unwrap();
-    player.resize(320., 180., 1.);
+    let start = if grow { [160., 90.] } else { [320., 180.] };
+    player.resize(start[0], start[1], 1.);
     let mut played = Played {
         pictures: HashSet::new(),
         shared: false,
+        width: 0,
+        upscaled: false,
         most_bright: 0,
         last: Status::default(),
         position: 0.,
@@ -121,6 +152,7 @@ fn play_stream(
             if let Some(frame) = update.frame {
                 played.shared |= matches!(frame, Frame::Shared(..));
                 if let Some(picture) = pixels(frame) {
+                    played.width = played.width.max(picture.width());
                     let bright = |pixel: &&image::Rgba<u8>| pixel.0[..3].iter().all(|c| *c > 200);
                     let bright = picture.pixels().filter(bright).count();
                     played.most_bright = played.most_bright.max(bright);
@@ -131,6 +163,11 @@ fn play_stream(
             }
             if let Some(status) = update.status {
                 played.position = played.position.max(status.position);
+                played.upscaled |= status.super_resolution.state == EnhancementState::Submitted;
+                if grow && played.position > 1. {
+                    grow = false;
+                    player.resize(960., 540., 1.);
+                }
                 played.sound |= status.info.as_ref().is_some_and(|info| {
                     info.audio.as_ref().is_some_and(|a| a.sample_rate.is_some())
                 });
@@ -165,19 +202,19 @@ fn pixels(frame: Frame) -> Option<image::RgbaImage> {
 
 #[test]
 fn styled_subtitles_are_drawn() {
-    // On Mac this is how the app plays: pictures skip mpv's usual drawing.
-    #[cfg(target_os = "macos")]
-    let targets = [None, Some(Target::CoreVideo)];
-    #[cfg(not(target_os = "macos"))]
-    let targets = [None];
-    for target in targets {
+    for target in targets() {
         for styled_subtitles in [false, true] {
             let stream = StreamOptions {
                 styled_subtitles,
                 ..Default::default()
             };
             let shared = target.is_some();
-            let played = play_stream(1, "styled.mkv", stream, target.clone());
+            let setup = Setup {
+                stream,
+                target: target.clone(),
+                ..Default::default()
+            };
+            let played = play_with(1, "styled.mkv", setup);
             eprintln!(
                 "subtitles {styled_subtitles}, shared {}: {} bright pixels",
                 played.shared, played.most_bright
@@ -189,6 +226,40 @@ fn styled_subtitles_are_drawn() {
             } else {
                 assert_eq!(played.most_bright, 0);
             }
+        }
+    }
+}
+
+#[test]
+fn resizing_and_anime4k_work_while_playing() {
+    for target in targets() {
+        let run = |upscale| {
+            let setup = Setup {
+                target: target.clone(),
+                upscale,
+                grow: true,
+                ..Default::default()
+            };
+            let played = play_with(1, "plain.mp4", setup);
+            eprintln!(
+                "{upscale:?}, shared {}: {} pictures, up to {} wide, upscaled {}",
+                played.shared,
+                played.pictures.len(),
+                played.width,
+                played.upscaled
+            );
+            assert!(played.to_the_end() && !played.pictures.is_empty());
+            played
+        };
+        let plain = run(SuperResolution::Off);
+        assert!(!plain.upscaled);
+        let upscaled = run(SuperResolution::Anime4kS);
+        assert!(plain.width >= 320);
+        // Software drawing, which is all Linux has on a machine like GitHub's,
+        // leaves enlarging to the window and has no Anime4K.
+        if cfg!(windows) || target.is_some() {
+            assert!(upscaled.upscaled);
+            assert_eq!(upscaled.width, 960);
         }
     }
 }
