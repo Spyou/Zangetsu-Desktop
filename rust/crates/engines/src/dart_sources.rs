@@ -12,7 +12,7 @@ pub struct DartSources(Lines);
 
 impl DartSources {
     pub fn start(program: &Path) -> Result<Self> {
-        let (helper, _) = Lines::start(quiet(&mut Command::new(program)))?;
+        let (helper, _) = Lines::start("dart", quiet(&mut Command::new(program)))?;
         helper.call("hello", json!({}), Duration::from_secs(10))?;
         Ok(Self(helper))
     }

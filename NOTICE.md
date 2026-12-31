@@ -300,6 +300,11 @@ rustls and webpki-roots
   License: Apache-2.0 OR ISC OR MIT, and CDLA-Permissive-2.0 for webpki-roots.
   Secure downloads for the test screen.
 
+sysinfo
+  https://crates.io/crates/sysinfo
+  License: MIT
+  Measures the engines' memory for the test logs.
+
 Dart source helper (dart-helper/)
   Bridge code from Spyou/Zangetsu-Source-Bridge, copied from the Flutter app.
   Notices: dart-helper/NOTICE.txt, dart-helper/LICENSES and dart-helper/CHANGES.md.

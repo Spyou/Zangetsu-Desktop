@@ -16,7 +16,11 @@ use media_core::playback::{
 use media_mpv_desktop::MpvBackend;
 use media_output::{Backend, Command, Frame, FrameRelease, Options, Player, Target};
 
-use crate::{identity, open::Open, throwaway::frames};
+use crate::{
+    identity,
+    open::Open,
+    throwaway::{frames, watcher::CountPlayer},
+};
 
 pub const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 const LOG_EVERY: Duration = Duration::from_secs(10);
@@ -44,6 +48,7 @@ pub struct PlayerView {
     logged: Instant,
     focus: FocusHandle,
     _backend: MpvBackend,
+    _count: CountPlayer,
     _updates: Option<Task<()>>,
     _window_events: [Subscription; 2],
 }
@@ -135,6 +140,7 @@ impl PlayerView {
             logged: Instant::now(),
             focus,
             _backend: backend,
+            _count: CountPlayer::new(),
             _updates: updates_task,
             _window_events: [display, visibility],
         };

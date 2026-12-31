@@ -121,6 +121,7 @@ fn main() {
     if let Err(error) = throwaway::frames::start(&data_dir.join("logs")) {
         eprintln!("Could not start the frame log: {error}");
     }
+    let logs = data_dir.join("logs");
     eprintln!(
         "{} {} ({}), {} {}",
         identity::APP_NAME,
@@ -129,6 +130,8 @@ fn main() {
         std::env::consts::OS,
         std::env::consts::ARCH
     );
+
+    throwaway::watcher::start(&logs, data_dir.join("throwaway/extensions/engine.log"));
 
     let (posters, launched) = match &request {
         Request::PosterTest(_) => match poster_test::make_posters(&data_dir.join("poster-test")) {
@@ -143,8 +146,14 @@ fn main() {
     };
 
     gpui_platform::application().run(move |cx| {
+        cx.on_app_quit(move |_| {
+            throwaway::watcher::closed_normally(&logs);
+            async {}
+        })
+        .detach();
         cx.set_app_identity(identity::APP_ID, identity::APP_NAME);
         cx.on_window_closed(|cx, _| {
+            eprintln!("app: window closed");
             if cx.windows().is_empty() {
                 cx.quit();
             }

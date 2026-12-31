@@ -162,6 +162,8 @@ jobs:
           head -5 "$data/logs/frames.csv"
           grep -q 'screen: 3 sources' "$data/logs/latest.log"
           grep -q 'walk: playing' "$data/logs/latest.log"
+          grep -q 'memory: after' "$data/logs/latest.log"
+          grep -q 'app: closed normally' "$data/logs/latest.log"
           grep -q ',Video,' "$data/logs/frames.csv"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -41,10 +41,11 @@ Please check
   - resizing and fullscreen work while playing
   - it still plays after the PC slept and woke up
 
-latest.log holds your graphics card's name, memory, errors, and how long each
-step took. frames.csv holds the time of every single frame. Neither holds the
-names or links of what you watch, unless an error message from the player
-repeats one.
+latest.log holds your graphics card's name, every step you took and how long it
+took, errors, crashes, what the engines print, and the memory of the app and
+each engine every 10 seconds. For each video link it says which source and website it came from, and
+whether it worked. It leaves out the rest of the link, unless an error message
+from the player repeats one. frames.csv holds the time of every single frame.
 
 License: GPL-3.0 with additional terms, see LICENSE, NOTICE.md and
 engines\licenses. The source is at https://github.com/Spyou/Zangetsu-Desktop on

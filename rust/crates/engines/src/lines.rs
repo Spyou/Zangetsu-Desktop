@@ -38,7 +38,10 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl Lines {
     /// The second value brings what the program reports without being asked.
-    pub(crate) fn start(command: &mut Command) -> Result<(Self, Receiver<Value>)> {
+    pub(crate) fn start(
+        name: &'static str,
+        command: &mut Command,
+    ) -> Result<(Self, Receiver<Value>)> {
         let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -56,6 +59,7 @@ impl Lines {
         let logs = shared.clone();
         thread::spawn(move || {
             each_line(log, |line| {
+                crate::log(name, &line);
                 let mut shared = lock(&logs);
                 if shared.log.len() == LOG_LINES {
                     shared.log.pop_front();

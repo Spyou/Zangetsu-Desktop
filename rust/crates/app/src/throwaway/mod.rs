@@ -4,6 +4,7 @@
 
 pub mod frames;
 mod sources;
+pub mod watcher;
 
 use std::{
     collections::HashMap,
@@ -42,11 +43,34 @@ enum Place {
 }
 
 struct Watching {
+    began: Instant,
     title: String,
     links: Vec<Link>,
     link: usize,
     player: Entity<PlayerView>,
     _changes: Subscription,
+}
+
+impl Watching {
+    /// What became of this link, when it is closed or replaced.
+    fn log_result(&self, cx: &gpui::App) {
+        let status = self.player.read(cx).status();
+        let result = match &status.phase {
+            Phase::Failed(reason) => format!("failed: {}", sources::only_hosts(reason)),
+            Phase::Loading => "never started".into(),
+            _ if status.position > 0. => "worked".into(),
+            _ => "opened, but didn't move".into(),
+        };
+        eprintln!(
+            "link {}: {result}, closed after {:.1}s, at {:.0}s of {:.0}s, {} frames dropped",
+            self.link + 1,
+            self.began.elapsed().as_secs_f64(),
+            status.position,
+            status.duration,
+            status.stats.decoder_dropped_frames.unwrap_or(0)
+                + status.stats.output_dropped_frames.unwrap_or(0)
+        );
+    }
 }
 
 struct Field {
@@ -170,8 +194,7 @@ impl Screen {
 
     fn fail(&mut self, error: impl Into<SharedString>) {
         let error = error.into();
-        // It may hold links, so the log only says that something failed.
-        eprintln!("screen: showed an error");
+        eprintln!("screen: error: {}", sources::only_hosts(&error));
         let cloudflare = error.contains("CLOUDFLARE") || error.contains("Cloudflare");
         self.message = Some(if cloudflare {
             "This site asks for a Cloudflare check, which this test screen can't do yet.".into()
@@ -214,6 +237,7 @@ impl Screen {
     }
 
     fn choose(&mut self, provider: Provider, window: &mut Window, cx: &mut Context<Self>) {
+        eprintln!("source: {} ({})", provider.name, provider.label());
         self.chosen = Some(provider);
         // `ZANGETSU_WALK` holds what to search for.
         self.search.text = std::env::var("ZANGETSU_WALK").unwrap_or_default();
@@ -229,6 +253,12 @@ impl Screen {
         self.items.clear();
         self.free_pictures(window, cx);
         let query = self.search.text.trim().to_owned();
+        let what = if query.is_empty() {
+            "popular titles"
+        } else {
+            "a search"
+        };
+        eprintln!("screen: {what}, page {page}");
         self.ask(
             "listing titles",
             format!("Loading {}…", provider.name),
@@ -281,10 +311,20 @@ impl Screen {
                 let _ = send.send_blocking(sources.picture(&provider, &picture, size, wanted));
             });
             cx.spawn_in(window, async move |screen, cx| {
-                let image = receive.recv().await.ok().and_then(Result::ok);
+                let image = match receive.recv().await {
+                    Ok(Ok(image)) => Some(image),
+                    Ok(Err(error)) => {
+                        eprintln!("picture: failed: {}", sources::only_hosts(&error));
+                        None
+                    }
+                    Err(_) => None,
+                };
                 let _ = screen.update_in(cx, |screen, _, cx| {
                     if let Some(place) = screen.pictures.get_mut(&url) {
-                        *place = image.map(Arc::new);
+                        *place = image.map(|image| {
+                            count_picture(&image, true);
+                            Arc::new(image)
+                        });
                         cx.notify();
                     }
                 });
@@ -296,6 +336,7 @@ impl Screen {
     fn free_pictures(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         for (_, image) in self.pictures.drain() {
             if let Some(image) = image {
+                count_picture(&image, false);
                 cx.drop_image(image, Some(window));
             }
         }
@@ -369,12 +410,14 @@ impl Screen {
             return;
         }
         self.page_shown = index;
+        eprintln!("screen: page {} of {}", index + 1, self.pages.len());
         // Keep the page before, and have the next two ready.
         let near = index.saturating_sub(1)..(index + 3).min(self.pages.len());
         for (other, page) in self.pages.iter().enumerate() {
             if !near.contains(&other)
                 && let Some(Some(image)) = self.pictures.remove(&page.url)
             {
+                count_picture(&image, false);
                 cx.drop_image(image, Some(window));
             }
         }
@@ -391,6 +434,12 @@ impl Screen {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        eprintln!(
+            "link {} of {}: {}",
+            link + 1,
+            links.len(),
+            links[link].describe()
+        );
         let source = links[link].source();
         self.play(title, links, link, source, window, cx);
     }
@@ -413,6 +462,7 @@ impl Screen {
         let player = cx.new(|cx| PlayerView::new(open, window, cx));
         let changes = cx.observe(&player, |_, _, cx| cx.notify());
         self.watching = Some(Watching {
+            began: Instant::now(),
             title,
             links,
             link,
@@ -431,6 +481,10 @@ impl Screen {
         self.request.fetch_add(1, Ordering::Relaxed);
         self.busy = None;
         self.from_source = false;
+        eprintln!(
+            "screen: a file or pasted link, {}",
+            kind_of_address(&address)
+        );
         let source = Source::Online(Media {
             audio_key: None,
             volume: None,
@@ -449,6 +503,7 @@ impl Screen {
 
     fn stop(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(watching) = self.watching.take() {
+            watching.log_result(cx);
             watching
                 .player
                 .update(cx, |player, cx| player.close(window, cx));
@@ -456,6 +511,7 @@ impl Screen {
     }
 
     fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        eprintln!("screen: back");
         self.request.fetch_add(1, Ordering::Relaxed);
         self.busy = None;
         self.message = None;
@@ -464,6 +520,7 @@ impl Screen {
             Place::Pages => {
                 for page in self.pages.drain(..) {
                     if let Some(Some(image)) = self.pictures.remove(&page.url) {
+                        count_picture(&image, false);
                         cx.drop_image(image, Some(window));
                     }
                 }
@@ -524,6 +581,7 @@ impl Screen {
             work,
             |screen, answer, window, cx| match answer {
                 Ok(()) => {
+                    eprintln!("screen: a source was added");
                     screen.list_sources(window, cx);
                 }
                 Err(error) => screen.fail(error),
@@ -967,6 +1025,7 @@ impl Screen {
                                 .on_click(cx.listener(
                                     move |screen, _, window, cx| {
                                         if let Some(old) = screen.watching.take() {
+                                            old.log_result(cx);
                                             old.player.update(cx, |player, cx| {
                                                 player.close(window, cx);
                                             });
@@ -1144,6 +1203,30 @@ impl Render for Screen {
                 screen.take(files.0.to_vec(), window, cx);
             }))
             .child(content)
+    }
+}
+
+fn kind_of_address(address: &str) -> String {
+    if address.contains("://") {
+        sources::only_hosts(address)
+    } else {
+        let kind = address
+            .rsplit_once('.')
+            .map_or("no ending", |(_, kind)| kind);
+        format!("a {kind} file on this PC")
+    }
+}
+
+/// Keeps the numbers for the memory log.
+fn count_picture(image: &RenderImage, added: bool) {
+    let size = image.size(0);
+    let bytes = u64::from(u32::from(size.width)) * u64::from(u32::from(size.height)) * 4;
+    if added {
+        watcher::PICTURES.fetch_add(1, Ordering::Relaxed);
+        watcher::PICTURE_BYTES.fetch_add(bytes, Ordering::Relaxed);
+    } else {
+        watcher::PICTURES.fetch_sub(1, Ordering::Relaxed);
+        watcher::PICTURE_BYTES.fetch_sub(bytes, Ordering::Relaxed);
     }
 }
 

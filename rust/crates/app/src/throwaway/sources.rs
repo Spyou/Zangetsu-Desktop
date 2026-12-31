@@ -75,6 +75,23 @@ pub struct Link {
 }
 
 impl Link {
+    /// For the log: enough to see why a link fails, without the link itself.
+    pub fn describe(&self) -> String {
+        let path = self.url.split(['?', '#']).next().unwrap_or_default();
+        let kind = [".m3u8", ".mpd", ".mp4", ".mkv", ".webm"]
+            .into_iter()
+            .find(|kind| path.ends_with(kind))
+            .unwrap_or("unknown kind");
+        format!(
+            "{:?}, {}, {kind}, {} headers, referer {}, {} keys",
+            self.name,
+            only_hosts(&self.url),
+            self.stream.headers.len(),
+            if self.referer.is_empty() { "no" } else { "yes" },
+            self.stream.clear_keys.len()
+        )
+    }
+
     pub fn source(&self) -> Source {
         Source::Online(Media {
             audio_key: None,
@@ -650,6 +667,28 @@ fn text(error: impl std::fmt::Display) -> String {
     error.to_string()
 }
 
+/// Shortens every web address to its site, because the rest can hold private codes.
+pub fn only_hosts(message: &str) -> String {
+    let mut kept = String::new();
+    let mut rest = message;
+    while let Some(at) = rest.find("://") {
+        let (before, after) = rest.split_at(at + 3);
+        kept.push_str(before);
+        let end = after
+            .find(|c: char| c.is_whitespace() || "\"'<>),".contains(c))
+            .unwrap_or(after.len());
+        let address = &after[..end];
+        let site = address.split(['/', '?', '#']).next().unwrap_or_default();
+        // A name and password can stand before the site.
+        kept.push_str(site.rsplit('@').next().unwrap_or_default());
+        if site.len() < address.len() {
+            kept.push_str("/…");
+        }
+        rest = &after[end..];
+    }
+    kept + rest
+}
+
 /// Descriptions can hold web page code and be very long.
 fn plain(description: &str) -> String {
     let mut inside = false;
@@ -853,6 +892,19 @@ mod tests {
         assert_eq!(
             plain("<b>Old</b>\n\n film <a href='x'>here</a>"),
             "Old film here"
+        );
+    }
+
+    #[test]
+    fn the_log_keeps_only_the_site_of_a_link() {
+        assert_eq!(
+            only_hosts("HTTP 403 for https://me:pw@a.example/x.m3u8?token=1, \"http://b.example\""),
+            "HTTP 403 for https://a.example/…, \"http://b.example\""
+        );
+        let video = json!({ "url": "https://a.example/x.m3u8?token=1", "name": "HD" });
+        assert_eq!(
+            link(&video, "url", "name").describe(),
+            "\"HD\", https://a.example/…, .m3u8, 0 headers, referer no, 0 keys"
         );
     }
 

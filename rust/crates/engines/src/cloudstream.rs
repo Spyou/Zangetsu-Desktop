@@ -23,7 +23,7 @@ impl CloudStream {
             .arg(all_jars(jars))
             .args(["dev.akash.cs3engine.jvm.MainKt", "--stdio"])
             .arg(data);
-        let (engine, events) = Lines::start(&mut command)?;
+        let (engine, events) = Lines::start("cloudstream", &mut command)?;
         engine.call("hello", json!({}), Duration::from_secs(40))?;
         Ok((Self(engine), events))
     }

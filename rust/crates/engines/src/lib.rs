@@ -13,12 +13,26 @@ mod extensions;
 mod java;
 mod lines;
 
-use std::{fmt, io, time::Duration};
+use std::{fmt, io, sync::OnceLock, time::Duration};
 
 pub use cloudstream::CloudStream;
 pub use dart_sources::DartSources;
 pub use extensions::{Extensions, Kind};
 pub use java::Java;
+
+static LOG: OnceLock<fn(&str, &str)> = OnceLock::new();
+
+/// Passes on every line that CloudStream and the Dart helper print. The
+/// extension engine writes `engine.log` in its data folder instead.
+pub fn on_log(log: fn(engine: &str, line: &str)) {
+    let _ = LOG.set(log);
+}
+
+pub(crate) fn log(engine: &str, line: &str) {
+    if let Some(log) = LOG.get() {
+        log(engine, line);
+    }
+}
 
 #[derive(Debug)]
 pub enum Error {
