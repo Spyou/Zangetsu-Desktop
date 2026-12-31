@@ -14,7 +14,7 @@ use media_core::playback::{
     SuperResolution, VideoCommand, Volume,
 };
 use media_mpv_desktop::MpvBackend;
-use media_output::{Backend, Command, Frame, FrameRelease, Options, Player};
+use media_output::{Backend, Command, Frame, FrameRelease, Options, Player, Target};
 
 use crate::{identity, open::Open};
 
@@ -63,7 +63,7 @@ impl PlayerView {
                 volume: Volume::default(),
                 audio_delay_ms: 0,
             },
-            target: window.video_target(),
+            target: target(window),
             mode_switch: false,
             startup_trace: None,
         };
@@ -259,6 +259,19 @@ impl PlayerView {
         }
         cx.stop_propagation();
     }
+}
+
+/// How to hand pictures to the window without copying them.
+fn target(window: &Window) -> Option<Target> {
+    let target = window.video_target();
+    // Raw decoded pictures would skip mpv's drawing, and with it the styled
+    // subtitles. Mac has no such switch yet (task 6).
+    #[cfg(target_os = "linux")]
+    let target = target.map(|Target::DmaBuf(mut target)| {
+        target.direct_yuv = false;
+        Target::DmaBuf(target)
+    });
+    target
 }
 
 fn phase_name(phase: &Phase) -> String {

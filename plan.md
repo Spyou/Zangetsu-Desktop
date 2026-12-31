@@ -72,12 +72,20 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - **Add DASH to the mpv build first.** `scripts/desktop/build-libmpv` leaves out libxml2 and the `dash` demuxer, so normal DASH videos can fail too. Build libxml2, then add `--enable-libxml2` and `dash` to `--enable-demuxer`. Check the Windows mpv file we ship as well.
   - Use FFmpeg 8.1 or newer. It takes several ClearKey keys.
   - *Test on Windows: a normal DASH video, a ClearKey one with one key, and one with different video and audio keys. Also 4K, styled subtitles, Anime4K, resize, fullscreen, sleep and wake, and 2 hours without a crash or growing memory.*
+  - **So far (31 Dec 2026):** our own mpv builds with DASH. Normal DASH and ClearKey with one and two keys play in automatic tests on Windows and Linux, and every picture matches the unencrypted clip. Two DASH videos at once crashed because of a bug in FFmpeg; our mpv build fixes it. Styled subtitles, seeking and 4K were seen working on Linux without a graphics card, and 20 minutes of play stayed at 344 MB.
+  - **Still to test on a real Windows PC:** drawing on the graphics card, 4K, styled subtitles, Anime4K, resize, fullscreen, sleep and wake, and 2 hours of play.
+  - The mpv file that the Flutter app ships (2.3.9 Beta 2) has DASH, but its FFmpeg is 7.1.5, so it takes only one ClearKey key.
+  - For task 19: without a key the player says "ended", not "failed". Show a clear error.
 - [ ] **6. Video on Mac and Linux.** Both use a patched mpv that we build ourselves (`scripts/desktop/build-libmpv`), with the same DASH fix and FFmpeg version. *Test: the same checks as task 5 on a real Mac and Linux PC, with a 30-minute run.*
+  - On Mac, pictures go straight from the decoder to the window, so styled subtitles aren't drawn yet. mpv has to draw them on top. Windows and Linux are fine.
 - [ ] **7. Speed.** A grid of 1,000 posters. *Test: on the same PC, startup and memory (without Java) are at most half of Flutter's, and under 1% of frames drop while scrolling.*
+  - **So far:** `zangetsu-rust --poster-test` scrolls through 1,000 posters and prints start time, missed frames and memory. At most 120 pictures are in memory at once. The numbers have to come from the Windows PC in [Flutter numbers](#flutter-numbers-on-windows), with a release build.
 - [ ] **8. Java and Dart providers.** Prove the hard providers early.
   - CloudStream uses JSON over stdin/stdout. Miwayomi uses local HTTP with a key and won't start on Java 20 or older.
   - Dart helper: build `third_party/zangetsu_source_bridge` and `third_party/d4rt` into a small program. Replace its few Flutter imports first (`cloudflare_http.dart`, `runtime_worker.dart`, `js_runtime.dart`).
   - *Test on Windows, Mac and Linux: one CloudStream, Aniyomi, Mihon and Dart Mangayomi source each go from search to a playable link or pages, including one Cloudflare site.*
+  - **So far:** `rust/crates/engines` starts all three engines and `dart-helper` is the Dart program (17 MB, no Flutter). CloudStream's own test extension goes from its home page to a link, a made-up Dart source goes from search to a link, and the Aniyomi and Mihon engine starts and answers. A stuck Dart source is ended alone, and a Cloudflare page is reported so that the app can open its window.
+  - **Still to test:** one real source of each kind and one Cloudflare site, on all three systems.
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
 
 ## Phase 2: First beta (Windows, Mac and Linux)
