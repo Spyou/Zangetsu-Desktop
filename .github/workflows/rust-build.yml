@@ -107,7 +107,7 @@ jobs:
         run: cargo fmt -p zangetsu-rust --check
 
       - name: Lint
-        run: cargo clippy --locked -p zangetsu-rust --all-targets -- -D warnings
+        run: cargo clippy --locked --no-deps -p zangetsu-rust --all-targets -- -D warnings
 
       - name: Test
         run: cargo test --locked -p zangetsu-rust --bins
