@@ -5,7 +5,7 @@ Write your answer under each one. Until then I use the default.
 ## 1. May GitHub Actions attach a Windows test build to each run? (tasks 5 and 7)
 This is the one that holds things up most: without it you would have to build mpv yourself to test video. It isn't a release, but the repo is public, so anyone signed in to GitHub could download it.
 - **Default:** no. Nothing is uploaded.
-- **Answer:**
+- **Answer:** not now (31 Dec 2026). Tasks 5 and 7 wait until you want to test on your PC.
 
 ## 2. Do you have the source for the modified Miwayomi engine? (task 3)
 Your account uploaded the engine, and its notice mentions a "matching source archive". Look on your PC for a folder or zip with "miwayomi" in its name, from around 23 November 2026.
