@@ -63,7 +63,7 @@ fn version(text: &str) -> Option<u32> {
 }
 
 /// Keeps a black console window from flashing up on Windows.
-fn quiet(command: &mut Command) -> &mut Command {
+pub(crate) fn quiet(command: &mut Command) -> &mut Command {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

@@ -58,13 +58,13 @@ jobs:
 
       # Only our own code: the copies in rust/vendor keep their original style.
       - name: Check formatting
-        run: cargo fmt -p zangetsu-rust --check
+        run: cargo fmt -p zangetsu-rust -p engines --check
 
       - name: Lint
-        run: cargo clippy --locked --no-deps -p zangetsu-rust --all-targets -- -D warnings
+        run: cargo clippy --locked --no-deps -p zangetsu-rust -p engines --all-targets -- -D warnings
 
       - name: Test
-        run: cargo test --locked -p zangetsu-rust --bins
+        run: cargo test --locked -p zangetsu-rust -p engines --lib --bins
 
       - name: Build
         run: cargo build --locked -p zangetsu-rust

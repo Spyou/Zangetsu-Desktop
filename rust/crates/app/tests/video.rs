@@ -3,7 +3,13 @@
 //! This checks what task 5 added to mpv: normal DASH, and ClearKey with one key
 //! and with separate video and audio keys. It doesn't check drawing on the GPU.
 
-use std::{path::Path, sync::Once, time::Duration};
+use std::{
+    collections::HashSet,
+    hash::{DefaultHasher, Hash, Hasher},
+    path::Path,
+    sync::Once,
+    time::Duration,
+};
 
 use futures_lite::future;
 use media_core::{
@@ -23,14 +29,20 @@ const AUDIO: (&str, &str) = (
 );
 
 struct Played {
-    /// The last picture, as BGRA.
-    picture: Option<Vec<u8>>,
+    /// A fingerprint of every picture shown.
+    pictures: HashSet<u64>,
     last: Status,
     position: f64,
     sound: bool,
 }
 
 impl Played {
+    /// How many of these pictures the other run showed as well, in percent. Two
+    /// good runs skip a frame here and there, so this isn't always 100.
+    fn same_as(&self, other: &Self) -> usize {
+        self.pictures.intersection(&other.pictures).count() * 100 / self.pictures.len().max(1)
+    }
+
     fn to_the_end(&self) -> bool {
         self.last.phase == Phase::Ended && self.position > 3.5
     }
@@ -83,7 +95,7 @@ fn play(window_id: u64, clip: &str, keys: &[(&str, &str)]) -> Played {
     let (player, mut updates) = backend.start(source, clip.into(), options, "test").unwrap();
     player.resize(320., 180., 1.);
     let mut played = Played {
-        picture: None,
+        pictures: HashSet::new(),
         last: Status::default(),
         position: 0.,
         sound: false,
@@ -91,7 +103,9 @@ fn play(window_id: u64, clip: &str, keys: &[(&str, &str)]) -> Played {
     let watch = async {
         while let Some(update) = updates.next().await {
             if let Some(Frame::Pixels(picture)) = update.frame {
-                played.picture = Some(picture.into_bgra().into_raw());
+                let mut fingerprint = DefaultHasher::new();
+                picture.into_bgra().as_raw().hash(&mut fingerprint);
+                played.pictures.insert(fingerprint.finish());
             }
             if let Some(status) = update.status {
                 played.position = played.position.max(status.position);
@@ -119,27 +133,28 @@ fn play(window_id: u64, clip: &str, keys: &[(&str, &str)]) -> Played {
 fn dash_and_clearkey_streams_play() {
     let plain = play(1, "plain/a.mpd", &[]);
     assert!(plain.to_the_end() && plain.sound);
-    let picture = plain.picture.expect("no picture");
+    assert!(plain.pictures.len() > 40, "{}", plain.pictures.len());
 
     for (clip, keys) in [
         ("one-key/a.mpd", &[VIDEO][..]),
         ("two-keys/a.mpd", &[VIDEO, AUDIO]),
     ] {
         let played = play(1, clip, keys);
-        assert!(played.to_the_end() && played.sound, "{clip}");
-        assert!(
-            played.picture.as_ref() == Some(&picture),
-            "{clip}: the picture is damaged"
+        let same = played.same_as(&plain);
+        eprintln!(
+            "{clip}: {} pictures, {same}% the same",
+            played.pictures.len()
         );
+        assert!(played.to_the_end() && played.sound, "{clip}");
+        assert!(same >= 80, "{clip}: the picture is damaged");
     }
 }
 
 #[test]
 fn a_missing_or_wrong_video_key_never_shows_the_picture() {
-    let picture = play(1, "plain/a.mpd", &[]).picture.expect("no picture");
+    let plain = play(1, "plain/a.mpd", &[]);
     for keys in [&[][..], &[(VIDEO.0, AUDIO.1)]] {
-        let played = play(1, "one-key/a.mpd", keys);
-        assert!(played.picture.as_ref() != Some(&picture));
+        assert_eq!(play(1, "one-key/a.mpd", keys).same_as(&plain), 0);
     }
 }
 

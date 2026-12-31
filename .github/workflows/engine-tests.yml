@@ -1,0 +1,112 @@
+# Starts the Java engines and the Dart helper from Rust (task 8 in plan.md).
+# The CloudStream engine comes from the old-flutter-app branch and the other one
+# from our own release, because neither belongs in this branch.
+# No releases, no uploads and no secrets.
+name: Engine tests
+
+on:
+  push:
+    branches: [zangetsu-rust]
+    paths:
+      - 'rust/crates/engines/**'
+      - 'rust/Cargo.lock'
+      - 'dart-helper/**'
+      - '.github/workflows/engine-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ENGINES_URL: https://github.com/Spyou/Zangetsu-Desktop/releases/download/v2.3.7-beta3/Zangetsu-engines.zip
+  ENGINES_SHA256: 63058e88611300738a0579146017c1fcec9da540beb787febc5d3f617145f694
+
+jobs:
+  engines:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-2025
+          - name: Linux
+            runner: ubuntu-24.04
+          - name: Mac
+            runner: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the CloudStream engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d0ddfd4adae57b4406ffe2fb782a2d2b6ab93e9d
+          path: old-app
+          persist-credentials: false
+          sparse-checkout: |
+            packages/cs3_engine/assets/engine
+            packages/cs3_engine/engine/test-fixtures
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: '3.14.5'
+
+      - name: Restore the extension engine
+        id: engine
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: engine/miwayomi-all.jar
+          key: miwayomi-${{ env.ENGINES_SHA256 }}
+          enableCrossOsArchive: true
+
+      - name: Get the extension engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o engines.zip "$ENGINES_URL"
+          if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
+          echo "$ENGINES_SHA256  engines.zip" | $sum --check
+          mkdir -p engine
+          unzip -q -j engines.zip extension-engine/miwayomi-all.jar -d engine
+          rm engines.zip
+
+      - name: Build the Dart helper
+        working-directory: dart-helper
+        run: |
+          dart pub get --enforce-lockfile
+          dart analyze bin lib
+          mkdir -p build
+          dart compile exe bin/zangetsu_dart_sources.dart -o build/zangetsu_dart_sources.exe
+
+      - name: Install Rust from rust-toolchain.toml
+        working-directory: rust
+        run: rustup toolchain install --no-self-update
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+
+      - name: Test the engines
+        working-directory: rust
+        run: |
+          root=$(cd .. && if [[ $RUNNER_OS == Windows ]]; then pwd -W; else pwd; fi)
+          export CLOUDSTREAM_ENGINE="$root/old-app/packages/cs3_engine/assets/engine"
+          export CLOUDSTREAM_TEST_PLUGIN="$root/old-app/packages/cs3_engine/engine/test-fixtures/SkyStreamTest.cs3"
+          export EXTENSION_ENGINE="$root/engine/miwayomi-all.jar"
+          export DART_HELPER="$root/dart-helper/build/zangetsu_dart_sources.exe"
+          cargo test --locked -p engines -- --include-ignored --nocapture

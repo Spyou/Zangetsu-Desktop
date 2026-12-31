@@ -278,5 +278,18 @@ dirs
   License: MIT OR Apache-2.0
   Finds the user's data folder on each system.
 
+ureq, getrandom and memory-stats
+  https://crates.io/crates/ureq, https://crates.io/crates/getrandom and
+  https://crates.io/crates/memory-stats
+  License: MIT OR Apache-2.0
+  Local requests to the extension engine, its secret key, and the memory log.
+
+Dart source helper (dart-helper/)
+  Bridge code from Spyou/Zangetsu-Source-Bridge, copied from the Flutter app.
+  Notices: dart-helper/NOTICE.txt, dart-helper/LICENSES and dart-helper/CHANGES.md.
+  It includes d4rt 0.2.4 (https://github.com/kodjodevf/d4rt), MIT, with the
+  patches listed in dart-helper/third_party/d4rt/PATCHES.txt. Its other Dart
+  packages are listed with exact versions in dart-helper/pubspec.lock.
+
 Other Rust packages are listed with exact versions in rust/Cargo.lock and are
 used under their respective open-source licenses.

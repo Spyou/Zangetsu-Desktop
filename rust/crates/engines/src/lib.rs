@@ -1,18 +1,22 @@
 //! Runs the optional extension engines, each in its own process.
 //!
 //! - [`CloudStream`] talks JSON lines over stdin and stdout.
+//! - [`DartSources`] (Mangayomi sources written in Dart) does the same.
 //! - [`Extensions`] (Aniyomi and Mihon) talks HTTP on this PC only, with a key.
 //!
 //! Calls block, so make them from a background thread. An engine stops when its
 //! value is dropped.
 
 mod cloudstream;
+mod dart_sources;
 mod extensions;
 mod java;
+mod lines;
 
 use std::{fmt, io, time::Duration};
 
 pub use cloudstream::CloudStream;
+pub use dart_sources::DartSources;
 pub use extensions::{Extensions, Kind};
 pub use java::Java;
 
