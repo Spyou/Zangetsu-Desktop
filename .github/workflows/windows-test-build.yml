@@ -146,7 +146,8 @@ jobs:
           cat "$log"
           grep -q 'long test finished' "$log"
 
-      # CloudStream's own test extension shows that the bundled Java works.
+      # CloudStream's own test extension brings two sources, and shows that the
+      # bundled Java works.
       - name: Check that the screen finds and plays a film
         env:
           MPV_DIR: ''
@@ -159,7 +160,7 @@ jobs:
           timeout 180 ./zangetsu-rust.exe || true
           cat "$data/logs/latest.log"
           head -5 "$data/logs/frames.csv"
-          grep -q 'screen: 2 sources' "$data/logs/latest.log"
+          grep -q 'screen: 3 sources' "$data/logs/latest.log"
           grep -q 'walk: playing' "$data/logs/latest.log"
           grep -q ',Video,' "$data/logs/frames.csv"
 
