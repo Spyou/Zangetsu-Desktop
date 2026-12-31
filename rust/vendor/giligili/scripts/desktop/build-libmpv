@@ -185,6 +185,10 @@ sed -i.bak "/^Libs:/s/$/ $xml_libs/" deps/lib/pkgconfig/libxml-2.0.pc
 
 (
     cd ffmpeg
+    # Zangetsu: FFmpeg frees libxml2's shared memory after every DASH manifest, which
+    # crashes any other video that is reading one. libxml2 cleans up by itself.
+    grep -q '^        xmlCleanupParser();$' libavformat/dashdec.c
+    sed -i.bak '/^        xmlCleanupParser();$/d' libavformat/dashdec.c
     ./configure --prefix="$prefix" --disable-autodetect --disable-everything --disable-programs \
         --disable-doc --disable-debug --disable-avdevice --enable-static --enable-pic \
         --enable-network --enable-zlib --enable-iconv --enable-libdav1d \

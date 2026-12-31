@@ -17,7 +17,7 @@ The folder structure inside each copy matches the original, so fixes can be comp
 
 **giligili**
 - Only the video player and its mpv build script are here.
-- `scripts/desktop/build-libmpv`: builds libxml2 and turns on FFmpeg's `dash` demuxer.
+- `scripts/desktop/build-libmpv`: builds libxml2 and turns on FFmpeg's `dash` demuxer. It also removes an FFmpeg call that crashed when two DASH videos played at once.
 - `apps/desktop/media-mpv/build.rs`, `src/playback/library.rs`: load only our own mpv, from beside the app or from `MPV_DIR`.
 - `apps/desktop/media-mpv/src/playback.rs`: `ZANGETSU_TEST_AUDIO` replaces the sound card in tests.
 - Common log messages are in English. Other messages are still Chinese, so never show them to users.

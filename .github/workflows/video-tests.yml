@@ -110,12 +110,3 @@ jobs:
       - name: Play two DASH videos at once
         if: ${{ !cancelled() }}
         run: cargo test --locked -p zangetsu-rust --test video -- --nocapture two_dash_videos_play_at_once
-
-      - name: Show where it crashed (Windows)
-        if: ${{ failure() && runner.os == 'Windows' }}
-        run: |
-          cdb="/c/Program Files (x86)/Windows Kits/10/Debuggers/x64/cdb.exe"
-          exe=$(ls -t target/debug/build/zangetsu-rust/*/out/video-*.exe target/debug/deps/video-*.exe 2>/dev/null | head -1)
-          cd crates/app
-          MPV_DIR=$(cygpath -w "$PWD/../../target/mpv") "$cdb" -g -G -y "$(cygpath -w "$(dirname "../../$exe")")" \
-            -c ".ecxr; kn 40; ~*kn 14; lm m libmpv*; q" "$(cygpath -w "../../$exe")" --nocapture at_once 2>&1 | tail -250
