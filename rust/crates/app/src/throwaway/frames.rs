@@ -16,6 +16,7 @@ use std::{
 };
 
 const NAME: &str = "frames.csv";
+const SAVE_EVERY: Duration = Duration::from_secs(1);
 const SUMMARY_EVERY: Duration = Duration::from_secs(10);
 /// The screen stands still when nothing changes. Longer gaps are that, not lag.
 const STANDING_STILL: Duration = Duration::from_millis(500);
@@ -76,9 +77,10 @@ fn write(frames: &Receiver<Frame>, file: &mut impl Write, started: Instant) {
     let mut last: [Option<Instant>; 2] = [None; 2];
     let mut gaps: [Vec<Duration>; 2] = Default::default();
     let mut summary = Instant::now();
+    let mut saved = Instant::now();
     let mut lines = 0;
     loop {
-        match frames.recv_timeout(Duration::from_secs(1)) {
+        match frames.recv_timeout(SAVE_EVERY) {
             Ok(frame) => {
                 let index = frame.kind as usize;
                 let gap = last[index]
@@ -99,13 +101,16 @@ fn write(frames: &Receiver<Frame>, file: &mut impl Write, started: Instant) {
                     );
                 }
             }
-            // So that a crash loses a second at most.
-            Err(RecvTimeoutError::Timeout) => drop(file.flush()),
+            Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return,
+        }
+        // Closing the app, or a crash, then loses a second at most.
+        if saved.elapsed() >= SAVE_EVERY {
+            saved = Instant::now();
+            let _ = file.flush();
         }
         if summary.elapsed() >= SUMMARY_EVERY {
             summary = Instant::now();
-            let _ = file.flush();
             for (kind, gaps) in [Kind::Screen, Kind::Video].into_iter().zip(&mut gaps) {
                 if let Some(text) = summarize(gaps) {
                     eprintln!("frames: {kind:?}: {text}");
