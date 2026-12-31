@@ -46,10 +46,9 @@ fn cloudstream_finds_a_film_on_the_internet_archive() {
     let load = json!({ "provider": provider, "url": film["url"] });
     let page = engine.call("load", load, LIMIT).unwrap();
     println!("page: {} {}", page["name"], page["type"]);
-    let data = page["dataUrl"].as_str().map_or_else(
-        || page["episodes"][0]["data"].clone(),
-        |data| Value::from(data),
-    );
+    let data = page["dataUrl"]
+        .as_str()
+        .map_or_else(|| page["episodes"][0]["data"].clone(), Value::from);
     let links = json!({ "provider": provider, "data": data, "timeoutMs": 60000 });
     let links = engine.call("loadLinks", links, LIMIT).unwrap();
     println!("link: {}", links["links"][0]);
