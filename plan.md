@@ -10,6 +10,7 @@
 |---|---|---|
 | 1 | `da717a1` (31 Dec 2026) | `d0ddfd4` (31 Dec 2026) |
 | 4 | `da717a1` (31 Dec 2026), no new commits | `d0ddfd4` (31 Dec 2026), no new commits |
+| 5 | `da717a1` (31 Dec 2026), no new commits | `d0ddfd4` (31 Dec 2026), no new commits |
 
 ## Flutter numbers on Windows
 Measured in December 2026 on an Intel Core i5-8250U with UHD Graphics 620, 24 GB RAM and Windows 11 Pro. App: 2.3.9 Beta 2. The start and dropped-frame numbers use a test build with the watch-page glow off.
@@ -63,7 +64,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`). It isn't in the two public repos. The existing file already starts on an Apple chip Mac with Java 21, so this doesn't block Mac. We need the source to fix bugs. *Test: it builds, or we agree to reuse the existing file.*
 
 ## Phase 1: Prove it
-- [ ] **4. Branch and empty app.** Bring in this `plan.md` and `feature-list.md`, open a GPUI window, and set up automatic builds for Windows, Linux and Mac. *Test: all three builds pass and `main` is unchanged.*
+- [x] **4. Branch and empty app.** Done on 31 Dec 2026: [all three builds passed](https://github.com/Spyou/Zangetsu-Desktop/actions/runs/52962815608). The window was opened on Linux only, not yet on Windows or Mac. Bring in this `plan.md` and `feature-list.md`, open a GPUI window, and set up automatic builds for Windows, Linux and Mac. *Test: all three builds pass and `main` is unchanged.*
 - [ ] **5. Video.** Use the player from [GiliGili](https://github.com/mengdehong/GiliGili) (MIT, commit `51b5919`).
   - Start with `apps/desktop/media-mpv`. It also needs `media-output`, `components`, `memory-allocator`, `shared/media-core`, `shared/media-mpv` and `vendor/libmpv2-sys`.
   - It needs the GPUI fork `mengdehong/gpui` at `18afa42`. Keep our own copy of both.

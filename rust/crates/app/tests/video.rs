@@ -36,7 +36,7 @@ impl Played {
     }
 }
 
-fn play(clip: &str, keys: &[(&str, &str)]) -> Played {
+fn play(window_id: u64, clip: &str, keys: &[(&str, &str)]) -> Played {
     static ENVIRONMENT: Once = Once::new();
     // SAFETY: every test comes through here before it starts any thread that reads it.
     ENVIRONMENT.call_once(|| unsafe { std::env::set_var("ZANGETSU_TEST_AUDIO", "1") });
@@ -60,7 +60,7 @@ fn play(clip: &str, keys: &[(&str, &str)]) -> Played {
         },
     });
     let options = Options {
-        window_id: 1,
+        window_id,
         start: Default::default(),
         mode: Mode::Video,
         video: Default::default(),
@@ -117,7 +117,7 @@ fn play(clip: &str, keys: &[(&str, &str)]) -> Played {
 
 #[test]
 fn dash_and_clearkey_streams_play() {
-    let plain = play("plain/a.mpd", &[]);
+    let plain = play(1, "plain/a.mpd", &[]);
     assert!(plain.to_the_end() && plain.sound);
     let picture = plain.picture.expect("no picture");
 
@@ -125,7 +125,7 @@ fn dash_and_clearkey_streams_play() {
         ("one-key/a.mpd", &[VIDEO][..]),
         ("two-keys/a.mpd", &[VIDEO, AUDIO]),
     ] {
-        let played = play(clip, keys);
+        let played = play(1, clip, keys);
         assert!(played.to_the_end() && played.sound, "{clip}");
         assert!(
             played.picture.as_ref() == Some(&picture),
@@ -136,9 +136,29 @@ fn dash_and_clearkey_streams_play() {
 
 #[test]
 fn a_missing_or_wrong_video_key_never_shows_the_picture() {
-    let picture = play("plain/a.mpd", &[]).picture.expect("no picture");
+    let picture = play(1, "plain/a.mpd", &[]).picture.expect("no picture");
     for keys in [&[][..], &[(VIDEO.0, AUDIO.1)]] {
-        let played = play("one-key/a.mpd", keys);
+        let played = play(1, "one-key/a.mpd", keys);
         assert!(played.picture.as_ref() != Some(&picture));
     }
+}
+
+/// Trailers and the mini player can run beside another video.
+fn play_two_at_once(clip: &'static str) {
+    for _ in 0..3 {
+        let threads = [1, 2].map(|window| std::thread::spawn(move || play(window, clip, &[])));
+        for thread in threads {
+            assert!(thread.join().unwrap().to_the_end());
+        }
+    }
+}
+
+#[test]
+fn two_dash_videos_play_at_once() {
+    play_two_at_once("plain/a.mpd");
+}
+
+#[test]
+fn two_files_play_at_once() {
+    play_two_at_once("plain.mp4");
 }

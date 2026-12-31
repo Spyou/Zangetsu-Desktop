@@ -9,6 +9,7 @@ src=$(mktemp -d)
 trap 'rm -r "$src"' EXIT
 ffmpeg -v error -f lavfi -i testsrc2=s=320x180:r=24:d=4 -f lavfi -i sine=440:d=4 \
     -c:v libx264 -crf 35 -g 48 -pix_fmt yuv420p -c:a aac -b:a 32k "$src/a.mp4"
+cp "$src/a.mp4" plain.mp4
 package() {
     local name=$1; shift
     rm -rf "$name"; mkdir "$name"
