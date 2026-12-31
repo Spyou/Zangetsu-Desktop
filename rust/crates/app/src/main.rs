@@ -4,15 +4,21 @@
 mod identity;
 mod open;
 mod player;
+mod poster_test;
+mod posters;
+
+use std::{path::PathBuf, time::Instant};
 
 use gpui::{
-    App, Bounds, Context, Entity, IntoElement, ParentElement, Render, Styled, TitlebarOptions,
+    AnyView, App, Bounds, Context, IntoElement, ParentElement, Render, Styled, TitlebarOptions,
     Window, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
 };
 
-/// The window shows a test video when one is given, and just the app's name otherwise.
+use open::Request;
+
+/// The window shows a test when one is asked for, and just the app's name otherwise.
 struct MainWindow {
-    player: Option<Entity<player::PlayerView>>,
+    content: Option<AnyView>,
 }
 
 impl Render for MainWindow {
@@ -24,14 +30,19 @@ impl Render for MainWindow {
             .justify_center()
             .bg(rgb(0x0b0b0f))
             .text_color(rgb(0xffffff))
-            .map(|window| match &self.player {
-                Some(player) => window.child(player.clone()),
+            .map(|window| match &self.content {
+                Some(content) => window.child(content.clone()),
                 None => window.child(identity::APP_NAME),
             })
     }
 }
 
-fn open_main_window(open: Option<open::Open>, cx: &mut App) {
+fn open_main_window(
+    request: open::Request,
+    posters: Vec<PathBuf>,
+    launched: Instant,
+    cx: &mut App,
+) {
     let bounds = Bounds::centered(None, size(px(1280.), px(800.)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -44,9 +55,19 @@ fn open_main_window(open: Option<open::Open>, cx: &mut App) {
         ..Default::default()
     };
 
-    let opening = cx.open_window(options, |window, cx| {
-        let player = open.map(|open| cx.new(|cx| player::PlayerView::new(open, window, cx)));
-        cx.new(|_| MainWindow { player })
+    let opening = cx.open_window(options, move |window, cx| {
+        let content = match request {
+            Request::Nothing => None,
+            Request::Video(open) => Some(
+                cx.new(|cx| player::PlayerView::new(*open, window, cx))
+                    .into(),
+            ),
+            Request::PosterTest(length) => Some(
+                cx.new(|cx| poster_test::PosterTest::new(posters, length, launched, window, cx))
+                    .into(),
+            ),
+        };
+        cx.new(|_| MainWindow { content })
     });
     cx.spawn(async move |cx| match opening.await {
         Ok(_) => cx.update(|cx| cx.activate(true)),
@@ -59,8 +80,9 @@ fn open_main_window(open: Option<open::Open>, cx: &mut App) {
 }
 
 fn main() {
-    let open = match open::parse(std::env::args().skip(1)) {
-        Ok(open) => open,
+    let launched = Instant::now();
+    let request = match open::parse(std::env::args().skip(1)) {
+        Ok(request) => request,
         Err(error) => {
             eprintln!("{error}\n\n{}", open::USAGE);
             std::process::exit(2);
@@ -75,7 +97,19 @@ fn main() {
         std::process::exit(1);
     }
 
-    gpui_platform::application().run(|cx| {
+    let (posters, launched) = match &request {
+        Request::PosterTest(_) => match poster_test::make_posters(&data_dir.join("poster-test")) {
+            // Making the pictures the first time doesn't count as start time.
+            Ok(posters) => (posters, Instant::now()),
+            Err(error) => {
+                eprintln!("Could not make the test pictures: {error}");
+                std::process::exit(1);
+            }
+        },
+        _ => (Vec::new(), launched),
+    };
+
+    gpui_platform::application().run(move |cx| {
         cx.set_app_identity(identity::APP_ID, identity::APP_NAME);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
@@ -83,6 +117,6 @@ fn main() {
             }
         })
         .detach();
-        open_main_window(open, cx);
+        open_main_window(request, posters, launched, cx);
     });
 }

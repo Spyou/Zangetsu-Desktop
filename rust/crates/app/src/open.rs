@@ -2,7 +2,7 @@
 //!
 //! This is only for testing video (tasks 5 and 6). Task 19 builds the real player.
 
-use std::path::PathBuf;
+use std::{path::PathBuf, time::Duration};
 
 use media_core::source::{ClearKey, Media, MediaCandidate, Source, StreamOptions};
 
@@ -11,14 +11,22 @@ Usage: zangetsu-rust [options] [file or link]
 
   --key KID:KEY          ClearKey pair, as hex or base64url. Repeat for more keys.
   --header 'Name: value' Extra request header. Repeat for more.
-  --referer LINK         Referer for the request.";
+  --referer LINK         Referer for the request.
+
+  --poster-test [SECONDS]  Scroll through 1,000 posters, print the speed, and quit.";
 
 pub struct Open {
     pub title: String,
     pub source: Source,
 }
 
-pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Open>, String> {
+pub enum Request {
+    Nothing,
+    Video(Box<Open>),
+    PosterTest(Duration),
+}
+
+pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Request, String> {
     let mut args = args.into_iter();
     let mut stream = StreamOptions {
         styled_subtitles: true,
@@ -45,14 +53,21 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Open>, Str
                     .push((name.trim().into(), value.trim().into()));
             }
             "--referer" => referer = value()?,
+            "--poster-test" => {
+                let seconds = args.next().map_or(Ok(30), |seconds| seconds.parse());
+                let seconds = seconds.map_err(|_| "--poster-test needs whole seconds")?;
+                return Ok(Request::PosterTest(Duration::from_secs(seconds)));
+            }
             option if option.starts_with("--") => return Err(format!("Unknown option {option}")),
             _ if target.is_some() => return Err("Only one file or link can be opened".into()),
             _ => target = Some(arg),
         }
     }
-    Ok(target.map(|target| Open {
-        title: target.clone(),
-        source: source(target, referer, stream),
+    Ok(target.map_or(Request::Nothing, |target| {
+        Request::Video(Box::new(Open {
+            title: target.clone(),
+            source: source(target, referer, stream),
+        }))
     }))
 }
 
@@ -80,7 +95,7 @@ fn source(target: String, referer: String, stream: StreamOptions) -> Source {
 mod tests {
     use super::*;
 
-    fn parse_words(words: &[&str]) -> Result<Option<Open>, String> {
+    fn parse_words(words: &[&str]) -> Result<Request, String> {
         parse(words.iter().map(|word| word.to_string()))
     }
 
@@ -88,15 +103,15 @@ mod tests {
     fn reads_a_link_with_keys_and_headers() {
         let [a, b] = ["a", "b"].map(|digit| digit.repeat(32));
         let key = format!("{a}:{b}");
-        let open = parse_words(&[
+        let Ok(Request::Video(open)) = parse_words(&[
             "--key",
             &key,
             "--header",
             "Origin: https://x",
             "https://x/a.mpd",
-        ])
-        .unwrap()
-        .unwrap();
+        ]) else {
+            panic!("expected a video")
+        };
         let Source::Online(media) = open.source else {
             panic!("expected a link")
         };
@@ -110,12 +125,17 @@ mod tests {
 
     #[test]
     fn rejects_mistakes() {
-        assert!(parse_words(&[]).unwrap().is_none());
+        assert!(matches!(parse_words(&[]), Ok(Request::Nothing)));
+        assert!(matches!(
+            parse_words(&["--poster-test", "5"]),
+            Ok(Request::PosterTest(length)) if length.as_secs() == 5
+        ));
         for words in [
             &["--key"][..],
             &["--key", "1:2", "a"],
             &["--nope", "a"],
             &["a", "b"],
+            &["--poster-test", "x"],
         ] {
             assert!(parse_words(words).is_err());
         }
