@@ -1,0 +1,104 @@
+# Zangetsu Desktop in Rust: plan for the desktop dev
+
+**Goal:** replace the Flutter desktop app with a smooth native one for **Windows, Mac and Linux**, from one shared codebase.
+**Scope:** every feature and every provider type in the current desktop app, plus the newer mobile ones. Nothing is dropped unless Spyou says so.
+**Built with:** Rust 1.100.0, GPUI, mpv through `libmpv2`, SQLite for data on the PC.
+**Repo:** `Spyou/Zangetsu-Desktop`, branch `zangetsu-rust`. The dev builds all three systems. Spyou approves the design and owns the VPS.
+
+## Checked commits
+| Before task | Mobile (`Spyou/Zangetsu` `main`) | Flutter desktop (`Spyou/Zangetsu-Desktop` `main`) |
+|---|---|---|
+| 1 | `da717a1` (31 Dec 2026) | `d0ddfd4` (31 Dec 2026) |
+
+## Waiting for the server check
+Is `mylist_series_groups` live on the VPS, and are the comment notification and mute functions? SYN-09, SYN-11 (task 12) and COM-12 to COM-15 (task 25) wait until this is checked.
+
+## Rules
+- **All three systems from day one.** Every change must build on Windows, Mac and Linux. Keep system-specific code in small separate parts (video, web window, installer, media keys).
+- **Build each system on its own machine**, using GitHub Actions. Don't build the Mac app from Windows: GPUI, mpv and signing need Apple's tools.
+- Work on Windows first inside each task, then check Mac and Linux before the phase ends.
+- A task is done only when its test passes on a real PC. Show the result (numbers, video or log) before starting the next one.
+- **Never change the VPS:** no new tables, routes, functions, settings or logins. The Rust app uses only what is already there. If something seems missing, stop and ask Spyou.
+- Use test accounts only: sync bugs can damage mobile users' data.
+- **The mobile/TV app (`Spyou/Zangetsu`, `main`) is the reference.** This plan was checked against commit `da717a1` (31 Dec 2026).
+- **Before each task, check what changed there** since the last checked commit, mainly sync, login, backup, comments, sources and `server/`. Write the new commit in `plan.md`, and add anything desktop needs to the feature list.
+- Rust betas go in a **separate repo**. The Flutter updater offers any newer release with a `-setup.exe`, even a pre-release, so a beta here could replace users' apps.
+- The Rust app uses its own data folder and never touches the Flutter app's files.
+- `main` gets Flutter bug fixes only, no new features.
+- Follow the memory rules in [`feature-list.md`](feature-list.md). They come from leaks already fixed in the Flutter app.
+- Keep license notes for copied code in `NOTICE.md`. Follow `AI_POLICY.md` if you use AI.
+
+## All providers and how they run
+- **Inside the app:** Zangetsu JS, Nuvio, LNReader and Mangayomi JS (QuickJS), and Stremio (web requests).
+- **Java engine, Java 21:** CloudStream, Aniyomi and Mihon. Optional download.
+- **Small Dart helper program:** Mangayomi sources written in Dart. Optional download, no Flutter in it.
+
+## Phase 0: Agree first
+- [x] **1. Feature list.** Done: [`feature-list.md`](feature-list.md), approved on 31 Dec 2026. List every feature in the Flutter app and put a task number next to each one, so nothing is forgotten. Then add these mobile changes that came after desktop's last copy (21 Dec):
+  - Sync and backup: series groups saved to the account, reading progress kept after logout, fuller backups (22–27 Dec).
+  - Comments: reply and upvote notifications, muted threads.
+  - Sources: Nuvio plugins, matching on every title variant, Mangayomi image headers, Aniyomi lazy videos and torrents, failed updates keep the old version.
+  - Player: episode card while loading, audio track and speed remembered per show, better subtitle search, "Smooth motion".
+  - Downloads and reader: every audio language kept, downloads restored after a reinstall, new reader controls.
+  - Skip phone-only and TV-only changes.
+  - *Test: Spyou approves the list.*
+- [ ] **2. Test PCs.** One Windows PC with Intel or AMD graphics, and one with 8 GB RAM if possible. Also a real Mac (Apple chip, plus Intel if we support it) and a real Linux PC (Wayland and X11). Virtual machines aren't enough for video. *Test: every machine has a named tester, and Flutter's startup time, memory and dropped frames are written down on Windows.*
+- [ ] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`). It isn't in the two public repos. The existing file already starts on an Apple chip Mac with Java 21, so this doesn't block Mac. We need the source to fix bugs. *Test: it builds, or we agree to reuse the existing file.*
+
+## Phase 1: Prove it (keep the Flutter code for now)
+- [ ] **4. Branch and empty app.** Bring in this `plan.md` and `feature-list.md`, open a GPUI window, and set up automatic builds for Windows, Linux and Mac. *Test: all three builds pass and `main` is unchanged.*
+- [ ] **5. Video.** Use the player from [GiliGili](https://github.com/mengdehong/GiliGili) (MIT, commit `51b5919`).
+  - Start with `apps/desktop/media-mpv`. It also needs `media-output`, `components`, `memory-allocator`, `shared/media-core`, `shared/media-mpv` and `vendor/libmpv2-sys`.
+  - It needs the GPUI fork `mengdehong/gpui` at `18afa42`. Keep our own copy of both.
+  - Backup if it fails: the [mpv-engine](https://github.com/ophymx/mpv-engine) library, with our own GPUI video part. This is more work, so ask Spyou first.
+  - **Add DASH to the mpv build first.** `scripts/desktop/build-libmpv` leaves out libxml2 and the `dash` demuxer, so normal DASH videos can fail too. Build libxml2, then add `--enable-libxml2` and `dash` to `--enable-demuxer`. Check the Windows mpv file we ship as well.
+  - Use FFmpeg 8.1 or newer. It takes several ClearKey keys.
+  - *Test on Windows: a normal DASH video, a ClearKey one with one key, and one with different video and audio keys. Also 4K, styled subtitles, Anime4K, resize, fullscreen, sleep and wake, and 2 hours without a crash or growing memory.*
+- [ ] **6. Video on Mac and Linux.** Both use a patched mpv that we build ourselves (`scripts/desktop/build-libmpv`), with the same DASH fix and FFmpeg version. *Test: the same checks as task 5 on a real Mac and Linux PC, with a 30-minute run.*
+- [ ] **7. Speed.** A grid of 1,000 posters. *Test: on the same PC, startup and memory (without Java) are at most half of Flutter's, and under 1% of frames drop while scrolling.*
+- [ ] **8. Java and Dart providers.** Prove the hard providers early.
+  - CloudStream uses JSON over stdin/stdout. Miwayomi uses local HTTP with a key and won't start on Java 20 or older.
+  - Dart helper: build `third_party/zangetsu_source_bridge` and `third_party/d4rt` into a small program. Replace its few Flutter imports first (`cloudflare_http.dart`, `runtime_worker.dart`, `js_runtime.dart`).
+  - *Test on Windows, Mac and Linux: one CloudStream, Aniyomi, Mihon and Dart Mangayomi source each go from search to a playable link or pages, including one Cloudflare site.*
+- [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
+
+## Phase 2: First beta (Windows, Mac and Linux)
+- [ ] **9. Clean up.** The current app is already saved in the `old-flutter-app` branch. Don't create `flutter-legacy`. If `main` got more fixes, update that branch first. Then delete the Flutter code on `zangetsu-rust` only.
+  - **First move the JavaScript inside `lib/core/provider/js_bootstrap.dart` to its own `.js` file.** Zangetsu providers need it.
+  - Keep icons, fonts, translations, `assets/js`, `extractors`, `packages/cs3_engine` (engine, assets, tools), the Dart helper's code and licenses.
+  - *Test: the Rust app and Dart helper build, and every kept file is there.*
+- [ ] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
+- [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*
+- [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.
+  - The newest history entry wins. My List uses deletion markers and a sync version.
+  - Use `mylist_series_groups`. **Never add `series_groups` to the server:** old apps could delete people's groups.
+  - *Test: port the Dart sync tests; change the same item on a phone and PC, offline and online, and lose nothing.*
+- [ ] **13. Backups and old data.** Make file, cloud and automatic backups, and restore them. Read the Zangetsu backup file and offer to reinstall the user's providers. Tell users they may need to log in again. *Test: item counts match a real backup; for each kind, back up, reset the app and restore.*
+- [ ] **14. Providers inside the app.** Zangetsu JS, Nuvio, Stremio and Mangayomi JS.
+  - Nuvio is only in the mobile app today. Bring over `nuvio_harness.js` and `nuvio_cryptojs.js` from its `assets/js`, and port `lib/core/nuvio`.
+  - *Test on all three: search, details and links for each type; a broken source can't freeze the app.*
+- [ ] **15. Java and Dart providers, finished.** Install, update and remove extensions, stop engines when idle, and add a Cloudflare window.
+  - The current engine download is Windows only. Make one for each system and chip type (Intel/AMD and ARM).
+  - Each system needs its own web window (WebView2, WKWebView, WebKitGTK).
+  - *Test: works on all three without Java installed; recovers if an engine crashes.*
+- [ ] **16. Torrents and TorBox playback.** Many Stremio addons need this. Try the Rust library [librqbit](https://github.com/ikatson/rqbit) first. *Test on all three: a magnet link starts playing, seeking works, the right file is picked from a season pack, a TorBox link plays, and temporary files are removed.*
+- [ ] **16b. Catalogues and matching.** AniList, MAL, TMDB and Simkl catalogues, Auto Resolve, source priority and "Wrong title?". *Test: the same titles as the mobile app find the right show on each source type, whichever title language is shown.*
+- [ ] **17. Main screens.** Home, search and details. Use the new desktop design, not the phone looks, but keep the functions. *Test: mouse, keyboard, small and large windows; Spyou approves the look.*
+- [ ] **18. Other screens.** My List, history, settings, shortcuts and first-time setup. *Test: same as 17.*
+- [ ] **19. Player.** Our controls, tracks, subtitles and subtitle search, resume, skip intro, next episode, mini player and external player. ClearKey channels go through `cenc_decryption_key` first; if that fails, tell Spyou. *Test: a full episode, a dead link and a slow network.*
+- [ ] **20. Beta 1.** Windows `-setup.exe`, Mac `.dmg` and Linux AppImage, plus an updater, in the separate repo. The release notes and the app must say clearly that trackers come later (task 24). The Mac app needs an Apple Developer account for signing, or users will see a warning. *Test: install, update and uninstall on a clean machine of each type, with the Flutter app still working beside it on Windows.*
+
+## Phase 3: Everything else
+- [ ] **21. Downloads.** Direct files, HLS, DASH, torrents and TorBox, with every audio language. Needs FFmpeg 8.1 or newer on all three systems. *Test: close the app mid-download, then resume; the file plays.*
+- [ ] **22. Manga.** Mihon and Mangayomi (JS and Dart), the reader, chapter downloads and page translation. *Test: long chapters, saved position, low memory.*
+- [ ] **23. Novels.** LNReader and Mangayomi (JS and Dart), the reader, read aloud and EPUB export. *Test: long chapters and Arabic text.*
+- [ ] **24. Trackers and Discord.** AniList, MAL, Simkl, MangaBaka and Discord status. *Test: login and progress update on each.*
+- [ ] **25. Comments and extras.** Comments, moderation, notifications, stats, schedule, trailers and announcements. *Test: works with a test account; moderation only shows for staff.*
+- [ ] **26. Watch Together (blocked).** We want it, but it needs `/realtime`, which the VPS answers with 404. It can't work without a VPS change, so hide it until Spyou decides. *Test: no broken button; once allowed, a phone and a PC in one room.*
+- [ ] **27. Languages.** All 12, including right-to-left Arabic. *Test: no missing or cut-off text.*
+- [ ] **28. Full check on all three.** *Test: every line of the feature list passes on real Windows, Mac and Linux machines.*
+- [ ] **29. Switch over.** Do a last check against the newest mobile release, then merge to `main` only when Spyou says so. *Test: a Flutter user updates and keeps their list and history, and the VPS setup is unchanged.*
+
+## Please check
+- The speed targets in task 7 are our proposal. Adjust them after task 2.
+- Manga and novels come after Beta 1. All video providers, torrents and TorBox are in Beta 1.
