@@ -24,7 +24,7 @@ details and test results are in [`plan.md`](plan.md).
 | | Task | What is done and tested |
 |---|---|---|
 | ✅ | 1. Feature list | Approved on 31 December 2026 |
-| 🔨 | 2. Test PCs | A Windows laptop is in use. An 8 GB Windows PC, a Mac and a Linux PC still need testers |
+| 🔨 | 2. Test PCs | Windows is done. A Mac and a Linux PC still need testers |
 | ✅ | 3. Java engine source | Recovered, and builds from source |
 
 ### Phase 1: Prove it
@@ -34,7 +34,7 @@ details and test results are in [`plan.md`](plan.md).
 | ✅ | 4. Branch and empty app | Builds on all three systems |
 | 🔨 | 5. Video on Windows | 3 hours without a crash or a dropped frame. Real-PC checks left: 4K, styled subtitles, Anime4K, resizing, fullscreen, sleep and wake |
 | 🔨 | 6. Video on Mac and Linux | Automatic tests pass. A real Mac and a real Linux PC still have to try it |
-| ✅ | 7. Speed | 1,000 posters on the Windows laptop: no missed frames, at most 113 MB, window open in 0.19 s |
+| ✅ | 7. Speed | 1,000 posters on the Windows PC: no missed frames, at most 113 MB, window open in 0.19 s |
 | 🔨 | 8. Java and Dart sources | All four kinds work on Windows. Mac and Linux are left, see below |
 | ⬜ | **Stop: Spyou decides whether to go on** | |
 
@@ -84,8 +84,16 @@ details and test results are in [`plan.md`](plan.md).
 | Dart source | ✅ | ✅ | ⬜ |
 | Site with a Cloudflare check | ✅ | ⬜ | ⬜ |
 
-Linux sources, and the Dart source on Windows, were tried on test servers, not
-on someone's own PC.
+### Devices used
+
+| Device | System | What ran on it |
+|---|---|---|
+| Serenity-MIST's PC: Intel Core i5-8250U, UHD Graphics 620, 24 GB RAM | Windows 11 Pro | 3-hour video, ClearKey video, speed test, and the Aniyomi, CloudStream, Mihon and Cloudflare tests |
+| GitHub's test machine, no graphics card | Windows Server 2025 | Every build and automatic test, the Dart source |
+| GitHub's test machine, no graphics card | Ubuntu 24.04 | Every build and automatic test |
+| GitHub's test machine | macOS 26 | Every build and automatic test |
+| Development server, no graphics card | Linux | The CloudStream, Mihon and Dart sources |
+| **Needed:** a real Mac and a real Linux PC | | Nothing yet |
 
 ## Run it
 

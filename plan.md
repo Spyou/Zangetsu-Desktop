@@ -60,8 +60,8 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Downloads and reader: every audio language kept, downloads restored after a reinstall, new reader controls.
   - Skip phone-only and TV-only changes.
   - *Test: Spyou approves the list.*
-- [ ] **2. Test PCs.** One Windows PC with Intel or AMD graphics, and one with 8 GB RAM if possible. Also a real Mac (Apple chip, plus Intel if we support it) and a real Linux PC (Wayland and X11). Virtual machines aren't enough for video. *Test: every machine has a named tester, and Flutter's startup time, memory and dropped frames are written down on Windows.*
-  - Windows with Intel graphics: done, see [Flutter numbers](#flutter-numbers-on-windows). Still to come: the 8 GB Windows PC, the Mac, the Linux PC, and a named tester for each.
+- [ ] **2. Test PCs.** One Windows PC with Intel or AMD graphics, a real Mac (Apple chip, plus Intel if we support it) and a real Linux PC (Wayland and X11). Virtual machines aren't enough for video. *Test: every machine has a named tester, and Flutter's startup time, memory and dropped frames are written down on Windows.*
+  - Windows with Intel graphics: done by the dev (Serenity-MIST), see [Flutter numbers](#flutter-numbers-on-windows). A second Windows PC with 8 GB RAM was only an idea and is dropped. Still to come: the Mac, the Linux PC, and a named tester for both.
 - [x] **3. Java engine source.** Find the source of the modified Miwayomi engine (`miwayomi-all.jar`), so that we can fix bugs. The dev made it, but the source wasn't in any repo or release. It is now recovered in [`extension-engine/`](extension-engine): the public [Miwayomi](https://github.com/miwayomi/miwayomi) at `a3a776e` plus our changes. *Test: it builds, or we agree to reuse the existing file.* It builds, and the old and new file gave the same answers to the same 50 or so calls, apart from the `ProtoBuf` fix.
 
 ## Phase 1: Prove it

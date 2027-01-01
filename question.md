@@ -18,7 +18,7 @@ The plan needs one CloudStream, one Aniyomi, one Mihon and one Dart Mangayomi so
 - **Answer:** I should find sources myself (31 Dec 2026). They have to be legal and public.
 
 ## 4. Who tests on the other computers? (task 2)
-Still needed: a Windows PC with 8 GB RAM, a Mac with an Apple chip, a Linux PC, and a name for each. Do we support Intel Macs?
+Still needed: a Mac with an Apple chip, a Linux PC, and a name for both. The Windows PC with 8 GB RAM is dropped (1 Jan 2027). Do we support Intel Macs?
 - **Default:** you test on your Windows PC. Tasks that need the others stay unticked.
 - **Answer:** Ask Spyou.
 
