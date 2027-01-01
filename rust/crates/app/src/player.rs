@@ -255,6 +255,23 @@ impl PlayerView {
         self.logged = Instant::now();
         let memory = memory_stats::memory_stats().map_or(0, |usage| usage.physical_mem >> 20);
         let stats = &self.status.stats;
+        if let Some(video) = self
+            .status
+            .info
+            .as_ref()
+            .and_then(|info| info.video.as_ref())
+        {
+            eprintln!(
+                "video: {}, {}, {} kbit/s",
+                video.codec.as_deref().unwrap_or("unknown format"),
+                video
+                    .color
+                    .pixel_format
+                    .as_deref()
+                    .unwrap_or("unknown colors"),
+                stats.video_bitrate.unwrap_or(0) / 1000
+            );
+        }
         eprintln!(
             "video: at {:.0}s of {:.0}s, memory {memory} MB, frames {}, dropped {}+{}, sync {:+.3}s, decoder {}",
             self.status.position,
