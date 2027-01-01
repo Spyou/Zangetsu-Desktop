@@ -8,6 +8,7 @@ pub mod watcher;
 
 use std::{
     collections::HashMap,
+    ops::Range,
     path::PathBuf,
     sync::{
         Arc,
@@ -20,6 +21,7 @@ use gpui::{
     AnyElement, ClickEvent, Context, Div, Entity, ExternalPaths, FocusHandle, IntoElement,
     KeyDownEvent, MouseButton, MouseDownEvent, ObjectFit, PathPromptOptions, Render, RenderImage,
     SharedString, Stateful, Subscription, Window, div, img, prelude::*, px, rgb, rgba,
+    uniform_list,
 };
 use media_core::{
     playback::Phase,
@@ -95,6 +97,8 @@ pub struct Screen {
 
     repository: Field,
     offers: Vec<Offer>,
+    find_offer: Field,
+    find_provider: Field,
 
     title: Option<(Item, Detail)>,
     watching: Option<Watching>,
@@ -141,6 +145,8 @@ impl Screen {
             search: field("Search, or paste a video link", cx),
             repository: field("Repository link", cx),
             offers: Vec::new(),
+            find_offer: field("Find a source by name, type or language", cx),
+            find_provider: field("Find a source", cx),
             title: None,
             watching: None,
             mouse_moved: Instant::now(),
@@ -594,6 +600,7 @@ impl Screen {
     fn read_repository(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let link = self.repository.text.clone();
         self.offers.clear();
+        self.find_offer.text.clear();
         self.ask(
             "reading a repository",
             "Reading the repository…",
@@ -704,29 +711,36 @@ impl Screen {
     }
 
     fn browse_screen(&self, window: &Window, cx: &Context<Self>) -> AnyElement {
-        let sources = self.providers.iter().enumerate().map(|(index, provider)| {
-            let chosen = self.chosen.as_ref() == Some(provider);
-            let provider = provider.clone();
-            div()
-                .id(("source", index))
-                .flex_none()
-                .px_3()
-                .py_2()
-                .rounded_md()
-                .cursor_pointer()
-                .when(chosen, |row| row.bg(rgb(0x2a2a35)))
-                .hover(|row| row.bg(rgb(0x22222b)))
-                .child(div().text_ellipsis().child(provider.name.clone()))
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(rgb(0x888890))
-                        .child(provider.label()),
-                )
-                .on_click(cx.listener(move |screen, _, window, cx| {
-                    screen.choose(provider.clone(), window, cx);
-                }))
-        });
+        let wanted = |provider: &Provider| {
+            let words = format!("{} {}", provider.name, provider.label());
+            matches(&self.find_provider.text, &words)
+        };
+        let shown = self.providers.iter().enumerate();
+        let sources = shown
+            .filter(|(_, provider)| wanted(provider))
+            .map(|(index, provider)| {
+                let chosen = self.chosen.as_ref() == Some(provider);
+                let provider = provider.clone();
+                div()
+                    .id(("source", index))
+                    .flex_none()
+                    .px_3()
+                    .py_2()
+                    .rounded_md()
+                    .cursor_pointer()
+                    .when(chosen, |row| row.bg(rgb(0x2a2a35)))
+                    .hover(|row| row.bg(rgb(0x22222b)))
+                    .child(div().text_ellipsis().child(provider.name.clone()))
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(rgb(0x888890))
+                            .child(provider.label()),
+                    )
+                    .on_click(cx.listener(move |screen, _, window, cx| {
+                        screen.choose(provider.clone(), window, cx);
+                    }))
+            });
         let cards = self.items.iter().enumerate().map(|(index, item)| {
             let picture = item.picture.as_ref();
             let image = picture.and_then(|picture| self.pictures.get(&picture.url)?.clone());
@@ -804,6 +818,16 @@ impl Screen {
                             .flex()
                             .flex_col()
                             .overflow_y_scroll()
+                            .when(self.providers.len() > 8, |list| {
+                                list.child(div().flex().flex_none().pb_2().child(self.field(
+                                    "find-provider",
+                                    &self.find_provider,
+                                    |screen| &mut screen.find_provider,
+                                    |_, _, _| {},
+                                    window,
+                                    cx,
+                                )))
+                            })
                             .children(sources),
                     )
                     .child(
@@ -842,22 +866,34 @@ impl Screen {
     }
 
     fn add_screen(&self, window: &Window, cx: &Context<Self>) -> AnyElement {
-        let offers = self.offers.iter().enumerate().map(|(index, offer)| {
-            let wanted = offer.clone();
-            div()
-                .flex()
-                .flex_none()
-                .items_center()
-                .gap_3()
-                .child(button(("install", index), "Install").on_click(cx.listener(
-                    move |screen, _, window, cx| {
-                        let offer = wanted.clone();
-                        screen.add(move |sources| sources.install(&offer), window, cx);
-                    },
-                )))
-                .child(offer.name.clone())
-                .child(div().text_color(rgb(0x888890)).child(offer.about.clone()))
-        });
+        let found: Vec<usize> = self
+            .offers
+            .iter()
+            .enumerate()
+            .filter(|(_, offer)| {
+                matches(
+                    &self.find_offer.text,
+                    &format!("{} {}", offer.name, offer.about),
+                )
+            })
+            .map(|(index, _)| index)
+            .collect();
+        let count = format!("{} of {}", found.len(), self.offers.len());
+        // Only the rows on screen are made, because a repository can have
+        // more than a thousand.
+        let rows = uniform_list(
+            "offers",
+            found.len(),
+            cx.processor(move |screen, rows: Range<usize>, _, cx| {
+                rows.filter_map(|row| {
+                    let index = *found.get(row)?;
+                    Some(Self::offer_row(index, screen.offers.get(index)?, cx))
+                })
+                .collect::<Vec<_>>()
+            }),
+        )
+        .flex_1()
+        .min_h_0();
         div()
             .size_full()
             .p_3()
@@ -888,18 +924,43 @@ impl Screen {
                 "Paste a CloudStream, Aniyomi or Mihon repository link, or choose .cs3 and .apk files.",
             ))
             .child(self.notice())
-            .child(
-                div()
-                    .id("offers")
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .overflow_y_scroll()
-                    .children(offers),
-            )
+            .when(!self.offers.is_empty(), |screen| {
+                screen
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_3()
+                            .child(self.field(
+                                "find-offer",
+                                &self.find_offer,
+                                |screen| &mut screen.find_offer,
+                                |_, _, _| {},
+                                window,
+                                cx,
+                            ))
+                            .child(count),
+                    )
+                    .child(rows)
+            })
             .into_any_element()
+    }
+
+    fn offer_row(index: usize, offer: &Offer, cx: &Context<Self>) -> Div {
+        let wanted = offer.clone();
+        div()
+            .flex()
+            .items_center()
+            .gap_3()
+            .pb_2()
+            .child(button(("install", index), "Install").on_click(cx.listener(
+                move |screen, _, window, cx| {
+                    let offer = wanted.clone();
+                    screen.add(move |sources| sources.install(&offer), window, cx);
+                },
+            )))
+            .child(offer.name.clone())
+            .child(div().text_color(rgb(0x888890)).child(offer.about.clone()))
     }
 
     fn title_screen(&self, cx: &Context<Self>) -> AnyElement {
@@ -1206,6 +1267,15 @@ impl Render for Screen {
     }
 }
 
+/// Whether every searched word is somewhere in the text.
+fn matches(search: &str, text: &str) -> bool {
+    let text = text.to_lowercase();
+    search
+        .to_lowercase()
+        .split_whitespace()
+        .all(|word| text.contains(word))
+}
+
 fn kind_of_address(address: &str) -> String {
     if address.contains("://") {
         sources::only_hosts(address)
@@ -1250,5 +1320,17 @@ fn time(seconds: f64) -> String {
         format!("{hours}:{minutes:02}:{seconds:02}")
     } else {
         format!("{minutes}:{seconds:02}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::matches;
+
+    #[test]
+    fn finds_sources_by_any_words() {
+        assert!(matches("", "MangaDex Mihon all"));
+        assert!(matches(" mihon  DEX", "MangaDex Mihon all"));
+        assert!(!matches("dex aniyomi", "MangaDex Mihon all"));
     }
 }

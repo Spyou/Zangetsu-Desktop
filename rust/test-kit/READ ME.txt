@@ -11,7 +11,8 @@ Try the app
   Open zangetsu-rust.exe. It starts with one source of old, free films.
   - Click a film, then "Film", to play it.
   - Add sources: paste a CloudStream, Aniyomi or Mihon repository link, or choose
-    .cs3 and .apk files. You can also drop them on the window.
+    .cs3 and .apk files. You can also drop them on the window. Long lists have a
+    search box: type part of a name, a type or a language.
   - Play a file: any video on your PC. You can also drop it on the window, or
     paste a video link in the search box.
   Not there yet: sites with a Cloudflare check, separate subtitle files, login,
