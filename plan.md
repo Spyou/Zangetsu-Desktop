@@ -34,6 +34,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - **All three systems from day one.** Every change must build on Windows, Mac and Linux. Keep system-specific code in small separate parts (video, web window, installer, media keys).
 - **Build each system on its own machine**, using GitHub Actions. Don't build the Mac app from Windows: GPUI, mpv and signing need Apple's tools.
 - Work on Windows first inside each task, then check Mac and Linux before the phase ends.
+- When a task starts or is ticked, update the progress table in `README.md` too.
 - A task is done only when its test passes on a real PC. Show the result (numbers, video or log) before starting the next one.
 - **Never change the VPS:** no new tables, routes, functions, settings or logins. The Rust app uses only what is already there. If something seems missing, stop and ask Spyou.
 - Use test accounts only: sync bugs can damage mobile users' data.
