@@ -135,7 +135,13 @@ impl Extensions {
             let text = |key: &str| error[key].as_str().unwrap_or("unknown").to_owned();
             return Err(Error::Failed {
                 kind: text("code"),
-                message: text("message"),
+                // The Dart helper says it with the same words.
+                message: match error["details"].as_str() {
+                    Some(url) if error["code"] == "CLOUDFLARE" => {
+                        format!("Cloudflare challenge at {url}")
+                    }
+                    _ => text("message"),
+                },
             });
         }
         Ok(answer["result"].take())

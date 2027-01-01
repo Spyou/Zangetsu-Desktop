@@ -305,6 +305,12 @@ sysinfo
   License: MIT
   Measures the engines' memory for the test logs.
 
+tao, wry and webview2-com (Windows)
+  https://github.com/tauri-apps/tao, https://github.com/tauri-apps/wry and
+  https://github.com/wravery/webview2-rs
+  License: Apache-2.0 (tao), Apache-2.0 OR MIT (wry), MIT (webview2-com).
+  The window where the person passes a site's check.
+
 Dart source helper (dart-helper/)
   Bridge code from Spyou/Zangetsu-Source-Bridge, copied from the Flutter app.
   Notices: dart-helper/NOTICE.txt, dart-helper/LICENSES and dart-helper/CHANGES.md.

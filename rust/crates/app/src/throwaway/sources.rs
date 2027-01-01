@@ -121,7 +121,26 @@ pub struct Offer {
     jar: Option<String>,
 }
 
+/// What the browser got when the person passed a site's check.
+pub struct Session {
+    pub url: String,
+    pub agent: String,
+    /// As the extension engine wants them.
+    pub cookies: Vec<Value>,
+}
+
+/// One site's cookies, as the CloudStream engine wants them.
+#[derive(Clone)]
+struct Clearance {
+    site: String,
+    cookies: Value,
+    agent: String,
+}
+
 pub struct Sources {
+    /// The page whose check stopped a CloudStream source.
+    blocked: Arc<Mutex<Option<String>>>,
+    clearances: Arc<Mutex<Vec<Clearance>>>,
     /// Beside the app: `java`, `cloudstream`, `miwayomi-all.jar` and the Dart program.
     engines: PathBuf,
     data: PathBuf,
@@ -135,6 +154,8 @@ pub struct Sources {
 impl Sources {
     pub fn new(engines: PathBuf, data: PathBuf) -> Self {
         Self {
+            blocked: Arc::default(),
+            clearances: Arc::default(),
             engines,
             data,
             http: ureq::Agent::config_builder()
@@ -201,21 +222,39 @@ impl Sources {
             )
             .map_err(text)?;
             let engine = Arc::new(engine);
-            // This screen has no browser and no settings windows, so say no to
-            // both. An extension would wait for an answer otherwise.
+            // An extension waits for an answer to these. It gets the session of a
+            // check that was passed before, or none.
+            let blocked = self.blocked.clone();
+            let clearances = self.clearances.clone();
             let weak = Arc::downgrade(&engine);
             std::thread::spawn(move || {
                 for event in events {
                     let Some(engine) = weak.upgrade() else { break };
                     if event["rid"].is_number() {
                         eprintln!("CloudStream wants a browser ({})", event["op"]);
-                        let _ = engine.call("webReply", json!({ "rid": event["rid"] }), LIMIT);
+                        let mut answer = json!({ "rid": event["rid"] });
+                        if event["op"] == "solve" {
+                            let url = event["url"].as_str().unwrap_or_default();
+                            let held = lock(&clearances)
+                                .iter()
+                                .find(|held| is_on_site(host(url), &held.site))
+                                .filter(|held| held.cookies != event["failed"])
+                                .cloned();
+                            if let Some(held) = held {
+                                answer["cookies"] = held.cookies;
+                                answer["userAgent"] = held.agent.into();
+                            } else {
+                                *lock(&blocked) = Some(url.to_owned());
+                            }
+                        }
+                        let _ = engine.call("webReply", answer, LIMIT);
                     } else if event["event"] == "uiOpened" {
                         let close = json!({ "session": event["session"], "force": true });
                         let _ = engine.call("closeUi", close, LIMIT);
                     }
                 }
             });
+            self.send_clearances(&engine);
             for file in self.files("cs3") {
                 if let Err(error) = engine.call("loadPlugin", json!({ "path": file }), LIMIT) {
                     eprintln!("could not load a CloudStream extension: {error}");
@@ -243,6 +282,76 @@ impl Sources {
                 .map_err(text)?;
             Ok(Arc::new(engine))
         })
+    }
+
+    /// The page with the check that stopped a source, if that is what it was.
+    pub fn blocked(&self, error: &str) -> Option<String> {
+        let cloudstream = lock(&self.blocked).take();
+        let (_, rest) = error
+            .split_once("Cloudflare challenge at ")
+            .unwrap_or_default();
+        let named = rest.split_whitespace().next().map(str::to_owned);
+        named.or(cloudstream).filter(|url| url.starts_with("http"))
+    }
+
+    /// Opens the site in a browser window, and gives the session to the engines
+    /// once the person has passed the check.
+    #[cfg(windows)]
+    pub fn pass_check(&self, url: &str) -> Result<()> {
+        let session = super::check_window::open(url, &self.data.join("browser"))?;
+        eprintln!(
+            "check: passed at {}, {} cookies",
+            only_hosts(url),
+            session.cookies.len()
+        );
+        self.keep(&session)
+    }
+
+    #[cfg(not(windows))]
+    pub fn pass_check(&self, _url: &str) -> Result<()> {
+        Err("The window for this check is only on Windows for now.".into())
+    }
+
+    #[cfg_attr(not(windows), allow(dead_code))]
+    fn keep(&self, session: &Session) -> Result<()> {
+        let clearance = Clearance::new(session);
+        let mut held = lock(&self.clearances);
+        held.retain(|old| old.site != clearance.site);
+        held.push(clearance);
+        drop(held);
+        // Only tell engines that run. CloudStream gets it again when it starts.
+        let cloudstream = lock(&self.cloudstream).clone();
+        if let Some(engine) = cloudstream {
+            self.send_clearances(&engine);
+        }
+        if !self.files("apk").is_empty() {
+            let ask = json!({
+                "url": session.url,
+                "userAgent": session.agent,
+                "cookies": session.cookies,
+            });
+            self.extensions()?
+                .call(Kind::Mihon, "importCookies", ask)
+                .map_err(text)?;
+        }
+        Ok(())
+    }
+
+    fn send_clearances(&self, engine: &CloudStream) {
+        let sites: Vec<_> = lock(&self.clearances)
+            .iter()
+            .map(|held| {
+                json!({ "site": held.site, "cookies": held.cookies, "userAgent": held.agent })
+            })
+            .collect();
+        if !sites.is_empty()
+            && let Err(error) = engine.call("setClearances", json!({ "sites": sites }), LIMIT)
+        {
+            eprintln!(
+                "check: CloudStream refused the session: {}",
+                only_hosts(&text(error))
+            );
+        }
     }
 
     /// Every source that works, and what went wrong with the others.
@@ -648,6 +757,48 @@ impl Sources {
     }
 }
 
+impl Clearance {
+    #[cfg_attr(not(windows), allow(dead_code))]
+    fn new(session: &Session) -> Self {
+        // The check's own cookie says which part of the site it is for.
+        let site = session
+            .cookies
+            .iter()
+            .find(|cookie| cookie["name"] == "cf_clearance")
+            .and_then(|cookie| cookie["domain"].as_str())
+            .map(|domain| domain.trim_start_matches('.'))
+            .filter(|domain| !domain.is_empty())
+            .unwrap_or(host(&session.url));
+        Self {
+            site: site.to_owned(),
+            cookies: session
+                .cookies
+                .iter()
+                .filter_map(|cookie| {
+                    Some((cookie["name"].as_str()?.to_owned(), cookie["value"].clone()))
+                })
+                .collect::<serde_json::Map<_, _>>()
+                .into(),
+            agent: session.agent.clone(),
+        }
+    }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn host(url: &str) -> &str {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let site = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    site.split(':').next().unwrap_or_default()
+}
+
+fn is_on_site(host: &str, site: &str) -> bool {
+    host.strip_suffix(site)
+        .is_some_and(|before| before.is_empty() || before.ends_with('.'))
+}
+
 /// Starts an engine when it isn't running (any more).
 fn running<T>(
     slot: &Mutex<Option<Arc<T>>>,
@@ -885,6 +1036,28 @@ mod tests {
         let offer = extension_offer(&new, "https://x/repo").unwrap();
         assert_eq!(offer.url, "https://y/b.apk");
         assert_eq!(offer.jar.unwrap(), "https://y/c.jar");
+    }
+
+    #[test]
+    fn a_passed_check_covers_its_whole_site_and_no_other() {
+        let session = Session {
+            url: "https://www.a.example/x?y".into(),
+            agent: "Browser".into(),
+            cookies: vec![
+                json!({ "name": "cf_clearance", "value": "1", "domain": ".a.example" }),
+                json!({ "name": "other", "value": "2", "domain": "www.a.example" }),
+            ],
+        };
+        let held = Clearance::new(&session);
+        assert_eq!(held.cookies, json!({ "cf_clearance": "1", "other": "2" }));
+        for (url, covered) in [
+            ("https://a.example/", true),
+            ("https://img.a.example:443/1.jpg", true),
+            ("https://ba.example/", false),
+            ("https://a.example.evil/", false),
+        ] {
+            assert_eq!(is_on_site(host(url), &held.site), covered, "{url}");
+        }
     }
 
     #[test]

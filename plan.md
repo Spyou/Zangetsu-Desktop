@@ -91,7 +91,8 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Real websites, tried by hand on Linux: CloudStream and a Dart source both find a film on the Internet Archive and its link.
   - The Mihon source Pepper&Carrot goes from its list to its pages and a picture, tried by hand on Linux. It needed the `ProtoBuf` fix in our engine.
   - The Aniyomi source Newgrounds loads, but its site refuses our test server (403).
-  - On the dev's Windows PC a Mihon source with a Cloudflare check is recognised and the message appears. Passing the check needs the web window from task 15.
+  - On the dev's Windows PC a Mihon source with a Cloudflare check is recognised and the message appears.
+  - The test screen has a small Windows window where the person passes the check, and the source tries again with that session. It works with a made-up site. A real one has to be tried on the dev's PC. Spyou still has to confirm it, see `question.md`.
   - On the dev's Windows PC (1 Jan 2027) the Aniyomi source Anikoto and the CloudStream source MovieBox both play a video.
   - **Still to test:** getting past a Cloudflare check, and real sources of all four kinds on Windows, Mac and Linux. Linux misses Aniyomi, and Mac misses all four.
 - **Throwaway test screen**, asked for by the dev so that testers can use tasks 4 to 8 themselves: pick a source, search, play or read, and add sources. It also logs the time of every frame. All of it is in `rust/crates/app/src/throwaway`, and task 17 deletes that folder.

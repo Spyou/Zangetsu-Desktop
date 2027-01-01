@@ -27,7 +27,9 @@ ureq = "3"
 rustix = { workspace = true, features = ["stdio"] }
 
 [target.'cfg(windows)'.dependencies]
+tao = { version = "0.38", default-features = false, features = ["rwh_06"] }
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Console"] }
+wry = { version = "0.58", default-features = false }
 
 [dev-dependencies]
 async-io = "2"

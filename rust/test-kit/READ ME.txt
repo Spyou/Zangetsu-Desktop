@@ -15,8 +15,10 @@ Try the app
     search box: type part of a name, a type or a language.
   - Play a file: any video on your PC. You can also drop it on the window, or
     paste a video link in the search box.
-  Not there yet: sites with a Cloudflare check, separate subtitle files, login,
-  My List and history.
+  - Sites with a Cloudflare check: click "Open the site" when the message shows,
+    and pass the check in the window that opens. It closes by itself, and the app
+    tries again. This is new, so please report sites where it doesn't work.
+  Not there yet: separate subtitle files, login, My List and history.
 
 Tests
   1 Speed test         Scrolls through 1,000 posters for a minute, then closes.

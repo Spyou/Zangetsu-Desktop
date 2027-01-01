@@ -38,4 +38,4 @@ The plan stops there until Spyou decides, so I won't start task 9 or later witho
 ## 6. May AI help write the Cloudflare window? (for Spyou, tasks 8 and 15)
 The plan and the feature list (SRC-18) ask for a window where the user passes a site's Cloudflare check, and the engine then reuses that session. Section 5 of `AI_POLICY.md` says not to use AI to help bypass anti-scraping protections on a source you don't have the right to access that way. This window may fall under that rule.
 - **Default:** nothing is built. The app only says that the site asks for a check.
-- **Answer:**
+- **Answer:** The dev said to build it now, as Spyou's partner, and will tell Spyou (1 Jan 2027). Windows only, in the throwaway screen. The person always passes the check themselves. Spyou still has to confirm it before task 15.

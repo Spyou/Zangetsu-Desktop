@@ -66,5 +66,11 @@ jobs:
       - name: Test
         run: cargo test --locked -p zangetsu-rust -p engines --lib --bins
 
+      # With a made-up site. It never opens a real one.
+      - name: Test the window for a site's check
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        run: cargo test --locked -p zangetsu-rust --bin zangetsu-rust check_window -- --ignored --nocapture
+
       - name: Build
         run: cargo build --locked -p zangetsu-rust

@@ -2,6 +2,8 @@
 //! the real app exists. Delete this folder once task 17 builds the real screens.
 //! Nothing else may depend on it.
 
+#[cfg(windows)]
+mod check_window;
 pub mod frames;
 mod sources;
 pub mod watcher;
@@ -35,6 +37,14 @@ const CARD: [f32; 2] = [150., 225.];
 const PAGE_SIZE: [u32; 2] = [1600, 2400];
 const HIDE_CONTROLS_AFTER: Duration = Duration::from_secs(3);
 const BAR_MARGIN: f32 = 24.;
+
+/// What to do again after the person passed a site's check.
+#[derive(Clone, Copy)]
+enum Again {
+    Browse(u32),
+    Title(usize),
+    Episode(usize),
+}
 
 enum Place {
     Browse,
@@ -85,6 +95,9 @@ pub struct Screen {
     sources: Arc<Sources>,
     place: Place,
     message: Option<SharedString>,
+    /// The page whose Cloudflare check stopped the last request.
+    check: Option<String>,
+    again: Option<Again>,
     busy: Option<SharedString>,
     /// Goes up with every request, so that late answers are thrown away.
     request: Arc<AtomicU64>,
@@ -136,6 +149,8 @@ impl Screen {
             sources: Arc::new(Sources::new(engines, data)),
             place: Place::Browse,
             message: None,
+            check: None,
+            again: None,
             busy: None,
             request: Arc::default(),
             providers: Vec::new(),
@@ -176,6 +191,9 @@ impl Screen {
     ) {
         let request = self.request.fetch_add(1, Ordering::Relaxed) + 1;
         self.busy = Some(busy.into());
+        self.check = None;
+        // Forget a check that an earlier request met.
+        let _ = self.sources.blocked("");
         let began = Instant::now();
         self.message = None;
         cx.notify();
@@ -201,9 +219,13 @@ impl Screen {
     fn fail(&mut self, error: impl Into<SharedString>) {
         let error = error.into();
         eprintln!("screen: error: {}", sources::only_hosts(&error));
-        let cloudflare = error.contains("CLOUDFLARE") || error.contains("Cloudflare");
-        self.message = Some(if cloudflare {
-            "This site asks for a Cloudflare check, which this test screen can't do yet.".into()
+        self.check = self.sources.blocked(&error);
+        self.message = Some(if self.check.is_some() {
+            if cfg!(windows) {
+                "This site wants to check that you are a person.".into()
+            } else {
+                "This site has a Cloudflare check. Its window is only on Windows for now.".into()
+            }
         } else {
             error
         });
@@ -254,6 +276,7 @@ impl Screen {
         let Some(provider) = self.chosen.clone() else {
             return;
         };
+        self.again = Some(Again::Browse(page));
         self.place = Place::Browse;
         self.page = page;
         self.items.clear();
@@ -286,6 +309,27 @@ impl Screen {
                     }
                 }
                 Err(error) => screen.fail(error),
+            },
+            window,
+            cx,
+        );
+    }
+
+    fn pass_check(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(url) = self.check.clone() else {
+            return;
+        };
+        eprintln!("check: opening {}", sources::only_hosts(&url));
+        self.ask(
+            "passing the check",
+            "Pass the check in the new window…",
+            move |sources| sources.pass_check(&url),
+            |screen, answer, window, cx| match (answer, screen.again) {
+                (Ok(()), Some(Again::Browse(page))) => screen.browse(page, window, cx),
+                (Ok(()), Some(Again::Title(index))) => screen.open_title(index, window, cx),
+                (Ok(()), Some(Again::Episode(index))) => screen.open_episode(index, window, cx),
+                (Ok(()), None) => {}
+                (Err(error), _) => screen.fail(error),
             },
             window,
             cx,
@@ -352,6 +396,7 @@ impl Screen {
         let Some((provider, item)) = self.chosen.clone().zip(self.items.get(index).cloned()) else {
             return;
         };
+        self.again = Some(Again::Title(index));
         let asked = item.clone();
         self.ask(
             "opening a title",
@@ -386,6 +431,7 @@ impl Screen {
         let Some((name, data)) = detail.episodes.get(index).cloned() else {
             return;
         };
+        self.again = Some(Again::Episode(index));
         let title = format!("{}: {name}", detail.title);
         self.ask(
             "getting links or pages",
@@ -802,7 +848,7 @@ impl Screen {
                         cx.listener(|screen, _, window, cx| screen.pick(false, window, cx)),
                     )),
             )
-            .child(self.notice())
+            .child(self.notice(cx))
             .child(
                 div()
                     .flex_1()
@@ -923,7 +969,7 @@ impl Screen {
             .child(div().text_color(rgb(0x888890)).child(
                 "Paste a CloudStream, Aniyomi or Mihon repository link, or choose .cs3 and .apk files.",
             ))
-            .child(self.notice())
+            .child(self.notice(cx))
             .when(!self.offers.is_empty(), |screen| {
                 screen
                     .child(
@@ -987,7 +1033,7 @@ impl Screen {
             .flex_col()
             .gap_3()
             .child(div().flex().child(self.back_button(cx)))
-            .child(self.notice())
+            .child(self.notice(cx))
             .child(
                 div()
                     .id("title")
@@ -1211,7 +1257,7 @@ impl Screen {
     }
 
     /// What is going on, or what went wrong.
-    fn notice(&self) -> Div {
+    fn notice(&self, cx: &Context<Self>) -> Div {
         div()
             .flex_none()
             .children(self.busy.clone().map(|busy| div().px_3().child(busy)))
@@ -1222,6 +1268,13 @@ impl Screen {
                     .text_color(rgb(0xff8080))
                     .child(message)
             }))
+            .when(cfg!(windows) && self.check.is_some(), |notice| {
+                notice.child(div().flex().px_3().py_2().child(
+                    button("check", "Open the site").on_click(
+                        cx.listener(|screen, _, window, cx| screen.pass_check(window, cx)),
+                    ),
+                ))
+            })
     }
 
     /// For the test build on GitHub: quit once the video really plays.
