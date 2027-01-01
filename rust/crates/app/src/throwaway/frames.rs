@@ -1,6 +1,6 @@
 //! Measures every frame, only while testing. It goes away with this folder.
 //!
-//! `frames.csv` gets one line for each frame. A thread of its own writes it, so
+//! `latest.frames.csv` gets one line for each frame. A thread of its own writes it, so
 //! that measuring doesn't slow the frames down. Every ten seconds `latest.log`
 //! gets a summary.
 
@@ -15,7 +15,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-const NAME: &str = "frames.csv";
 const SAVE_EVERY: Duration = Duration::from_secs(1);
 const SUMMARY_EVERY: Duration = Duration::from_secs(10);
 /// The screen stands still when nothing changes. Longer gaps are that, not lag.
@@ -41,9 +40,8 @@ static FRAMES: OnceLock<Sender<Frame>> = OnceLock::new();
 
 pub fn start(folder: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(folder)?;
-    let path = folder.join(NAME);
-    let _ = std::fs::rename(&path, folder.join("frames-previous.csv"));
-    let mut file = BufWriter::new(File::create(path)?);
+    crate::log_file::make_room(folder, "frames.csv");
+    let mut file = BufWriter::new(File::create(folder.join("latest.frames.csv"))?);
     writeln!(file, "at_ms,kind,since_last_ms,work_ms")?;
     let (send, receive) = channel();
     if FRAMES.set(send).is_ok() {

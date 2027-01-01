@@ -24,9 +24,8 @@ Tests
   2 ClearKey test      Plays a small encrypted test clip.
   3 The 2 hour test    Drag a video onto file 3. It repeats for 2 hours, then
                        closes.
-  4 Open the logs      Send latest.log and frames.csv after each test. The next
-                       start moves them to previous.log and frames-previous.csv,
-                       and the ones before that are lost.
+  4 Open the logs      Send everything in this folder when you are done. It keeps
+                       the last 10 runs: latest, previous, older-3, older-4...
 
 Keys while a video plays
   Space        pause
@@ -45,7 +44,7 @@ latest.log holds your graphics card's name, every step you took and how long it
 took, errors, crashes, what the engines print, and the memory of the app and
 each engine every 10 seconds. For each video link it says which source and website it came from, and
 whether it worked. It leaves out the rest of the link, unless an error message
-from the player repeats one. frames.csv holds the time of every single frame.
+from the player repeats one. The frames files hold the time of every single frame.
 
 License: GPL-3.0 with additional terms, see LICENSE, NOTICE.md and
 engines\licenses. The source is at https://github.com/Spyou/Zangetsu-Desktop on

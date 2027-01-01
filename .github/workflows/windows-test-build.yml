@@ -159,12 +159,28 @@ jobs:
           cd target/kit
           timeout 180 ./zangetsu-rust.exe || true
           cat "$data/logs/latest.log"
-          head -5 "$data/logs/frames.csv"
+          head -5 "$data/logs/latest.frames.csv"
           grep -q 'screen: 3 sources' "$data/logs/latest.log"
           grep -q 'walk: playing' "$data/logs/latest.log"
           grep -q 'memory: after' "$data/logs/latest.log"
           grep -q 'app: closed normally' "$data/logs/latest.log"
-          grep -q ',Video,' "$data/logs/frames.csv"
+          grep -q ',Video,' "$data/logs/latest.frames.csv"
+
+      # As a person does it: with the X, while the engines are running.
+      - name: Check that closing the window ends everything
+        env:
+          MPV_DIR: ''
+        run: |
+          log=$(cygpath "$LOCALAPPDATA")/com.spyou.zangetsu-rust/logs/latest.log
+          cd target/kit
+          ./zangetsu-rust.exe &
+          sleep 20
+          taskkill //IM zangetsu-rust.exe
+          sleep 8
+          cat "$log"
+          grep -q 'app: closed normally' "$log"
+          if grep -q '^crash:' "$log"; then exit 1; fi
+          if tasklist | grep -iE 'zangetsu|java'; then exit 1; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

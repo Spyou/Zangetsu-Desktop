@@ -16,7 +16,7 @@ use super::sources::only_hosts;
 const EVERY: Duration = Duration::from_secs(10);
 /// A broken engine can repeat itself forever.
 const MOST_ENGINE_LINES: usize = 2000;
-const RUNNING: &str = "running";
+const RUNNING: &str = "running-";
 
 /// What the screen holds on to. Growing numbers point to a leak.
 pub static PICTURES: AtomicUsize = AtomicUsize::new(0);
@@ -42,12 +42,10 @@ impl Drop for CountPlayer {
 static ENGINE_LINES: AtomicUsize = AtomicUsize::new(0);
 
 pub fn start(logs: &Path, extension_log: PathBuf) {
-    // The file goes when the app closes normally, so finding it means a crash.
-    let running = logs.join(RUNNING);
-    if running.exists() {
-        eprintln!("crash: the run before this one didn't close normally. See previous.log");
-    }
-    let _ = File::create(&running);
+    check_earlier_runs(logs);
+    let _ = File::create(own_mark(logs));
+    // Otherwise the messages of the run before show up as new ones.
+    let _ = std::fs::remove_file(&extension_log);
     let usual = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |crash| {
         eprintln!(
@@ -60,8 +58,39 @@ pub fn start(logs: &Path, extension_log: PathBuf) {
     std::thread::spawn(move || watch(&extension_log));
 }
 
+fn own_mark(logs: &Path) -> PathBuf {
+    logs.join(format!("{RUNNING}{}", std::process::id()))
+}
+
+/// Every run leaves a mark until it closes normally. A mark without its program
+/// means that the run crashed or was ended by force.
+fn check_earlier_runs(logs: &Path) {
+    let system = System::new_with_specifics(
+        sysinfo::RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()),
+    );
+    let own = system
+        .process(Pid::from_u32(std::process::id()))
+        .map(|process| process.name());
+    for mark in std::fs::read_dir(logs).into_iter().flatten().flatten() {
+        let name = mark.file_name();
+        let Some(id) = name.to_str().and_then(|name| name.strip_prefix(RUNNING)) else {
+            continue;
+        };
+        let other = id
+            .parse()
+            .ok()
+            .and_then(|id| system.process(Pid::from_u32(id)));
+        if other.is_some() && other.map(|process| process.name()) == own {
+            eprintln!("app: another copy is open as well");
+        } else {
+            eprintln!("crash: an earlier run didn't close normally. See its log");
+            let _ = std::fs::remove_file(mark.path());
+        }
+    }
+}
+
 pub fn closed_normally(logs: &Path) {
-    let _ = std::fs::remove_file(logs.join(RUNNING));
+    let _ = std::fs::remove_file(own_mark(logs));
     eprintln!("app: closed normally");
 }
 

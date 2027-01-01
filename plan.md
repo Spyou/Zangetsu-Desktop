@@ -82,6 +82,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - **So far (31 Dec 2026):** our mpv builds on both, and [the DASH and ClearKey tests pass](https://github.com/Spyou/Zangetsu-Desktop/actions/runs/52967231565) on both, drawn without the graphics card. A real Mac and a real Linux PC still have to run the full checks.
 - [ ] **7. Speed.** A grid of 1,000 posters. *Test: on the same PC, startup and memory (without Java) are at most half of Flutter's, and under 1% of frames drop while scrolling.*
   - **So far:** `zangetsu-rust --poster-test` scrolls through 1,000 posters and prints start time, missed frames and memory. At most 120 pictures are in memory at once. The numbers have to come from the Windows PC in [Flutter numbers](#flutter-numbers-on-windows), with a release build.
+  - **On that PC, 1 Jan 2027:** 3,601 frames at 60 Hz, 0 missed, longest gap 19 ms. Memory was 126 MB at most. The window opened after 0.21 s and the first screen was full after 0.31 s. That run first made its test pictures, and its clock started only after that, so start time needs one more run before this is ticked.
 - [ ] **8. Java and Dart providers.** Prove the hard providers early.
   - CloudStream uses JSON over stdin/stdout. Miwayomi uses local HTTP with a key and won't start on Java 20 or older.
   - Dart helper: build `third_party/zangetsu_source_bridge` and `third_party/d4rt` into a small program. Replace its few Flutter imports first (`cloudflare_http.dart`, `runtime_worker.dart`, `js_runtime.dart`).
@@ -90,6 +91,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Real websites, tried by hand on Linux: CloudStream and a Dart source both find a film on the Internet Archive and its link.
   - The Mihon source Pepper&Carrot goes from its list to its pages and a picture, tried by hand on Linux. It needed the `ProtoBuf` fix in our engine.
   - The Aniyomi source Newgrounds loads, but its site refuses our test server (403).
+  - On the dev's Windows PC a Mihon source with a Cloudflare check is recognised and the message appears. Passing the check needs the web window from task 15.
   - **Still to test:** a working Aniyomi source, one Cloudflare site, and all of it on all three systems.
 - **Throwaway test screen**, asked for by the dev so that testers can use tasks 4 to 8 themselves: pick a source, search, play or read, and add sources. It also logs the time of every frame. All of it is in `rust/crates/app/src/throwaway`, and task 17 deletes that folder.
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.

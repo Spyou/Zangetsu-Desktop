@@ -7,23 +7,33 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const LATEST: &str = "latest.log";
-const PREVIOUS: &str = "previous.log";
+const KEPT_RUNS: usize = 10;
 
-/// Sends everything printed from now on to `latest.log`, and keeps the log of
-/// the run before as `previous.log`. Returns the file.
+/// Sends everything printed from now on to `latest.log`, and keeps the logs of
+/// the nine runs before. Returns the file.
 pub fn start(folder: &Path) -> std::io::Result<PathBuf> {
     let file = open(folder)?;
     redirect(file)?;
-    Ok(folder.join(LATEST))
+    Ok(folder.join("latest.log"))
 }
 
 fn open(folder: &Path) -> std::io::Result<File> {
     std::fs::create_dir_all(folder)?;
-    let latest = folder.join(LATEST);
-    // The first run has nothing to keep.
-    let _ = std::fs::rename(&latest, folder.join(PREVIOUS));
-    File::create(latest)
+    make_room(folder, "log");
+    File::create(folder.join("latest.log"))
+}
+
+/// Moves `latest` to `previous`, `previous` to `older-3`, and so on.
+pub fn make_room(folder: &Path, kind: &str) {
+    let name = |age| match age {
+        1 => format!("latest.{kind}"),
+        2 => format!("previous.{kind}"),
+        _ => format!("older-{age}.{kind}"),
+    };
+    for age in (1..KEPT_RUNS).rev() {
+        // The first runs have nothing to keep.
+        let _ = std::fs::rename(folder.join(name(age)), folder.join(name(age + 1)));
+    }
 }
 
 #[cfg(unix)]
@@ -54,15 +64,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn keeps_the_log_of_the_run_before() {
+    fn keeps_the_logs_of_ten_runs() {
         let folder = tempfile::tempdir().unwrap();
-        for run in ["first", "second", "third"] {
+        for run in 1..=12 {
             write!(open(folder.path()).unwrap(), "{run}").unwrap();
         }
-        let read = |name| std::fs::read_to_string(folder.path().join(name)).unwrap();
+        let read = |name: &str| std::fs::read_to_string(folder.path().join(name)).unwrap();
         assert_eq!(
-            (read(LATEST), read(PREVIOUS)),
-            ("third".into(), "second".into())
+            ["latest.log", "previous.log", "older-3.log", "older-10.log"].map(read),
+            ["12", "11", "10", "3"]
         );
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), KEPT_RUNS);
     }
 }
