@@ -94,9 +94,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - The Mihon source Pepper&Carrot goes from its list to its pages and a picture, tried by hand on Linux. It needed the `ProtoBuf` fix in our engine.
   - The Aniyomi source Newgrounds loads, but its site refuses our test server (403).
   - On the dev's Windows PC a Mihon source with a Cloudflare check is recognised and the message appears.
-  - The test screen has a small Windows window where the person passes the check, and the source tries again with that session. On the dev's PC (1 Jan 2027) the Mihon source Manganato listed its titles and covers after the check. Its chapter pages still have to be tried. Spyou still has to confirm it, see `question.md`.
+  - The test screen has a small Windows window where the person passes the check, and the source tries again with that session. On the dev's PC (1 Jan 2027) the Mihon source Manganato listed its titles after the check and opened a chapter with its pages. Spyou still has to confirm it, see `question.md`.
   - On the dev's Windows PC (1 Jan 2027) the Aniyomi source Anikoto and the CloudStream source MovieBox both play a video.
-  - **Still to test:** getting past a Cloudflare check, and real sources of all four kinds on Windows, Mac and Linux. Linux misses Aniyomi, and Mac misses all four.
+  - **Windows is done:** all four kinds work with real sources, one of them behind Cloudflare. Dart was only run on GitHub's Windows.
+  - **Still to test:** real sources on Mac and Linux. Linux misses Aniyomi, and Mac misses all four. The Cloudflare window is only on Windows, so that part has to wait for task 15 there.
 - **Throwaway test screen**, asked for by the dev so that testers can use tasks 4 to 8 themselves: pick a source, search, play or read, and add sources. It also logs the time of every frame. All of it is in `rust/crates/app/src/throwaway`, and task 17 deletes that folder.
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
 
