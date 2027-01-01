@@ -51,6 +51,7 @@ pub fn open(url: &str, profile: &Path) -> Result<Session, String> {
     let seen: Arc<Mutex<Option<Value>>> = Arc::default();
     let end = Instant::now() + GIVE_UP_AFTER;
     let mut passed = 0;
+    eprintln!("check: the window is open");
     while Instant::now() < end {
         if closed_within(&mut events, LOOK_EVERY) {
             return Err("The window was closed before the check was passed.".into());
@@ -118,10 +119,32 @@ fn closed_within(events: &mut EventLoop<()>, time: Duration) -> bool {
 mod tests {
     use std::{
         io::{BufRead, BufReader, Write},
-        net::TcpListener,
+        net::{TcpListener, TcpStream},
     };
 
     use super::*;
+
+    fn answer(mut stream: TcpStream) {
+        let passed = BufReader::new(&stream)
+            .lines()
+            .map_while(Result::ok)
+            .take_while(|line| !line.is_empty())
+            .any(|line| line.contains("clearance=yes"));
+        let body = if passed {
+            "<title>Site</title>Welcome"
+        } else {
+            "<title>Just a moment...</title><script>window._cf_chl_opt = {};
+            setTimeout(() => {
+                document.cookie = 'clearance=yes; path=/; max-age=600';
+                location.reload();
+            }, 1500)</script>"
+        };
+        let _ = write!(
+            stream,
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+    }
 
     /// A page that acts like the check: it sets a cookie after a moment and
     /// loads again.
@@ -130,26 +153,8 @@ mod tests {
         let address = format!("http://{}/page", server.local_addr().unwrap());
         std::thread::spawn(move || {
             for stream in server.incoming() {
-                let mut stream = stream.unwrap();
-                let passed = BufReader::new(&stream)
-                    .lines()
-                    .map_while(Result::ok)
-                    .take_while(|line| !line.is_empty())
-                    .any(|line| line.contains("clearance=yes"));
-                let body = if passed {
-                    "<title>Site</title>Welcome"
-                } else {
-                    "<title>Just a moment...</title><script>window._cf_chl_opt = {};
-                    setTimeout(() => {
-                        document.cookie = 'clearance=yes; path=/; max-age=600';
-                        location.reload();
-                    }, 1500)</script>"
-                };
-                let _ = write!(
-                    stream,
-                    "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                    body.len()
-                );
+                // Browsers open spare connections and send nothing on them.
+                std::thread::spawn(|| answer(stream.unwrap()));
             }
         });
         address
@@ -161,7 +166,10 @@ mod tests {
         let profile = tempfile::tempdir().unwrap();
         // Twice, because a second source can need the window later.
         for _ in 0..2 {
+            let began = Instant::now();
             let session = open(&website(), profile.path()).unwrap();
+            eprintln!("the window took {:.1}s", began.elapsed().as_secs_f64());
+            assert!(began.elapsed() < Duration::from_secs(60));
             assert!(session.agent.contains("Mozilla"), "{}", session.agent);
             let cookie = &session.cookies[0];
             assert_eq!(cookie["name"], "clearance");
