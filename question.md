@@ -34,3 +34,8 @@ The plan stops there until Spyou decides, so I won't start task 9 or later witho
 1. Open the newest green run of [Windows test build](https://github.com/Spyou/Zangetsu-Desktop/actions/workflows/windows-test-build.yml), signed in to GitHub.
 2. Download `zangetsu-rust-windows-test` at the bottom of its page, and extract the zip.
 3. Follow `READ ME.txt`. Send me `latest.log` after each test.
+
+## 6. May AI help write the Cloudflare window? (for Spyou, tasks 8 and 15)
+The plan and the feature list (SRC-18) ask for a window where the user passes a site's Cloudflare check, and the engine then reuses that session. Section 5 of `AI_POLICY.md` says not to use AI to help bypass anti-scraping protections on a source you don't have the right to access that way. This window may fall under that rule.
+- **Default:** nothing is built. The app only says that the site asks for a check.
+- **Answer:**
