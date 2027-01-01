@@ -298,13 +298,24 @@ impl Sources {
     /// once the person has passed the check.
     #[cfg(windows)]
     pub fn pass_check(&self, url: &str) -> Result<()> {
-        let session = super::check_window::open(url, &self.data.join("browser"))?;
-        eprintln!(
-            "check: passed at {}, {} cookies",
-            only_hosts(url),
-            session.cookies.len()
-        );
-        self.keep(&session)
+        for session in super::check_window::open(url, &self.data.join("browser"))? {
+            eprintln!(
+                "check: passed at {}, {} cookies, {} clearance",
+                only_hosts(&session.url),
+                session.cookies.len(),
+                if session
+                    .cookies
+                    .iter()
+                    .any(|cookie| cookie["name"] == "cf_clearance")
+                {
+                    "with"
+                } else {
+                    "without"
+                }
+            );
+            self.keep(&session)?;
+        }
+        Ok(())
     }
 
     #[cfg(not(windows))]

@@ -17,7 +17,7 @@ use tao::{
 };
 use wry::{WebContext, WebViewBuilder};
 
-use super::sources::Session;
+use super::sources::{Session, only_hosts};
 
 const LOOK_EVERY: Duration = Duration::from_millis(500);
 const GIVE_UP_AFTER: Duration = Duration::from_secs(300);
@@ -26,14 +26,17 @@ const LOOKS_NEEDED: u32 = 2;
 
 const LOOK: &str = r##"(() => ({
     agent: navigator.userAgent,
-    loaded: location.protocol.startsWith("http") && document.readyState === "complete",
+    address: location.href,
+    state: document.readyState,
+    // Not "complete": pictures and ads can keep a page loading forever.
+    loaded: location.protocol.startsWith("http") && document.readyState !== "loading",
     check: Boolean(window._cf_chl_opt)
         || Boolean(document.querySelector("#challenge-form, #challenge-running"))
         || /just a moment/i.test(document.title),
 }))()"##;
 
 /// Waits until the person passed the check or closed the window.
-pub fn open(url: &str, profile: &Path) -> Result<Session, String> {
+pub fn open(url: &str, profile: &Path) -> Result<Vec<Session>, String> {
     let text = |error: &dyn std::fmt::Display| format!("Could not open the window: {error}");
     let mut events = EventLoopBuilder::new().with_any_thread(true).build();
     let window = WindowBuilder::new()
@@ -52,37 +55,45 @@ pub fn open(url: &str, profile: &Path) -> Result<Session, String> {
     let end = Instant::now() + GIVE_UP_AFTER;
     let mut passed = 0;
     eprintln!("check: the window is open");
+    let mut last = Value::Null;
     while Instant::now() < end {
-        if closed_within(&mut events, LOOK_EVERY) {
-            return Err("The window was closed before the check was passed.".into());
-        }
+        let closed = closed_within(&mut events, LOOK_EVERY);
         let look = seen.lock().unwrap_or_else(PoisonError::into_inner).take();
         if let Some(look) = look {
-            let through = look["loaded"] == true && look["check"] == false;
-            passed = if through { passed + 1 } else { 0 };
-            if passed >= LOOKS_NEEDED {
-                let cookies = page.cookies_for_url(url).map_err(|error| text(&error))?;
-                return Ok(Session {
-                    url: url.into(),
-                    agent: look["agent"].as_str().unwrap_or_default().into(),
-                    cookies: cookies
-                        .iter()
-                        .map(|cookie| {
-                            json!({
-                                "name": cookie.name(),
-                                "value": cookie.value(),
-                                "domain": cookie.domain().unwrap_or_default(),
-                                "path": cookie.path().unwrap_or("/"),
-                                "secure": cookie.secure().unwrap_or(false),
-                                "httpOnly": cookie.http_only().unwrap_or(false),
-                                "expires": cookie
-                                    .expires_datetime()
-                                    .map(|time| time.unix_timestamp() * 1000),
-                            })
-                        })
-                        .collect(),
-                });
+            if look["loaded"] != last["loaded"] || look["check"] != last["check"] {
+                eprintln!(
+                    "check: {}, page {}, check {}",
+                    only_hosts(look["address"].as_str().unwrap_or_default()),
+                    look["state"],
+                    look["check"]
+                );
             }
+            last = look;
+            let through = last["loaded"] == true && last["check"] == false;
+            passed = if through { passed + 1 } else { 0 };
+        }
+        // Closing the window by hand after the check is fine too.
+        if passed >= LOOKS_NEEDED || (closed && passed > 0) {
+            let agent = last["agent"].as_str().unwrap_or_default();
+            // A site can have moved, and then both addresses need their cookies.
+            let mut addresses = vec![url];
+            addresses.extend(last["address"].as_str());
+            return addresses
+                .into_iter()
+                .map(|address| {
+                    let cookies = page
+                        .cookies_for_url(address)
+                        .map_err(|error| text(&error))?;
+                    Ok(Session {
+                        url: address.into(),
+                        agent: agent.into(),
+                        cookies: cookies.iter().map(describe).collect(),
+                    })
+                })
+                .collect();
+        }
+        if closed {
+            return Err("The window was closed before the check was passed.".into());
         }
         let answer = seen.clone();
         let _ = page.evaluate_script_with_callback(LOOK, move |look| {
@@ -91,6 +102,21 @@ pub fn open(url: &str, profile: &Path) -> Result<Session, String> {
         });
     }
     Err("The check took longer than 5 minutes.".into())
+}
+
+/// A cookie as the extension engine wants it.
+fn describe(cookie: &wry::cookie::Cookie<'_>) -> Value {
+    json!({
+        "name": cookie.name(),
+        "value": cookie.value(),
+        "domain": cookie.domain().unwrap_or_default(),
+        "path": cookie.path().unwrap_or("/"),
+        "secure": cookie.secure().unwrap_or(false),
+        "httpOnly": cookie.http_only().unwrap_or(false),
+        "expires": cookie
+            .expires_datetime()
+            .map(|time| time.unix_timestamp() * 1000),
+    })
 }
 
 /// Keeps the window alive for a moment. Cookies are read outside of this,
@@ -125,13 +151,18 @@ mod tests {
     use super::*;
 
     fn answer(mut stream: TcpStream) {
-        let passed = BufReader::new(&stream)
+        let request: Vec<_> = BufReader::new(&stream)
             .lines()
             .map_while(Result::ok)
             .take_while(|line| !line.is_empty())
-            .any(|line| line.contains("clearance=yes"));
+            .collect();
+        if request.iter().any(|line| line.starts_with("GET /slow")) {
+            std::thread::sleep(Duration::from_secs(120));
+        }
+        let passed = request.iter().any(|line| line.contains("clearance=yes"));
         let body = if passed {
-            "<title>Site</title>Welcome"
+            // Real pages often have something that never finishes loading.
+            "<title>Site</title>Welcome <img src='/slow'>"
         } else {
             "<title>Just a moment...</title><script>window._cf_chl_opt = {};
             setTimeout(() => {
@@ -167,9 +198,11 @@ mod tests {
         // Twice, because a second source can need the window later.
         for _ in 0..2 {
             let began = Instant::now();
-            let session = open(&website(), profile.path()).unwrap();
+            let sessions = open(&website(), profile.path()).unwrap();
             eprintln!("the window took {:.1}s", began.elapsed().as_secs_f64());
-            assert!(began.elapsed() < Duration::from_secs(60));
+            assert!(began.elapsed() < Duration::from_secs(40));
+            assert_eq!(sessions.len(), 2);
+            let session = &sessions[1];
             assert!(session.agent.contains("Mozilla"), "{}", session.agent);
             let cookie = &session.cookies[0];
             assert_eq!(cookie["name"], "clearance");
