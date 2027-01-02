@@ -112,6 +112,8 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
   - **Built (2 Jan 2027):** `rust/crates/base` with the models, title matching, database, settings, web requests, connection watcher, picture cache and log redaction. All tests of this task pass on Linux: no internet, damaged data, and 8 kills while saving. The screens for it (splash, boot error, storage page, "Share logs") come with tasks 17 and 18.
 - [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*
+  - **In progress (2 Jan 2027):** `rust/crates/account` signs in, up and out, renews the login, resets the password, changes the name and checks a PIN offline. Tested only against a made-up server. No internet or server trouble never signs anyone out. The login is kept in Windows' Credential Manager or Mac's Keychain, and in a file for this user only on Linux.
+  - **Still to build:** viewer profiles, the PIN on the server, pictures, `zangetsu://` links and the screens. Then try it with a test account.
 - [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.
   - The newest history entry wins. My List uses deletion markers and a sync version.
   - Use `mylist_series_groups`. **Never add `series_groups` to the server:** old apps could delete people's groups.

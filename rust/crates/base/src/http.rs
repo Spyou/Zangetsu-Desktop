@@ -3,7 +3,10 @@
 use std::{io, time::Duration};
 
 use serde::{Serialize, de::DeserializeOwned};
-use ureq::{Agent, Body, http::Response};
+use ureq::{
+    Agent, Body,
+    http::{Request, Response},
+};
 
 const LIMIT: Duration = Duration::from_secs(30);
 /// Waits before trying again, when the connection broke.
@@ -114,11 +117,28 @@ impl Http {
         headers: &[(&str, &str)],
         body: &impl Serialize,
     ) -> Result<T> {
-        let mut request = self.agent.post(url);
+        json(&self.send("POST", url, headers, body)?)
+    }
+
+    /// For the less common methods, such as `PATCH`. Never tries again either.
+    pub fn send(
+        &self,
+        method: &str,
+        url: &str,
+        headers: &[(&str, &str)],
+        body: &impl Serialize,
+    ) -> Result<Vec<u8>> {
+        let wrong = |error: String| Error::Answer(format!("This request can't be made: {error}"));
+        let mut request = Request::builder().method(method).uri(url);
         for (name, value) in headers {
             request = request.header(*name, *value);
         }
-        json(&bytes(request.send_json(body)?)?)
+        let body = serde_json::to_vec(body).map_err(|error| wrong(error.to_string()))?;
+        let request = request
+            .header("Content-Type", "application/json")
+            .body(body)
+            .map_err(|error| wrong(error.to_string()))?;
+        bytes(self.agent.run(request)?)
     }
 }
 

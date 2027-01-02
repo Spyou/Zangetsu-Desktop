@@ -314,6 +314,11 @@ regex and sha2
   License: MIT OR Apache-2.0
   Title matching, hiding logins in the log, and names of cached pictures.
 
+ring and keyring
+  https://github.com/briansmith/ring (Apache-2.0 AND ISC),
+  https://github.com/open-source-cooperative/keyring-rs (MIT OR Apache-2.0)
+  Hashes of profile PINs, and the system's password store for the login.
+
 tao, wry and webview2-com (Windows)
   https://github.com/tauri-apps/tao, https://github.com/tauri-apps/wry and
   https://github.com/wravery/webview2-rs
