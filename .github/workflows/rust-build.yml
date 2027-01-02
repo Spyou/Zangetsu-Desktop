@@ -58,15 +58,15 @@ jobs:
 
       # Only our own code: the copies in rust/vendor keep their original style.
       - name: Check formatting
-        run: cargo fmt -p zangetsu-rust -p engines -p base -p account -p library -p backup --check
+        run: cargo fmt -p zangetsu-rust -p engines -p base -p account -p library -p backup -p scripts --check
 
       - name: Lint
-        run: cargo clippy --locked --no-deps -p zangetsu-rust -p engines -p base -p account -p library -p backup --all-targets -- -D warnings
+        run: cargo clippy --locked --no-deps -p zangetsu-rust -p engines -p base -p account -p library -p backup -p scripts --all-targets -- -D warnings
 
       - name: Test
         run: |
           cargo test --locked -p zangetsu-rust -p engines --lib --bins
-          cargo test --locked -p base -p account -p library -p backup
+          cargo test --locked -p base -p account -p library -p backup -p scripts
 
       # With a made-up site. It never opens a real one.
       - name: Test the window for a site's check
