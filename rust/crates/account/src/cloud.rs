@@ -190,6 +190,11 @@ impl Session<'_, '_> {
         self.ask("POST", &format!("rpc/{function}"), None, arguments)
     }
 
+    /// Something beside the tables, such as the addons' own service.
+    pub fn service(&self, path: &str, body: &Value) -> Result<Value> {
+        self.ask("POST", path, None, body)
+    }
+
     /// Whether the account is still the same.
     pub fn check(&self) -> Result<()> {
         match self.cloud.user_id() {
@@ -227,7 +232,8 @@ impl Session<'_, '_> {
     }
 }
 
-pub(crate) fn refused(code: &str) -> Error {
+/// For answers that only the caller can judge.
+pub fn refused(code: &str) -> Error {
     Error::Refused {
         code: code.into(),
         message: String::new(),

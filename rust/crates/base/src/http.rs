@@ -74,10 +74,15 @@ pub struct Http {
 
 impl Http {
     pub fn new(user_agent: &str) -> Self {
+        Self::with_limit(user_agent, LIMIT)
+    }
+
+    /// For servers that are only worth a shorter wait.
+    pub fn with_limit(user_agent: &str, limit: Duration) -> Self {
         let agent = Agent::config_builder()
             .user_agent(user_agent)
             .timeout_connect(Some(Duration::from_secs(10)))
-            .timeout_global(Some(LIMIT))
+            .timeout_global(Some(limit))
             .http_status_as_error(false)
             .build()
             .into();

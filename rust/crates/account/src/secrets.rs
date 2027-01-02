@@ -7,6 +7,9 @@ use std::{
     sync::{Mutex, PoisonError},
 };
 
+use base64::{Engine, prelude::BASE64_STANDARD};
+use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
+
 pub trait Secrets: Send + Sync {
     fn get(&self, name: &str) -> io::Result<Option<String>>;
     fn set(&self, name: &str, value: &str) -> io::Result<()>;
@@ -26,6 +29,69 @@ pub fn open(name: &str, file: PathBuf) -> Box<dyn Secrets> {
         let _ = name;
         Box::new(SecretFile::new(file))
     }
+}
+
+/// Encrypts longer texts for the database, because the systems' stores only
+/// take short ones. They keep the key.
+pub struct Vault<'a> {
+    secrets: &'a dyn Secrets,
+    name: &'a str,
+}
+
+impl<'a> Vault<'a> {
+    pub fn new(secrets: &'a dyn Secrets, name: &'a str) -> Self {
+        Self { secrets, name }
+    }
+
+    fn key(&self, make: bool) -> io::Result<Option<LessSafeKey>> {
+        let saved = self.secrets.get(self.name)?;
+        let saved = saved.and_then(|key| BASE64_STANDARD.decode(key).ok());
+        let bytes = match saved.filter(|key| key.len() == 32) {
+            Some(key) => key,
+            None if make => {
+                let key = random::<32>()?;
+                self.secrets.set(self.name, &BASE64_STANDARD.encode(key))?;
+                key.to_vec()
+            }
+            None => return Ok(None),
+        };
+        let key = UnboundKey::new(&AES_256_GCM, &bytes);
+        Ok(key.ok().map(LessSafeKey::new))
+    }
+
+    pub fn lock(&self, text: &str) -> io::Result<String> {
+        let failed = || io::Error::other("this can't be encrypted");
+        let key = self.key(true)?.ok_or_else(failed)?;
+        let nonce = random::<12>()?;
+        let mut bytes = text.as_bytes().to_vec();
+        key.seal_in_place_append_tag(
+            Nonce::assume_unique_for_key(nonce),
+            Aad::empty(),
+            &mut bytes,
+        )
+        .map_err(|_| failed())?;
+        Ok(BASE64_STANDARD.encode([&nonce[..], &bytes].concat()))
+    }
+
+    /// `None` when the key is gone, such as after copying the data to a new PC.
+    pub fn unlock(&self, text: &str) -> io::Result<Option<String>> {
+        let Some(key) = self.key(false)? else {
+            return Ok(None);
+        };
+        Ok(BASE64_STANDARD.decode(text).ok().and_then(|bytes| {
+            let (nonce, bytes) = bytes.split_at_checked(12)?;
+            let nonce = Nonce::try_assume_unique_for_key(nonce).ok()?;
+            let mut bytes = bytes.to_vec();
+            let text = key.open_in_place(nonce, Aad::empty(), &mut bytes).ok()?;
+            String::from_utf8(text.to_vec()).ok()
+        }))
+    }
+}
+
+fn random<const N: usize>() -> io::Result<[u8; N]> {
+    let mut bytes = [0; N];
+    getrandom::fill(&mut bytes).map_err(|error| io::Error::other(error.to_string()))?;
+    Ok(bytes)
 }
 
 /// Windows' Credential Manager and Mac's Keychain.
@@ -141,6 +207,20 @@ mod tests {
         secrets.delete("login").unwrap();
         secrets.delete("login").unwrap();
         assert_eq!(secrets.get("login").unwrap(), None);
+    }
+
+    #[test]
+    fn long_texts_are_encrypted_with_a_key_in_the_store() {
+        let folder = tempfile::tempdir().unwrap();
+        let secrets = SecretFile::new(folder.path().join("secrets"));
+        let vault = Vault::new(&secrets, "key");
+        let text = "https://a.b/key=ü".repeat(500);
+        let locked = vault.lock(&text).unwrap();
+        assert!(!locked.contains("https") && locked != vault.lock(&text).unwrap());
+        assert_eq!(vault.unlock(&locked).unwrap(), Some(text));
+        assert_eq!(vault.unlock("AAAA").unwrap(), None);
+        secrets.delete("key").unwrap();
+        assert_eq!(vault.unlock(&locked).unwrap(), None);
     }
 
     #[test]

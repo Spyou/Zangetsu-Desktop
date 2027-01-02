@@ -7,6 +7,7 @@ license-file.workspace = true
 publish.workspace = true
 
 [dependencies]
+account = { path = "../account" }
 base = { path = "../base" }
 md-5 = "0.11"
 ring.workspace = true
@@ -16,6 +17,7 @@ serde_json.workspace = true
 url.workspace = true
 
 [dev-dependencies]
+account = { path = "../account", features = ["fake"] }
 tempfile.workspace = true
 
 [lints]

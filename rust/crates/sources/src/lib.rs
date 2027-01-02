@@ -8,6 +8,7 @@ use base::{http, store};
 mod fake;
 pub mod nuvio;
 pub mod shelf;
+pub mod stremio;
 pub mod zangetsu;
 
 #[derive(Debug)]
@@ -23,6 +24,7 @@ pub enum Error {
     Script(scripts::Error),
     Store(store::Error),
     File(std::io::Error),
+    Account(account::cloud::Error),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -38,6 +40,7 @@ impl std::fmt::Display for Error {
             Self::Script(error) => error.fmt(f),
             Self::Store(error) => error.fmt(f),
             Self::File(error) => error.fmt(f),
+            Self::Account(error) => error.fmt(f),
         }
     }
 }

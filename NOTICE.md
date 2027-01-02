@@ -332,6 +332,14 @@ Dart source helper (dart-helper/)
   patches listed in dart-helper/third_party/d4rt/PATCHES.txt. Its other Dart
   packages are listed with exact versions in dart-helper/pubspec.lock.
 
+JavaScript for sources (rust/assets/js/)
+  bootstrap.js, provider.js, extractor.js, nuvio_harness.js, the extractors and
+  the LNReader shell come from the Flutter and mobile apps of Spyou/Zangetsu.
+  nuvio_cryptojs.js: crypto-js 4.2.0, MIT, Jeff Mott and Evan Vosberg.
+  lnreader_cheerio.js: cheerio and its packages, MIT, BSD-2-Clause and ISC.
+  The notices are inside the files. The engine is QuickJS-NG through rquickjs,
+  MIT.
+
 Other Rust packages are listed with exact versions in rust/Cargo.lock and are
 used under their respective open-source licenses.
 

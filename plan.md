@@ -132,7 +132,9 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Nuvio is only in the mobile app today. Bring over `nuvio_harness.js` and `nuvio_cryptojs.js` from its `assets/js`, and port `lib/core/nuvio`.
   - *Test on all three: search, details and links for each type; a broken source can't freeze the app.*
   - **In progress (2 Jan 2027):** `rust/crates/scripts` runs Zangetsu's own JavaScript sources. Each source has its own engine and thread, so one that hangs or uses too much memory is stopped alone and works again afterwards.
-  - **Still to build:** repos and installing, Nuvio, Stremio and Mangayomi JS.
+  - `rust/crates/sources` installs Zangetsu sources and Nuvio plugins from repos, and Stremio addons from their link. Each profile has its own list. A failed update keeps the old version. Stremio addons are the same on all devices of an account, and their links are only saved encrypted.
+  - Mobile app checked at `4b2e362e`.
+  - **Still to build:** Mangayomi JS, and the source proxy.
 - [ ] **15. Java and Dart providers, finished.** Install, update and remove extensions, stop engines when idle, and add a Cloudflare window.
   - The current engine download is Windows only. Make one for each system and chip type (Intel/AMD and ARM).
   - Each system needs its own web window (WebView2, WKWebView, WebKitGTK).
