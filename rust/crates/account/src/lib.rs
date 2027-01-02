@@ -6,6 +6,7 @@ pub mod auth;
 pub mod cloud;
 pub mod links;
 pub mod locks;
+pub mod pictures;
 pub mod pin;
 pub mod profiles;
 pub mod secrets;

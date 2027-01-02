@@ -7,10 +7,12 @@ license-file.workspace = true
 publish.workspace = true
 
 [dependencies]
+account = { path = "../account" }
 async-channel.workspace = true
 base64.workspace = true
 dirs.workspace = true
 engines = { path = "../engines" }
+getrandom = "0.3"
 gpui.workspace = true
 gpui_platform.workspace = true
 image.workspace = true
@@ -29,6 +31,7 @@ rustix = { workspace = true, features = ["stdio"] }
 [target.'cfg(windows)'.dependencies]
 tao = { version = "0.38", default-features = false, features = ["rwh_06"] }
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Console"] }
+windows-registry = "0.6"
 wry = { version = "0.58", default-features = false }
 
 [dev-dependencies]

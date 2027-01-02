@@ -98,6 +98,14 @@ impl<'a> Cloud<'a> {
         self.login.user_id()
     }
 
+    pub(crate) fn token(&self) -> Result<String> {
+        self.login.token().map_err(|error| match error {
+            auth::Error::SignedOut => Error::SignedOut,
+            auth::Error::Expired => Error::Expired,
+            _ => Error::Offline,
+        })
+    }
+
     /// `filters` are PostgREST's, such as `("user_key", "eq.1")`.
     pub fn select(&self, table: &str, filters: &[(&str, &str)]) -> Result<Vec<Value>> {
         let path = format!("{table}?{}", query(filters));
@@ -134,11 +142,7 @@ impl<'a> Cloud<'a> {
     /// An answer for another account than the one that asked is never used.
     fn ask(&self, method: &str, path: &str, prefer: Option<&str>, body: &Value) -> Result<Value> {
         let owner = self.login.user_id().ok_or(Error::SignedOut)?;
-        let token = self.login.token().map_err(|error| match error {
-            auth::Error::SignedOut => Error::SignedOut,
-            auth::Error::Expired => Error::Expired,
-            _ => Error::Offline,
-        })?;
+        let token = self.token()?;
         if self.login.user_id().as_ref() != Some(&owner) {
             return Err(Error::AccountChanged);
         }
@@ -208,7 +212,7 @@ pub(crate) fn refused(code: &str) -> Error {
     }
 }
 
-fn said(error: http::Error) -> Error {
+pub(crate) fn said(error: http::Error) -> Error {
     let http::Error::Status(status, text) = error else {
         return match error {
             http::Error::Answer(message) => Error::Refused {

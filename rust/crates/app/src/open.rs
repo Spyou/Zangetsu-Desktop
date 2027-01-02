@@ -16,6 +16,9 @@ Usage: zangetsu-rust [options] [file or link]
 
   --poster-test [SECONDS]  Scroll through 1,000 posters, print the speed, and quit.";
 
+/// Links that open a title in the app.
+const LINK: &str = "zangetsu://";
+
 pub struct Open {
     pub title: String,
     pub source: Source,
@@ -27,6 +30,8 @@ pub enum Request {
     Nothing,
     Video(Box<Open>),
     PosterTest(Duration),
+    /// `zangetsu://…`, from a web page.
+    Link(String),
 }
 
 pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Request, String> {
@@ -39,6 +44,10 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Request, String> 
     let mut target = None;
     let mut repeat_for = None;
     while let Some(arg) = args.next() {
+        if arg.starts_with(LINK) {
+            // Anyone can make such a link, so it never comes with options.
+            return Ok(Request::Link(arg));
+        }
         let mut value = || args.next().ok_or(format!("{arg} needs a value"));
         match arg.as_str() {
             "--key" => {

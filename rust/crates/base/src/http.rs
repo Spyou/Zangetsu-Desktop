@@ -128,18 +128,33 @@ impl Http {
         headers: &[(&str, &str)],
         body: &impl Serialize,
     ) -> Result<Vec<u8>> {
-        let wrong = |error: String| Error::Answer(format!("This request can't be made: {error}"));
+        let body = serde_json::to_vec(body).map_err(|error| wrong(&error))?;
+        self.send_bytes(method, url, headers, "application/json", body)
+    }
+
+    /// Such as a picture.
+    pub fn send_bytes(
+        &self,
+        method: &str,
+        url: &str,
+        headers: &[(&str, &str)],
+        kind: &str,
+        body: Vec<u8>,
+    ) -> Result<Vec<u8>> {
         let mut request = Request::builder().method(method).uri(url);
         for (name, value) in headers {
             request = request.header(*name, *value);
         }
-        let body = serde_json::to_vec(body).map_err(|error| wrong(error.to_string()))?;
         let request = request
-            .header("Content-Type", "application/json")
+            .header("Content-Type", kind)
             .body(body)
-            .map_err(|error| wrong(error.to_string()))?;
+            .map_err(|error| wrong(&error))?;
         bytes(self.agent.run(request)?)
     }
+}
+
+fn wrong(error: &dyn std::fmt::Display) -> Error {
+    Error::Answer(format!("This request can't be made: {error}"))
 }
 
 fn bytes(mut answer: Response<Body>) -> Result<Vec<u8>> {

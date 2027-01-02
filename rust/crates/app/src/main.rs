@@ -2,11 +2,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod identity;
+mod links;
 mod log_file;
 mod open;
 mod player;
 mod poster_test;
 mod posters;
+mod single;
 mod throwaway;
 
 use std::{path::PathBuf, time::Instant};
@@ -74,7 +76,9 @@ fn open_main_window(
             );
         }
         let content: AnyView = match request {
-            Request::Nothing => cx.new(|cx| throwaway::Screen::new(window, cx)).into(),
+            Request::Nothing | Request::Link(_) => {
+                cx.new(|cx| throwaway::Screen::new(window, cx)).into()
+            }
             Request::Video(open) => cx
                 .new(|cx| player::PlayerView::new(*open, window, cx))
                 .into(),
@@ -94,6 +98,20 @@ fn open_main_window(
     .detach();
 }
 
+/// Task 17 opens the page of the title. Until then the log shows that it came.
+fn open_link(link: &str) {
+    if let Some(item) = account::links::parse(link) {
+        eprintln!("links: open a title of {}", item.source_id);
+    }
+}
+
+fn show_window(cx: &mut App) {
+    cx.activate(true);
+    if let Some(window) = cx.windows().first() {
+        let _ = window.update(cx, |_, window, _| window.activate_window());
+    }
+}
+
 fn main() {
     let launched = Instant::now();
     let request = match open::parse(std::env::args().skip(1)) {
@@ -111,6 +129,22 @@ fn main() {
         eprintln!("Could not create {}: {error}", data_dir.display());
         std::process::exit(1);
     }
+
+    // The video and speed tests may run beside the app.
+    let link = match &request {
+        Request::Nothing => Some(""),
+        Request::Link(link) => Some(link.as_str()),
+        _ => None,
+    };
+    let first = match link.map(|link| single::start(&data_dir, link)) {
+        Some(Ok(single::Copy::Second)) => return,
+        Some(Ok(single::Copy::First(first))) => Some(first),
+        Some(Err(error)) => {
+            eprintln!("The app is running already, but it doesn't answer: {error}");
+            std::process::exit(1);
+        }
+        None => None,
+    };
 
     // While developing, messages stay in the terminal.
     if !cfg!(debug_assertions)
@@ -159,6 +193,20 @@ fn main() {
             }
         })
         .detach();
+        if let Request::Link(link) = &request {
+            open_link(link);
+        }
+        if let Some(first) = &first {
+            links::register();
+            let links = first.links();
+            cx.spawn(async move |cx| {
+                while let Ok(link) = links.recv().await {
+                    open_link(&link);
+                    cx.update(show_window);
+                }
+            })
+            .detach();
+        }
         open_main_window(request, posters, launched, cx);
     });
 }

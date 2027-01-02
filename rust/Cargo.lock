@@ -89,6 +89,7 @@ dependencies = [
  "base",
  "base64 0.22.1",
  "getrandom 0.3.4",
+ "image",
  "keyring",
  "ring",
  "serde",
@@ -7508,12 +7509,14 @@ dependencies = [
 name = "zangetsu-rust"
 version = "0.1.0"
 dependencies = [
+ "account",
  "async-channel",
  "async-io",
  "base64 0.22.1",
  "dirs 5.0.1",
  "engines",
  "futures-lite",
+ "getrandom 0.3.4",
  "gpui",
  "gpui_platform",
  "image",
@@ -7528,6 +7531,7 @@ dependencies = [
  "tao",
  "tempfile",
  "ureq",
+ "windows-registry",
  "windows-sys 0.61.2",
  "wry",
 ]
