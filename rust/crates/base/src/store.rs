@@ -67,6 +67,22 @@ const STEPS: &[&str] = &[
          owner TEXT NOT NULL, profile TEXT NOT NULL, key TEXT NOT NULL, value INTEGER NOT NULL,
          PRIMARY KEY (owner, profile, key)
      ) WITHOUT ROWID;",
+    // 3: installed sources and their repos. They are on the PC once, and
+    // `source_users` says which profiles have them, as in the mobile app.
+    "CREATE TABLE repos (
+         kind TEXT NOT NULL, url TEXT NOT NULL, data TEXT NOT NULL,
+         own_name TEXT, fetched INTEGER NOT NULL,
+         PRIMARY KEY (kind, url)
+     ) WITHOUT ROWID;
+     CREATE TABLE sources (
+         kind TEXT NOT NULL, repo TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL,
+         PRIMARY KEY (kind, repo, id)
+     ) WITHOUT ROWID;
+     CREATE TABLE source_users (
+         who TEXT NOT NULL, kind TEXT NOT NULL, repo TEXT NOT NULL, id TEXT NOT NULL,
+         off INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (who, kind, repo, id)
+     ) WITHOUT ROWID;",
 ];
 
 #[derive(Debug)]

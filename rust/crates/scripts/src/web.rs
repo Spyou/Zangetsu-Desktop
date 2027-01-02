@@ -6,6 +6,7 @@ use std::{
     time::Duration,
 };
 
+use base64::{Engine, prelude::BASE64_STANDARD};
 use serde::{Deserialize, Serialize};
 use ureq::{Agent, ResponseExt, http};
 
@@ -24,6 +25,8 @@ pub struct Request {
     #[serde(default, deserialize_with = "headers")]
     pub headers: Vec<(String, String)>,
     pub body: Option<String>,
+    /// For a body that isn't text.
+    pub body_base64: Option<String>,
     #[serde(default)]
     pub timeout_ms: u64,
     #[serde(default = "yes")]
@@ -63,6 +66,8 @@ pub struct Answer {
     pub headers: HashMap<String, String>,
     pub url: String,
     pub body: String,
+    #[serde(skip)]
+    pub bytes: Vec<u8>,
 }
 
 impl Answer {
@@ -162,9 +167,13 @@ impl Web {
         }
         let text = |error: &dyn std::fmt::Display| error.to_string();
         let redirects = if request.follow_redirects { 5 } else { 0 };
-        let mut answer = match &request.body {
+        let body = match (&request.body_base64, &request.body) {
+            (Some(body), _) => Some(BASE64_STANDARD.decode(body).map_err(|error| text(&error))?),
+            (None, body) => body.as_ref().map(|body| body.clone().into_bytes()),
+        };
+        let mut answer = match body {
             Some(body) => {
-                let request = builder.body(body.as_str()).map_err(|error| text(&error))?;
+                let request = builder.body(body).map_err(|error| text(&error))?;
                 let limited = self
                     .agent
                     .configure_request(request)
@@ -205,6 +214,7 @@ impl Web {
             url: answer.get_uri().to_string(),
             headers,
             body: String::from_utf8_lossy(&body).into_owned(),
+            bytes: body,
         })
     }
 }

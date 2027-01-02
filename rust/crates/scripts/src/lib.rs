@@ -5,6 +5,7 @@
 //! and nothing else of the PC.
 
 pub mod engine;
+pub mod nuvio;
 pub mod web;
 pub mod zangetsu;
 
