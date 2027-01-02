@@ -9,6 +9,8 @@ publish.workspace = true
 [dependencies]
 account = { path = "../account" }
 base = { path = "../base" }
+engines = { path = "../engines" }
+jiff = "1"
 md-5 = "0.11"
 ring.workspace = true
 scripts = { path = "../scripts" }

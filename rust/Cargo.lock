@@ -5215,6 +5215,7 @@ name = "scripts"
 version = "0.1.0"
 dependencies = [
  "aes 0.8.4",
+ "base",
  "base64 0.22.1",
  "ctr",
  "getrandom 0.3.4",
@@ -5557,6 +5558,8 @@ version = "0.1.0"
 dependencies = [
  "account",
  "base",
+ "engines",
+ "jiff",
  "md-5",
  "ring",
  "scripts",

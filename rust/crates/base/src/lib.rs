@@ -6,6 +6,7 @@ pub mod connection;
 pub mod http;
 pub mod models;
 pub mod pictures;
+pub mod proxy;
 pub mod redact;
 pub mod settings;
 pub mod store;

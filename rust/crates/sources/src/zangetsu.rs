@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 use crate::{
-    Error, Result, Row, is_newer,
+    Error, Page, Result, Row, is_newer,
     shelf::{Installed, Kind, Repo, Shelf},
     web_link,
 };
@@ -296,13 +296,6 @@ impl Audio {
             Self::Dub => "dub",
         }
     }
-}
-
-/// An image of a chapter.
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-pub struct Page {
-    pub url: String,
-    pub headers: Option<base::models::Headers>,
 }
 
 impl Source {

@@ -6,6 +6,7 @@ use base::{http, store};
 
 #[cfg(test)]
 mod fake;
+pub mod mangayomi;
 pub mod nuvio;
 pub mod shelf;
 pub mod stremio;
@@ -22,6 +23,7 @@ pub enum Error {
     NotInstalled,
     Web(http::Error),
     Script(scripts::Error),
+    Engine(engines::Error),
     Store(store::Error),
     File(std::io::Error),
     Account(account::cloud::Error),
@@ -38,6 +40,7 @@ impl std::fmt::Display for Error {
             Self::NotInstalled => f.write_str("This source isn't installed"),
             Self::Web(error) => error.fmt(f),
             Self::Script(error) => error.fmt(f),
+            Self::Engine(error) => error.fmt(f),
             Self::Store(error) => error.fmt(f),
             Self::File(error) => error.fmt(f),
             Self::Account(error) => error.fmt(f),
@@ -56,6 +59,12 @@ impl From<http::Error> for Error {
 impl From<scripts::Error> for Error {
     fn from(error: scripts::Error) -> Self {
         Self::Script(error)
+    }
+}
+
+impl From<engines::Error> for Error {
+    fn from(error: engines::Error) -> Self {
+        Self::Engine(error)
     }
 }
 
@@ -78,6 +87,13 @@ pub struct Row {
     pub items: Vec<base::models::MediaItem>,
     /// For reading on, when the source can do that.
     pub more: Option<String>,
+}
+
+/// An image of a chapter.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+pub struct Page {
+    pub url: String,
+    pub headers: Option<base::models::Headers>,
 }
 
 /// Whether `new` is a later version than `old`, such as 1.10 and 1.9.

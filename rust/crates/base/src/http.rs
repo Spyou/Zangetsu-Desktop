@@ -1,12 +1,18 @@
 //! Web requests. Calls block, so make them from a background thread.
 
-use std::{io, time::Duration};
+use std::{
+    io,
+    sync::{Arc, PoisonError, RwLock},
+    time::Duration,
+};
 
 use serde::{Serialize, de::DeserializeOwned};
 use ureq::{
     Agent, Body,
     http::{Request, Response},
 };
+
+use crate::proxy::Proxy;
 
 const LIMIT: Duration = Duration::from_secs(30);
 /// Waits before trying again, when the connection broke.
@@ -69,7 +75,10 @@ impl From<ureq::Error> for Error {
 
 #[derive(Clone)]
 pub struct Http {
-    agent: Agent,
+    /// Shared, so that a new proxy counts for every copy.
+    agent: Arc<RwLock<Agent>>,
+    user_agent: String,
+    limit: Duration,
 }
 
 impl Http {
@@ -79,14 +88,27 @@ impl Http {
 
     /// For servers that are only worth a shorter wait.
     pub fn with_limit(user_agent: &str, limit: Duration) -> Self {
-        let agent = Agent::config_builder()
-            .user_agent(user_agent)
-            .timeout_connect(Some(Duration::from_secs(10)))
-            .timeout_global(Some(limit))
-            .http_status_as_error(false)
-            .build()
-            .into();
-        Self { agent }
+        Self {
+            agent: Arc::new(RwLock::new(build(user_agent, limit, None))),
+            user_agent: user_agent.into(),
+            limit,
+        }
+    }
+
+    fn agent(&self) -> Agent {
+        self.agent
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// `None` goes back to the system's own way.
+    pub fn set_proxy(&self, proxy: Option<&Proxy>) -> Result<()> {
+        let proxy = proxy.map(Proxy::connect).transpose();
+        let proxy = proxy.map_err(|error| wrong(&error))?;
+        let new = build(&self.user_agent, self.limit, proxy);
+        *self.agent.write().unwrap_or_else(PoisonError::into_inner) = new;
+        Ok(())
     }
 
     /// Reading can't change anything on a server, so this tries again by itself.
@@ -104,7 +126,7 @@ impl Http {
     }
 
     fn get_once(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>> {
-        let mut request = self.agent.get(url);
+        let mut request = self.agent().get(url);
         for (name, value) in headers {
             request = request.header(*name, *value);
         }
@@ -154,8 +176,19 @@ impl Http {
             .header("Content-Type", kind)
             .body(body)
             .map_err(|error| wrong(&error))?;
-        bytes(self.agent.run(request)?)
+        bytes(self.agent().run(request)?)
     }
+}
+
+fn build(user_agent: &str, limit: Duration, proxy: Option<ureq::Proxy>) -> Agent {
+    Agent::config_builder()
+        .user_agent(user_agent)
+        .timeout_connect(Some(Duration::from_secs(10)))
+        .timeout_global(Some(limit))
+        .http_status_as_error(false)
+        .proxy(proxy.or_else(ureq::Proxy::try_from_env))
+        .build()
+        .into()
 }
 
 fn wrong(error: &dyn std::fmt::Display) -> Error {

@@ -187,3 +187,71 @@ fn the_same_page_is_read_once_at_a_time() {
     server.set_nonblocking(true).unwrap();
     assert!(server.accept().is_err(), "asked only once");
 }
+
+#[test]
+fn mangayomi_sources_find_their_classes() {
+    let code = r##"
+const mangayomiSources = [{ "name": "X" }];
+class DefaultExtension extends MProvider {
+  get html() { return `<html><body><div id="a" class="x y"><a href="/1" data-src="s">One</a><a href="/2">Two <b>B</b></a></div>
+    <ul><li>1</li><li class="t">2</li><li>3</li></ul></body></html>`; }
+  async getPopular(page) {
+    const res = await new Client().get(this.source.baseUrl + "/p" + page, { A: 1 });
+    return { code: res.statusCode, body: res.body.substringBefore(" "), agent: res.body.includes("Android") };
+  }
+  async getDetail() {
+    const doc = new Document(this.html), a = doc.selectFirst("div.x > a");
+    const none = doc.selectFirst("nothing").selectFirst("x");
+    return [a.text, a.attr("href"), a.getHref, a.getDataSrc, a.nextElementSibling.text, a.hasAttr("href"), a.hasAttr("q"),
+      doc.select("li").map(e => e.text).join(), doc.getElementById("a").className, doc.getElementsByClassName("x y").length,
+      none.text, none.attr("x"), none.select("a").length, doc.select(":::").length, doc.body.children.length,
+      doc.getElementById("a").innerHtml.length > 10, a.localName];
+  }
+  async search() {
+    const doc = new Document(this.html), ul = doc.selectFirst("ul");
+    return ['//a/@href', '//div[@id="a"]/a[2]/text()', "//li[contains(@class, 't')]", '//li[last()]', '//li[not(@class) and position()>1]',
+      "//a[contains(text(),'Two')]/b", '//li[text()="2"]/following-sibling::li', '//b/..', '//li | //b'].map(x => doc.xpath(x).join())
+      .concat(ul.xpath('./li').length, doc.xpathFirst('//a/@href'), doc.xpathFirst('//nothing'));
+  }
+  async getVideoList() {
+    const p = new SharedPreferences(); const before = p.get("server");
+    p.setString("extra", "e");
+    return [before, p.getString("extra"), p.getString("none", "d"), p.get("multi")];
+  }
+  getSourcePreferences() { return [
+    { key: "server", listPreference: { entryValues: ["s1", "s2"], valueIndex: 1 } },
+    { key: "multi", multiSelectListPreference: { values: ["m"] } }]; }
+}"##;
+    let about = json!({ "name": "X", "baseUrl": website() });
+    let start =
+        |settings| Script::start_mangayomi("mg:1", &about, code, settings, Arc::default()).unwrap();
+    let script = start(json!({}));
+    let call = |name: &str| script.call(name, json!([1]), SECOND * 5).unwrap();
+    assert_eq!(
+        call("getPopular"),
+        json!({ "code": 200, "body": "/p1", "agent": true })
+    );
+    assert_eq!(
+        call("getDetail"),
+        json!([
+            "One", "/1", "/1", "s", "Two B", true, false, "1,2,3", "x y", 1, "", "", 0, 0, 2, true,
+            "a"
+        ])
+    );
+    assert_eq!(
+        call("search"),
+        json!([
+            "/1,/2", "Two", "2", "3", "3", "B", "3", "Two B", "1,2,3,B", 3, "/1", ""
+        ])
+    );
+    assert_eq!(call("getVideoList"), json!(["s2", "e", "d", ["m"]]));
+    assert_eq!(
+        script.call("getPageList", json!([]), SECOND),
+        Err(Error::Missing)
+    );
+    let chosen = start(json!({ "server": "mine" }));
+    assert_eq!(
+        chosen.call("getVideoList", json!([]), SECOND).unwrap()[0],
+        "mine"
+    );
+}

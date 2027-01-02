@@ -26,7 +26,7 @@ fn device() -> Device {
     let secrets = tempfile::tempdir().unwrap();
     let store = Arc::new(SecretFile::new(secrets.path().join("secrets")));
     Device {
-        stremio: Stremio::new(shelf, "test", store),
+        stremio: Stremio::new(shelf, Http::with_limit("test", WAIT), store),
         _folders: [folder, secrets],
     }
 }

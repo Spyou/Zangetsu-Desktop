@@ -28,7 +28,7 @@ pub use addon::{Addon, Catalog, Stream, Target};
 pub use titles::{Links, Ref, SOURCE, Shown};
 
 const KIND: Kind = Kind::Stremio;
-const WAIT: Duration = Duration::from_secs(12);
+pub const WAIT: Duration = Duration::from_secs(12);
 const MOST_BYTES: usize = 5 << 20;
 /// How long an answer is used again.
 const PAGE_LASTS: Duration = Duration::from_secs(300);
@@ -176,10 +176,11 @@ fn digest_of(link: &str) -> String {
 }
 
 impl Stremio {
-    pub fn new(shelf: Shelf, user_agent: &str, secrets: Arc<dyn Secrets>) -> Self {
+    /// Give `http` a shorter limit: one slow addon must not hold up the page.
+    pub fn new(shelf: Shelf, http: Http, secrets: Arc<dyn Secrets>) -> Self {
         Self {
             shelf,
-            http: Http::with_limit(user_agent, WAIT),
+            http,
             secrets,
             answers: Mutex::default(),
             changing: Mutex::new(()),

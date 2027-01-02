@@ -134,7 +134,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - **In progress (2 Jan 2027):** `rust/crates/scripts` runs Zangetsu's own JavaScript sources. Each source has its own engine and thread, so one that hangs or uses too much memory is stopped alone and works again afterwards.
   - `rust/crates/sources` installs Zangetsu sources and Nuvio plugins from repos, and Stremio addons from their link. Each profile has its own list. A failed update keeps the old version. Stremio addons are the same on all devices of an account, and their links are only saved encrypted.
   - Mobile app checked at `4b2e362e`.
-  - **Still to build:** Mangayomi JS, and the source proxy.
+  - Mangayomi JS and the source proxy (HTTP and SOCKS5) are in too. **Still to test:** real repos on a PC.
 - [ ] **15. Java and Dart providers, finished.** Install, update and remove extensions, stop engines when idle, and add a Cloudflare window.
   - The current engine download is Windows only. Make one for each system and chip type (Intel/AMD and ARM).
   - Each system needs its own web window (WebView2, WKWebView, WebKitGTK).

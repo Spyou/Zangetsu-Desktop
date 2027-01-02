@@ -26,6 +26,8 @@ use crate::{
 
 const BOOTSTRAP: &str = include_str!("../../../assets/js/bootstrap.js");
 const PROVIDER: &str = include_str!("../../../assets/js/provider.js");
+const CHEERIO: &str = include_str!("../../../assets/js/lnreader_cheerio.js");
+const MANGAYOMI: &str = include_str!("../../../assets/js/mangayomi.js");
 const EXTRACTOR: &str = include_str!("../../../assets/js/extractor.js");
 /// Ours, for hosts that many sources use.
 const EXTRACTORS: [(&str, &str); 4] = [
@@ -94,15 +96,37 @@ fn wrap(shell: &str, id: &str, code: &str) -> String {
 impl Script {
     /// Fails when the file isn't a working source.
     pub fn start(id: &str, code: &str, settings: Value, web: Arc<Web>) -> Result<Self> {
+        let mut parts: Vec<String> = EXTRACTORS
+            .iter()
+            .map(|(name, code)| wrap(EXTRACTOR, name, code))
+            .collect();
+        parts.push(wrap(PROVIDER, id, code));
+        Self::start_parts(id, parts, settings, web)
+    }
+
+    /// A Mangayomi source. `about` is what its repo says about it.
+    pub fn start_mangayomi(
+        id: &str,
+        about: &Value,
+        code: &str,
+        settings: Value,
+        web: Arc<Web>,
+    ) -> Result<Self> {
+        let shell = MANGAYOMI.replacen("__SOURCE__", &about.to_string(), 1);
+        let parts = vec![CHEERIO.into(), wrap(&shell, id, code)];
+        Self::start_parts(id, parts, settings, web)
+    }
+
+    fn start_parts(id: &str, parts: Vec<String>, settings: Value, web: Arc<Web>) -> Result<Self> {
         let (events, received) = mpsc::channel();
         let (ready, is_ready) = mpsc::channel();
         let weak = events.clone();
-        let (id, code) = (id.to_owned(), code.to_owned());
+        let id = id.to_owned();
         std::thread::Builder::new()
             .name("source".into())
             .stack_size(4 << 20)
             .spawn(move || {
-                let host = match Host::new(id, code, settings, web, weak) {
+                let host = match Host::new(id, parts, settings, web, weak) {
                     Ok(host) => host,
                     Err(error) => return drop(ready.send(Err(error))),
                 };
@@ -146,7 +170,8 @@ type Messages = Rc<RefCell<VecDeque<(String, String)>>>;
 
 struct Host {
     id: String,
-    code: String,
+    /// Run in this order to start the source.
+    parts: Vec<String>,
     settings: Value,
     web: Arc<Web>,
     events: mpsc::Sender<Event>,
@@ -162,16 +187,16 @@ struct Host {
 impl Host {
     fn new(
         id: String,
-        code: String,
+        parts: Vec<String>,
         settings: Value,
         web: Arc<Web>,
         events: mpsc::Sender<Event>,
     ) -> Result<Self> {
         let messages = Messages::default();
-        let engine = Self::load(&id, &code, &settings, &messages)?;
+        let engine = Self::load(&id, &parts, &settings, &messages)?;
         Ok(Self {
             id,
-            code,
+            parts,
             settings,
             web,
             events,
@@ -185,16 +210,15 @@ impl Host {
         })
     }
 
-    fn load(id: &str, code: &str, settings: &Value, messages: &Messages) -> Result<Engine> {
+    fn load(id: &str, parts: &[String], settings: &Value, messages: &Messages) -> Result<Engine> {
         let ear = messages.clone();
         let engine = Engine::new(move |channel, text| ear.borrow_mut().push_back((channel, text)))?;
         engine.run(BOOTSTRAP)?;
-        for (name, code) in EXTRACTORS {
-            engine.run(&wrap(EXTRACTOR, name, code))?;
-        }
         engine.run(&format!("globalThis.__ONLY = {};{CALL}", quote(id)))?;
         engine.run(&format!("__settings[__ONLY] = {settings};"))?;
-        engine.run(&wrap(PROVIDER, id, code))?;
+        for part in parts {
+            engine.run(part)?;
+        }
         engine.settle()?;
         Ok(engine)
     }
@@ -274,7 +298,7 @@ impl Host {
             self.timers.clear();
             self.requests.clear();
             self.messages.borrow_mut().clear();
-            if let Ok(engine) = Self::load(&self.id, &self.code, &self.settings, &self.messages) {
+            if let Ok(engine) = Self::load(&self.id, &self.parts, &self.settings, &self.messages) {
                 self.engine = engine;
             }
         }

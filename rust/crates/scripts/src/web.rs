@@ -2,10 +2,11 @@
 
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, OnceLock, PoisonError},
+    sync::{Arc, Mutex, OnceLock, PoisonError, RwLock},
     time::Duration,
 };
 
+use base::proxy::Proxy;
 use base64::{Engine, prelude::BASE64_STANDARD};
 use serde::{Deserialize, Serialize};
 use ureq::{Agent, ResponseExt, http};
@@ -92,10 +93,20 @@ pub type Result = std::result::Result<Arc<Answer>, String>;
 pub type Passes = dyn Fn(&str) -> Option<(String, String)> + Send + Sync;
 
 pub struct Web {
-    agent: Agent,
+    agent: RwLock<Agent>,
     /// Several sources ask for the same page at the same time. One answer does.
     running: Mutex<HashMap<Request, Arc<OnceLock<Result>>>>,
     passes: Box<Passes>,
+}
+
+fn build(proxy: Option<ureq::Proxy>) -> Agent {
+    Agent::config_builder()
+        .http_status_as_error(false)
+        .timeout_connect(Some(Duration::from_secs(10)))
+        .max_redirects_will_error(false)
+        .proxy(proxy.or_else(ureq::Proxy::try_from_env))
+        .build()
+        .into()
 }
 
 impl Default for Web {
@@ -106,17 +117,18 @@ impl Default for Web {
 
 impl Web {
     pub fn new(passes: impl Fn(&str) -> Option<(String, String)> + Send + Sync + 'static) -> Self {
-        let agent = Agent::config_builder()
-            .http_status_as_error(false)
-            .timeout_connect(Some(Duration::from_secs(10)))
-            .max_redirects_will_error(false)
-            .build()
-            .into();
         Self {
-            agent,
+            agent: RwLock::new(build(None)),
             running: Mutex::default(),
             passes: Box::new(passes),
         }
+    }
+
+    /// `None` goes back to the system's own way.
+    pub fn set_proxy(&self, proxy: Option<&Proxy>) -> std::result::Result<(), ureq::Error> {
+        let new = build(proxy.map(Proxy::connect).transpose()?);
+        *self.agent.write().unwrap_or_else(PoisonError::into_inner) = new;
+        Ok(())
     }
 
     pub fn fetch(&self, request: &Request) -> Result {
@@ -171,22 +183,21 @@ impl Web {
             (Some(body), _) => Some(BASE64_STANDARD.decode(body).map_err(|error| text(&error))?),
             (None, body) => body.as_ref().map(|body| body.clone().into_bytes()),
         };
+        let agent = self
+            .agent
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
         let mut answer = match body {
             Some(body) => {
                 let request = builder.body(body).map_err(|error| text(&error))?;
-                let limited = self
-                    .agent
-                    .configure_request(request)
-                    .timeout_global(Some(time));
-                self.agent.run(limited.max_redirects(redirects).build())
+                let limited = agent.configure_request(request).timeout_global(Some(time));
+                agent.run(limited.max_redirects(redirects).build())
             }
             None => {
                 let request = builder.body(()).map_err(|error| text(&error))?;
-                let limited = self
-                    .agent
-                    .configure_request(request)
-                    .timeout_global(Some(time));
-                self.agent.run(limited.max_redirects(redirects).build())
+                let limited = agent.configure_request(request).timeout_global(Some(time));
+                agent.run(limited.max_redirects(redirects).build())
             }
         }
         .map_err(|error| text(&error))?;
