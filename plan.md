@@ -101,11 +101,13 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - **Still to test:** real sources on Mac and Linux. Linux misses Aniyomi, and Mac misses all four. The Cloudflare window is only on Windows, so that part has to wait for task 15 there.
 - **Throwaway test screen**, asked for by the dev so that testers can use tasks 4 to 8 themselves: pick a source, search, play or read, and add sources. It also logs the time of every frame. All of it is in `rust/crates/app/src/throwaway`, and task 17 deletes that folder.
 - [ ] **STOP: Spyou decides.** If 5, 6, 7 or 8 fails, talk before doing more.
+  - **2 Jan 2027:** the dev said to go on with the next tasks and to do the open tests of 2, 5, 6 and 8 at the end. Boxes are still ticked only after their test. Merging to `main` and releasing stay with Spyou.
 
 ## Phase 2: First beta (Windows, Mac and Linux)
 - [ ] **9. Bring back what we need.** The dev had the old code removed from `zangetsu-rust` early, during task 4. All of it is still on `old-flutter-app` (commit `d0ddfd4`), so old file paths in this plan mean that branch. If `main` got more fixes, update that branch first. Don't create `flutter-legacy`. Tasks 5 and 8 can bring back the parts they need sooner.
   - **Move the JavaScript inside `lib/core/provider/js_bootstrap.dart` to its own `.js` file.** Zangetsu providers need it.
   - Bring back icons, fonts, translations, `assets/js`, `extractors`, `packages/cs3_engine` (engine, assets, tools), the Dart helper's code and licenses.
+  - **Built (2 Jan 2027):** everything is back, unchanged: `rust/assets` (fonts, icons, brand, translations, JavaScript, extractors, licenses) and `cloudstream-engine`. The JavaScript of `js_bootstrap.dart` is now `bootstrap.js`, `provider.js` and `extractor.js`.
   - *Test: the Rust app and Dart helper build, and every file listed here is there.*
 - [ ] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
 - [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*

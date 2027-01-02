@@ -9,6 +9,7 @@ on:
       - 'rust/**'
       - 'dart-helper/**'
       - 'extension-engine/**'
+      - 'cloudstream-engine/**'
       - '.github/workflows/windows-test-build.yml'
 
 permissions:
@@ -71,16 +72,6 @@ jobs:
       - name: Build the app
         run: cargo build --release --locked -p zangetsu-rust
 
-      - name: Get the CloudStream engine
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: d0ddfd4adae57b4406ffe2fb782a2d2b6ab93e9d
-          path: old-app
-          persist-credentials: false
-          sparse-checkout: |
-            packages/cs3_engine/assets/engine
-            packages/cs3_engine/engine/test-fixtures
-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -109,8 +100,8 @@ jobs:
           mkdir -p "$engines/licenses/dart-helper"
           jlink --add-modules ALL-MODULE-PATH --strip-debug --no-man-pages \
             --no-header-files --compress zip-6 --output "$engines/java"
-          cp -r ../old-app/packages/cs3_engine/assets/engine "$engines/cloudstream"
-          cp ../old-app/packages/cs3_engine/LICENSE "$engines/licenses/cloudstream.txt"
+          cp -r ../cloudstream-engine/assets/engine "$engines/cloudstream"
+          cp ../cloudstream-engine/LICENSE "$engines/licenses/cloudstream.txt"
           cp ../extension-engine/build/miwayomi-all.jar "$engines/"
           cp ../extension-engine/LICENSE "$engines/licenses/extension-engine.txt"
           cp ../extension-engine/NOTICE-ANIYOMI.md "$engines/licenses/"
@@ -155,7 +146,7 @@ jobs:
         run: |
           data=$(cygpath "$LOCALAPPDATA")/com.spyou.zangetsu-rust
           mkdir -p "$data/throwaway/sources"
-          cp ../old-app/packages/cs3_engine/engine/test-fixtures/SkyStreamTest.cs3 "$data/throwaway/sources/"
+          cp ../cloudstream-engine/engine/test-fixtures/SkyStreamTest.cs3 "$data/throwaway/sources/"
           cd target/kit
           timeout 180 ./zangetsu-rust.exe || true
           cat "$data/logs/latest.log"

@@ -2,8 +2,8 @@
 //! run only when asked: `cargo test -p engines -- --ignored`, with
 //!
 //! - `JAVA`: a Java 21 program (default `java`)
-//! - `CLOUDSTREAM_ENGINE`: the folder with the CloudStream engine's jars
-//! - `CLOUDSTREAM_TEST_PLUGIN`: `SkyStreamTest.cs3` from the old app's repository
+//! - `CLOUDSTREAM_ENGINE`: `cloudstream-engine/assets/engine`
+//! - `CLOUDSTREAM_TEST_PLUGIN`: `SkyStreamTest.cs3` in `cloudstream-engine/engine/test-fixtures`
 //! - `DART_HELPER`: the program built from `dart-helper`
 //! - `EXTENSION_ENGINE`: the path of `miwayomi-all.jar`
 

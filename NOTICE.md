@@ -46,7 +46,7 @@ Nuvio Mobile (NuvioMedia)
 
 CloudStream (recloudstream)
   https://github.com/recloudstream/cloudstream
-  License: GPL-3.0
+  License: GPL-3.0 (cloudstream-engine/LICENSE)
   Zangetsu bundles the CloudStream `library` artifact and includes app-internal
   compatibility classes under the `com.lagradost.cloudstream3` namespace so that
   CloudStream `.cs3` extensions load and run against it. Because CloudStream is
@@ -185,7 +185,7 @@ Lucide dock icons
   https://lucide.dev
   Six dock icons are rendered from Lucide SVGs with a 1.8 stroke.
   Licenses: ISC (Lucide) and MIT (Feather-derived icons).
-  Full notices: assets/icons/lucide/LICENSE
+  Full notices: rust/assets/icons/lucide/LICENSE
 
 Local Authentication (Flutter)
   https://pub.dev/packages/local_auth
@@ -320,3 +320,9 @@ Dart source helper (dart-helper/)
 
 Other Rust packages are listed with exact versions in rust/Cargo.lock and are
 used under their respective open-source licenses.
+
+Fonts (rust/assets/fonts/)
+  Inter, Lato, Montserrat, Noto Sans, Nunito, Open Sans, Poppins, Roboto Flex,
+  Rubik and Source Sans 3.
+  License: SIL Open Font License 1.1 (rust/assets/fonts/OFL.txt, which also lists
+  the copyright of each font).

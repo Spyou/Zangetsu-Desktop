@@ -7,6 +7,7 @@ GPUI. It is in early development and has no release yet.
 - [`feature-list.md`](feature-list.md): every feature the app must have
 - [`rust/`](rust): the code
 - [`extension-engine/`](extension-engine): the Java engine for Mihon and Aniyomi extensions
+- [`cloudstream-engine/`](cloudstream-engine): the Java engine for CloudStream extensions
 - [`dart-helper/`](dart-helper): the program that runs Dart sources
 
 The current Flutter app is on the
@@ -14,10 +15,10 @@ The current Flutter app is on the
 
 ## Progress
 
-**4 of 30 tasks done, 4 in progress.** Last updated on 1 January 2027. The full
+**4 of 30 tasks done, 4 in progress, 1 built.** Last updated on 2 January 2027. The full
 details and test results are in [`plan.md`](plan.md).
 
-✅ done · 🔨 in progress · ⬜ not started · ⛔ blocked
+✅ done · 🔨 in progress · 🧪 built, tested at the end · ⬜ not started · ⛔ blocked
 
 ### Phase 0: Agree first
 
@@ -36,13 +37,13 @@ details and test results are in [`plan.md`](plan.md).
 | 🔨 | 6. Video on Mac and Linux | Automatic tests pass. A real Mac and a real Linux PC still have to try it |
 | ✅ | 7. Speed | 1,000 posters on the Windows PC: no missed frames, at most 113 MB, window open in 0.19 s |
 | 🔨 | 8. Java and Dart sources | All four kinds work on Windows. Mac and Linux are left, see below |
-| ⬜ | **Stop: Spyou decides whether to go on** | |
+| ⏭️ | **Stop: Spyou decides whether to go on** | Skipped by the dev for now. Spyou still decides before any release or merge |
 
 ### Phase 2: First beta
 
 | | Task |
 |---|---|
-| ⬜ | 9. Bring back what we need from the Flutter app |
+| 🧪 | 9. Bring back what we need from the Flutter app |
 | ⬜ | 10. Base: networking, database, settings |
 | ⬜ | 11. Login and profiles |
 | ⬜ | 12. Sync |

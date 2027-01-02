@@ -25,7 +25,7 @@ Still needed: a Mac with an Apple chip, a Linux PC, and a name for both. The Win
 ## 5. What does Spyou say at the STOP after task 8?
 The plan stops there until Spyou decides, so I won't start task 9 or later without that.
 - **Default:** wait.
-- **Answer:** Waiting. The dev sends Spyou an update.
+- **Answer:** The dev said to go on without waiting, and to test at the end (2 Jan 2027). Spyou still decides about merging and releases.
 
 ---
 

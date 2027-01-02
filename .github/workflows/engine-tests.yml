@@ -1,6 +1,6 @@
 # Starts the Java engines and the Dart helper from Rust (task 8 in plan.md).
-# The CloudStream engine comes from the old-flutter-app branch. The Mihon
-# and Aniyomi engine is built once from extension-engine/ and used on all three.
+# The Mihon and Aniyomi engine is built once from extension-engine/ and used on
+# all three.
 # No releases and no secrets.
 name: Engine tests
 
@@ -12,6 +12,7 @@ on:
       - 'rust/Cargo.lock'
       - 'dart-helper/**'
       - 'extension-engine/**'
+      - 'cloudstream-engine/**'
       - '.github/workflows/engine-tests.yml'
 
 permissions:
@@ -72,16 +73,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Get the CloudStream engine
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: d0ddfd4adae57b4406ffe2fb782a2d2b6ab93e9d
-          path: old-app
-          persist-credentials: false
-          sparse-checkout: |
-            packages/cs3_engine/assets/engine
-            packages/cs3_engine/engine/test-fixtures
-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -116,8 +107,8 @@ jobs:
         working-directory: rust
         run: |
           root=$(cd .. && if [[ $RUNNER_OS == Windows ]]; then pwd -W; else pwd; fi)
-          export CLOUDSTREAM_ENGINE="$root/old-app/packages/cs3_engine/assets/engine"
-          export CLOUDSTREAM_TEST_PLUGIN="$root/old-app/packages/cs3_engine/engine/test-fixtures/SkyStreamTest.cs3"
+          export CLOUDSTREAM_ENGINE="$root/cloudstream-engine/assets/engine"
+          export CLOUDSTREAM_TEST_PLUGIN="$root/cloudstream-engine/engine/test-fixtures/SkyStreamTest.cs3"
           export EXTENSION_ENGINE="$root/extension-engine/build/miwayomi-all.jar"
           export DART_HELPER="$root/dart-helper/build/zangetsu_dart_sources.exe"
           cargo test --locked -p engines --lib --test engines -- --include-ignored --nocapture
