@@ -110,6 +110,27 @@ impl Store {
         Ok(answer)
     }
 
+    /// Deletes what a viewer profile saved on this PC: its rows in every table
+    /// that has the columns `owner` and `profile`.
+    pub fn forget_profile(&self, owner: &str, profile: &str) -> Result<()> {
+        self.write(|change| {
+            let tables: Vec<String> = change
+                .prepare(
+                    "SELECT name FROM sqlite_schema AS t WHERE type = 'table' AND 2 =
+                     (SELECT count(*) FROM pragma_table_info(t.name) WHERE name IN ('owner', 'profile'))",
+                )?
+                .query_map([], |row| row.get(0))?
+                .collect::<rusqlite::Result<_>>()?;
+            for table in tables {
+                change.execute(
+                    &format!("DELETE FROM \"{table}\" WHERE owner = ? AND profile = ?"),
+                    [owner, profile],
+                )?;
+            }
+            Ok(())
+        })
+    }
+
     fn lock(&self) -> MutexGuard<'_, Connection> {
         // A panic can't leave half a change: its transaction is rolled back.
         self.database.lock().unwrap_or_else(PoisonError::into_inner)
@@ -234,6 +255,28 @@ mod tests {
         drop(store);
         assert!(matches!(Store::open(folder.path()), Err(Error::TooNew)));
         assert!(folder.path().join(NAME).exists());
+    }
+
+    #[test]
+    fn forgetting_a_profile_leaves_the_others() {
+        let store = Store::in_memory().unwrap();
+        let left = store.write(|change| {
+            change.execute_batch(
+                "CREATE TABLE a (owner TEXT, profile TEXT);
+                 CREATE TABLE b (profile TEXT);
+                 INSERT INTO a VALUES ('me', 'kid'), ('me', 'default'), ('you', 'kid');
+                 INSERT INTO b VALUES ('kid');",
+            )
+        });
+        left.unwrap();
+        store.forget_profile("me", "kid").unwrap();
+        let count = |table: &str| -> i64 {
+            let sql = format!("SELECT count(*) FROM {table}");
+            store
+                .read(|data| data.query_row(&sql, [], |row| row.get(0)))
+                .unwrap()
+        };
+        assert_eq!((count("a"), count("b")), (2, 1));
     }
 
     #[test]
