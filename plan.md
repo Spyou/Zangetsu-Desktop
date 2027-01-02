@@ -104,10 +104,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - **2 Jan 2027:** the dev said to go on with the next tasks and to do the open tests of 2, 5, 6 and 8 at the end. Boxes are still ticked only after their test. Merging to `main` and releasing stay with Spyou.
 
 ## Phase 2: First beta (Windows, Mac and Linux)
-- [ ] **9. Bring back what we need.** The dev had the old code removed from `zangetsu-rust` early, during task 4. All of it is still on `old-flutter-app` (commit `d0ddfd4`), so old file paths in this plan mean that branch. If `main` got more fixes, update that branch first. Don't create `flutter-legacy`. Tasks 5 and 8 can bring back the parts they need sooner.
+- [x] **9. Bring back what we need.** The dev had the old code removed from `zangetsu-rust` early, during task 4. All of it is still on `old-flutter-app` (commit `d0ddfd4`), so old file paths in this plan mean that branch. If `main` got more fixes, update that branch first. Don't create `flutter-legacy`. Tasks 5 and 8 can bring back the parts they need sooner.
   - **Move the JavaScript inside `lib/core/provider/js_bootstrap.dart` to its own `.js` file.** Zangetsu providers need it.
   - Bring back icons, fonts, translations, `assets/js`, `extractors`, `packages/cs3_engine` (engine, assets, tools), the Dart helper's code and licenses.
-  - **Built (2 Jan 2027):** everything is back, unchanged: `rust/assets` (fonts, icons, brand, translations, JavaScript, extractors, licenses) and `cloudstream-engine`. The JavaScript of `js_bootstrap.dart` is now `bootstrap.js`, `provider.js` and `extractor.js`.
+  - **Built (2 Jan 2027):** everything is back, unchanged: `rust/assets` (fonts, icons, brand, translations, JavaScript, extractors, licenses) and `cloudstream-engine`. The JavaScript of `js_bootstrap.dart` is now `bootstrap.js`, `provider.js` and `extractor.js`. The Rust app and the Dart helper build on Windows, Mac and Linux.
   - *Test: the Rust app and Dart helper build, and every file listed here is there.*
 - [x] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
   - **Built (2 Jan 2027):** `rust/crates/base` with the models, title matching, database, settings, web requests, connection watcher, picture cache and log redaction. All tests of this task pass on Windows, Mac and Linux: no internet, damaged data, and 8 kills while saving. The screens for it (splash, boot error, storage page, "Share logs") come with tasks 17 and 18.
@@ -117,7 +117,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Profile pictures are made small enough and uploaded. A `zangetsu://` link goes to the copy of the app that is running, and the Flutter app keeps its links.
   - **Still to build:** the screens. Then try it with a test account.
 - [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.
-  - **In progress (2 Jan 2027):** saving My List, history, categories and series groups on this PC, and sending them.
+  - **Built (2 Jan 2027):** `rust/crates/library` saves My List, statuses, history, positions, categories and series groups on this PC first, and sends them when the server can be reached. Tested with two devices and a made-up server: offline changes on both, deletions, unsent deletions, 1,100 titles, a locked profile, and an account change in the middle. Nothing is lost.
+  - Better than the mobile app: categories, statuses and history removed offline are sent later too, and two categories with the same name made offline become one.
+  - Mobile app checked at `4b2e362e`.
+  - **Still to test:** a real phone and PC with a test account.
   - The newest history entry wins. My List uses deletion markers and a sync version.
   - Use `mylist_series_groups`. **Never add `series_groups` to the server:** old apps could delete people's groups.
   - *Test: port the Dart sync tests; change the same item on a phone and PC, offline and online, and lose nothing.*

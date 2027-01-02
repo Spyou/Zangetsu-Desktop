@@ -6,6 +6,10 @@ rust-version.workspace = true
 license-file.workspace = true
 publish.workspace = true
 
+[features]
+# A made-up server for the tests of other crates.
+fake = []
+
 [dependencies]
 base = { path = "../base" }
 base64.workspace = true

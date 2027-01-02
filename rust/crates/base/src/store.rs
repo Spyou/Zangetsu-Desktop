@@ -20,6 +20,53 @@ const NAME: &str = "zangetsu.db";
 const STEPS: &[&str] = &[
     // 1: settings, as JSON.
     "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;",
+    // 2: what people save. `owner` is the account, `waiting` is 0 when the
+    // server has the row, and `gone` holds deletions that it doesn't know yet.
+    "CREATE TABLE list (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, source TEXT NOT NULL, item TEXT NOT NULL,
+         data TEXT NOT NULL, status TEXT, waiting INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (owner, profile, source, item)
+     ) WITHOUT ROWID;
+     CREATE TABLE history (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, kind TEXT NOT NULL,
+         source TEXT NOT NULL, item TEXT NOT NULL,
+         data TEXT NOT NULL, updated INTEGER NOT NULL, waiting INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (owner, profile, kind, source, item)
+     ) WITHOUT ROWID;
+     CREATE INDEX history_newest ON history (owner, profile, kind, updated DESC);
+     CREATE TABLE marks (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, kind TEXT NOT NULL,
+         source TEXT NOT NULL, item TEXT NOT NULL, part TEXT NOT NULL,
+         at INTEGER NOT NULL, length INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+         sentence INTEGER,
+         PRIMARY KEY (owner, profile, kind, source, item, part)
+     ) WITHOUT ROWID;
+     CREATE TABLE categories (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, id TEXT NOT NULL,
+         name TEXT NOT NULL, position INTEGER NOT NULL, kind TEXT,
+         waiting INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (owner, profile, id)
+     ) WITHOUT ROWID;
+     CREATE TABLE category_items (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, category TEXT NOT NULL,
+         source TEXT NOT NULL, item TEXT NOT NULL,
+         waiting INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (owner, profile, category, source, item)
+     ) WITHOUT ROWID;
+     CREATE TABLE series_groups (
+         owner TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL,
+         waiting INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (owner, id)
+     ) WITHOUT ROWID;
+     CREATE TABLE gone (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, kind TEXT NOT NULL,
+         a TEXT NOT NULL, b TEXT NOT NULL, c TEXT NOT NULL, at INTEGER NOT NULL,
+         PRIMARY KEY (owner, profile, kind, a, b, c)
+     ) WITHOUT ROWID;
+     CREATE TABLE sync (
+         owner TEXT NOT NULL, profile TEXT NOT NULL, key TEXT NOT NULL, value INTEGER NOT NULL,
+         PRIMARY KEY (owner, profile, key)
+     ) WITHOUT ROWID;",
 ];
 
 #[derive(Debug)]

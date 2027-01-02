@@ -3244,6 +3244,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "library"
+version = "0.1.0"
+dependencies = [
+ "account",
+ "base",
+ "md-5",
+ "serde",
+ "serde_json",
+ "url",
+]
+
+[[package]]
 name = "libredox"
 version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"

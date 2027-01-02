@@ -263,9 +263,9 @@ pub(crate) fn said(error: http::Error) -> Error {
     }
 }
 
-#[cfg(test)]
-pub(crate) mod fake {
-    //! A sync server for the tests.
+#[cfg(any(test, feature = "fake"))]
+pub mod fake {
+    //! A sync server for tests, also those of other crates.
 
     use std::{
         io::{BufRead, BufReader, Read, Write},

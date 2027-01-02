@@ -520,7 +520,7 @@ fn merge(
 }
 
 /// A random UUID, version 4, as the phones make them.
-fn new_id() -> Result<String> {
+pub fn new_id() -> Result<String> {
     let mut bytes = [0_u8; 16];
     getrandom::fill(&mut bytes).map_err(|error| Error::Storage(error.to_string()))?;
     bytes[6] = bytes[6] & 0x0f | 0x40;

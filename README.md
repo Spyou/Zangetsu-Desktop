@@ -15,7 +15,7 @@ The current Flutter app is on the
 
 ## Progress
 
-**5 of 30 tasks done, 6 in progress, 1 built.** Last updated on 2 January 2027. The full
+**6 of 30 tasks done, 6 in progress, 1 built.** Last updated on 2 January 2027. The full
 details and test results are in [`plan.md`](plan.md).
 
 ✅ done · 🔨 in progress · 🧪 built, tested at the end · ⬜ not started · ⛔ blocked
@@ -43,11 +43,11 @@ details and test results are in [`plan.md`](plan.md).
 
 | | Task |
 |---|---|
-| 🧪 | 9. Bring back what we need from the Flutter app |
+| ✅ | 9. Bring back what we need from the Flutter app |
 | ✅ | 10. Base: networking, database, settings |
 | 🔨 | 11. Login and profiles |
-| 🔨 | 12. Sync |
-| ⬜ | 13. Backups and old data |
+| 🧪 | 12. Sync |
+| 🔨 | 13. Backups and old data |
 | ⬜ | 14. Sources inside the app: Zangetsu JS, Nuvio, Stremio, Mangayomi JS |
 | ⬜ | 15. Java and Dart sources, finished |
 | ⬜ | 16. Torrents and TorBox playback |
