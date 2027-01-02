@@ -106,69 +106,14 @@ impl<'a> Cloud<'a> {
         })
     }
 
-    /// `filters` are PostgREST's, such as `("user_key", "eq.1")`.
-    pub fn select(&self, table: &str, filters: &[(&str, &str)]) -> Result<Vec<Value>> {
-        let path = format!("{table}?{}", query(filters));
-        match self.ask("GET", &path, None, &Value::Null)? {
-            Value::Array(rows) => Ok(rows),
-            _ => Err(refused("invalid_response")),
-        }
-    }
-
-    /// Adds rows, or replaces those with the same primary key.
-    pub fn upsert(&self, table: &str, rows: &Value) -> Result<()> {
-        let prefer = "resolution=merge-duplicates,return=minimal";
-        self.ask("POST", table, Some(prefer), rows).map(drop)
-    }
-
-    pub fn update(&self, table: &str, filters: &[(&str, &str)], change: &Value) -> Result<()> {
-        debug_assert!(!filters.is_empty(), "this would change every row");
-        let path = format!("{table}?{}", query(filters));
-        self.ask("PATCH", &path, Some("return=minimal"), change)
-            .map(drop)
-    }
-
-    pub fn delete(&self, table: &str, filters: &[(&str, &str)]) -> Result<()> {
-        debug_assert!(!filters.is_empty(), "this would delete every row");
-        let path = format!("{table}?{}", query(filters));
-        self.ask("DELETE", &path, Some("return=minimal"), &json!({}))
-            .map(drop)
+    /// For a job with more than one request: all of them are for one account.
+    pub fn session(&self) -> Result<Session<'_, 'a>> {
+        let owner = self.login.user_id().ok_or(Error::SignedOut)?;
+        Ok(Session { cloud: self, owner })
     }
 
     pub fn call(&self, function: &str, arguments: &Value) -> Result<Value> {
-        self.ask("POST", &format!("rpc/{function}"), None, arguments)
-    }
-
-    /// An answer for another account than the one that asked is never used.
-    fn ask(&self, method: &str, path: &str, prefer: Option<&str>, body: &Value) -> Result<Value> {
-        let owner = self.login.user_id().ok_or(Error::SignedOut)?;
-        let token = self.token()?;
-        if self.login.user_id().as_ref() != Some(&owner) {
-            return Err(Error::AccountChanged);
-        }
-        let bearer = format!("Bearer {token}");
-        let grants = self.grants_of(&owner);
-        let mut headers = vec![("Authorization", bearer.as_str())];
-        if let Some(grants) = &grants {
-            headers.push(("x-profile-grants", grants));
-        }
-        if let Some(prefer) = prefer {
-            headers.push(("Prefer", prefer));
-        }
-        let url = format!("{}/{path}", self.url);
-        let answer = if method == "GET" {
-            self.http.get(&url, &headers)
-        } else {
-            self.http.send(method, &url, &headers, body)
-        };
-        if self.login.user_id().as_ref() != Some(&owner) {
-            return Err(Error::AccountChanged);
-        }
-        let answer = answer.map_err(said)?;
-        if answer.is_empty() {
-            return Ok(Value::Null);
-        }
-        serde_json::from_slice(&answer).map_err(|_| refused("invalid_response"))
+        self.session()?.call(function, arguments)
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<(String, String), Grant>> {
@@ -202,6 +147,83 @@ impl<'a> Cloud<'a> {
         self.lock()
             .get(&(owner.into(), profile.into()))
             .is_some_and(|grant| grant.since.elapsed() < GRANT_LASTS)
+    }
+}
+
+/// Requests of one account. They fail after another one signed in.
+pub struct Session<'c, 'a> {
+    cloud: &'c Cloud<'a>,
+    pub owner: String,
+}
+
+impl Session<'_, '_> {
+    /// `filters` are PostgREST's, such as `("user_key", "eq.1")`.
+    pub fn select(&self, table: &str, filters: &[(&str, &str)]) -> Result<Vec<Value>> {
+        let path = format!("{table}?{}", query(filters));
+        match self.ask("GET", &path, None, &Value::Null)? {
+            Value::Array(rows) => Ok(rows),
+            _ => Err(refused("invalid_response")),
+        }
+    }
+
+    /// Adds rows, or replaces those with the same primary key.
+    pub fn upsert(&self, table: &str, rows: &Value) -> Result<()> {
+        let prefer = "resolution=merge-duplicates,return=minimal";
+        self.ask("POST", table, Some(prefer), rows).map(drop)
+    }
+
+    pub fn update(&self, table: &str, filters: &[(&str, &str)], change: &Value) -> Result<()> {
+        debug_assert!(!filters.is_empty(), "this would change every row");
+        let path = format!("{table}?{}", query(filters));
+        self.ask("PATCH", &path, Some("return=minimal"), change)
+            .map(drop)
+    }
+
+    pub fn delete(&self, table: &str, filters: &[(&str, &str)]) -> Result<()> {
+        debug_assert!(!filters.is_empty(), "this would delete every row");
+        let path = format!("{table}?{}", query(filters));
+        self.ask("DELETE", &path, Some("return=minimal"), &json!({}))
+            .map(drop)
+    }
+
+    pub fn call(&self, function: &str, arguments: &Value) -> Result<Value> {
+        self.ask("POST", &format!("rpc/{function}"), None, arguments)
+    }
+
+    /// Whether the account is still the same.
+    pub fn check(&self) -> Result<()> {
+        match self.cloud.user_id() {
+            Some(now) if now == self.owner => Ok(()),
+            _ => Err(Error::AccountChanged),
+        }
+    }
+
+    /// An answer for another account than the one that asked is never used.
+    fn ask(&self, method: &str, path: &str, prefer: Option<&str>, body: &Value) -> Result<Value> {
+        let Self { cloud, owner } = self;
+        let token = cloud.token()?;
+        self.check()?;
+        let bearer = format!("Bearer {token}");
+        let grants = cloud.grants_of(owner);
+        let mut headers = vec![("Authorization", bearer.as_str())];
+        if let Some(grants) = &grants {
+            headers.push(("x-profile-grants", grants));
+        }
+        if let Some(prefer) = prefer {
+            headers.push(("Prefer", prefer));
+        }
+        let url = format!("{}/{path}", cloud.url);
+        let answer = if method == "GET" {
+            cloud.http.get(&url, &headers)
+        } else {
+            cloud.http.send(method, &url, &headers, body)
+        };
+        self.check()?;
+        let answer = answer.map_err(said)?;
+        if answer.is_empty() {
+            return Ok(Value::Null);
+        }
+        serde_json::from_slice(&answer).map_err(|_| refused("invalid_response"))
     }
 }
 
@@ -350,7 +372,10 @@ mod tests {
         });
         let cloud = Cloud::new(&http, &person, &url);
         assert_eq!(
-            cloud.select("rows", &[("user_key", "eq.a&b")]),
+            cloud
+                .session()
+                .unwrap()
+                .select("rows", &[("user_key", "eq.a&b")]),
             Ok(vec![json!({ "n": 1 })])
         );
         let call = |name| cloud.call(name, &json!({})).unwrap_err();
@@ -372,7 +397,10 @@ mod tests {
             (200, json!([]))
         });
         let cloud = Cloud::new(&http, &person, &url);
-        assert_eq!(cloud.select("rows", &[]), Err(Error::AccountChanged));
+        assert_eq!(
+            cloud.session().unwrap().select("rows", &[]),
+            Err(Error::AccountChanged)
+        );
     }
 
     #[test]

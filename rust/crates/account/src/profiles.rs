@@ -180,6 +180,14 @@ impl<'a> Profiles<'a> {
         self.cloud.user_id().unwrap_or_else(|| GUEST.into())
     }
 
+    fn session(&self, owner: &str) -> Result<cloud::Session<'_, 'a>> {
+        let session = self.cloud.session()?;
+        if session.owner != owner {
+            return Err(Error::AccountChanged);
+        }
+        Ok(session)
+    }
+
     fn lock(&self) -> MutexGuard<'_, ()> {
         self.changing.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -296,11 +304,10 @@ impl<'a> Profiles<'a> {
         if owner == GUEST {
             return true;
         }
-        let sent = self.owner() == owner
-            && self
-                .cloud
-                .upsert("viewer_profiles", &profile.to_row(owner))
-                .is_ok();
+        let sent = self
+            .session(owner)
+            .and_then(|session| Ok(session.upsert("viewer_profiles", &profile.to_row(owner))?))
+            .is_ok();
         sent && self
             .change(owner, |book| {
                 // Unless it was changed again while sending.
@@ -321,7 +328,7 @@ impl<'a> Profiles<'a> {
             .filter(|profile| profile.id != DEFAULT)
             .ok_or(Error::NotFound)?;
         if owner != GUEST {
-            self.cloud.delete(
+            self.session(&owner)?.delete(
                 "viewer_profiles",
                 &[
                     ("user_key", &format!("eq.{owner}")),
@@ -359,7 +366,7 @@ impl<'a> Profiles<'a> {
             .into_iter()
             .find(|profile| profile.id == id)
             .ok_or(Error::NotFound)?;
-        self.cloud
+        self.session(&owner)?
             .upsert("viewer_profiles", &profile.to_row(&owner))?;
         self.change(&owner, |book| {
             book.recoverable.retain(|other| other.id != id);
@@ -409,11 +416,9 @@ impl<'a> Profiles<'a> {
     fn fetch(&self, owner: &str) -> Result<(Vec<Profile>, BTreeSet<String>)> {
         let mine = format!("eq.{owner}");
         let mine = ("user_key", mine.as_str());
-        let rows = self
-            .cloud
-            .select("viewer_profiles", &[mine, ("order", "created_at")])?;
-        let deleted = self
-            .cloud
+        let session = self.session(owner)?;
+        let rows = session.select("viewer_profiles", &[mine, ("order", "created_at")])?;
+        let deleted = session
             .select(
                 "viewer_profile_deletions",
                 &[("select", "profile_id"), mine],

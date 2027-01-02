@@ -114,8 +114,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*
   - **In progress (2 Jan 2027):** `rust/crates/account` signs in, up and out, renews the login, resets the password, changes the name and checks a PIN offline. Viewer profiles work offline and are sent later, PINs are set, changed, recovered and removed on the server, and share links are made and read. Tested only against a made-up server. No internet or server trouble never signs anyone out. The login is kept in Windows' Credential Manager or Mac's Keychain, and in a file for this user only on Linux.
   - Each account and the guest keep their own data on a PC, so they can't mix.
-  - **Still to build:** profile pictures, opening the app from a `zangetsu://` link, and the screens. Then try it with a test account.
+  - Profile pictures are made small enough and uploaded. A `zangetsu://` link goes to the copy of the app that is running, and the Flutter app keeps its links.
+  - **Still to build:** the screens. Then try it with a test account.
 - [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.
+  - **In progress (2 Jan 2027):** saving My List, history, categories and series groups on this PC, and sending them.
   - The newest history entry wins. My List uses deletion markers and a sync version.
   - Use `mylist_series_groups`. **Never add `series_groups` to the server:** old apps could delete people's groups.
   - *Test: port the Dart sync tests; change the same item on a phone and PC, offline and online, and lose nothing.*
