@@ -14,7 +14,7 @@ use std::{
     path::PathBuf,
     sync::{
         Arc,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -85,6 +85,23 @@ impl Watching {
     }
 }
 
+/// A link or file that needs no special headers.
+fn online(address: String) -> Source {
+    Source::Online(Media {
+        audio_key: None,
+        volume: None,
+        candidates: vec![MediaCandidate {
+            url: address,
+            audio: None,
+        }],
+        referer: String::new(),
+        stream: StreamOptions {
+            styled_subtitles: true,
+            ..Default::default()
+        },
+    })
+}
+
 struct Field {
     text: String,
     hint: &'static str,
@@ -115,6 +132,9 @@ pub struct Screen {
 
     title: Option<(Item, Detail)>,
     watching: Option<Watching>,
+    /// The one that plays.
+    torrent: Option<torrents::stream::Playing>,
+    stop_torrent: Arc<AtomicBool>,
     mouse_moved: Instant,
     /// Where Back goes after a video that didn't come from a source.
     from_source: bool,
@@ -165,13 +185,15 @@ impl Screen {
             chosen: None,
             items: Vec::new(),
             page: 1,
-            search: field("Search, or paste a video link", cx),
+            search: field("Search, or paste a video or magnet link", cx),
             repository: field("Repository link", cx),
             offers: Vec::new(),
             find_offer: field("Find a source by name, type or language", cx),
             find_provider: field("Find a source", cx),
             title: None,
             watching: None,
+            torrent: None,
+            stop_torrent: Arc::default(),
             mouse_moved: Instant::now(),
             from_source: false,
             pages: Vec::new(),
@@ -500,6 +522,11 @@ impl Screen {
             links.len(),
             links[link].describe()
         );
+        if links[link].url.starts_with("magnet:") {
+            let address = links[link].url.clone();
+            self.play_torrent(title, links, link, address, window, cx);
+            return;
+        }
         let source = links[link].source();
         self.play(title, links, link, source, window, cx);
     }
@@ -535,6 +562,35 @@ impl Screen {
         cx.notify();
     }
 
+    /// Finds people who share it first, which can take a minute.
+    fn play_torrent(
+        &mut self,
+        title: String,
+        links: Vec<Link>,
+        link: usize,
+        address: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let stop = Arc::new(AtomicBool::new(false));
+        self.stop_torrent = stop.clone();
+        self.ask(
+            "starting a torrent",
+            "Looking for people who share this torrent…",
+            move |sources| sources.torrent(&address, &stop),
+            move |screen, answer, window, cx| match answer {
+                Ok(torrent) => {
+                    let source = online(torrent.url.clone());
+                    screen.play(title, links, link, source, window, cx);
+                    screen.torrent = Some(torrent);
+                }
+                Err(error) => screen.fail(error),
+            },
+            window,
+            cx,
+        );
+    }
+
     /// Plays a file or a pasted link, without any source.
     fn play_address(&mut self, address: String, window: &mut Window, cx: &mut Context<Self>) {
         // Leave no answer behind that would open something else on top.
@@ -545,19 +601,7 @@ impl Screen {
             "screen: a file or pasted link, {}",
             kind_of_address(&address)
         );
-        let source = Source::Online(Media {
-            audio_key: None,
-            volume: None,
-            candidates: vec![MediaCandidate {
-                url: address,
-                audio: None,
-            }],
-            referer: String::new(),
-            stream: StreamOptions {
-                styled_subtitles: true,
-                ..Default::default()
-            },
-        });
+        let source = online(address);
         self.play("Your video".into(), Vec::new(), 0, source, window, cx);
     }
 
@@ -568,10 +612,14 @@ impl Screen {
                 .player
                 .update(cx, |player, cx| player.close(window, cx));
         }
+        if let Some(torrent) = self.torrent.take() {
+            eprintln!("torrent: closed, {:?}", torrent.status());
+        }
     }
 
     fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         eprintln!("screen: back");
+        self.stop_torrent.store(true, Ordering::Relaxed);
         self.request.fetch_add(1, Ordering::Relaxed);
         self.busy = None;
         self.message = None;
@@ -670,8 +718,11 @@ impl Screen {
 
     fn submit_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.search.text.trim();
-        if text.contains("://") {
-            let address = text.to_owned();
+        let address = text.to_owned();
+        if text.starts_with("magnet:") || text.ends_with(".torrent") {
+            self.from_source = false;
+            self.play_torrent("Your torrent".into(), Vec::new(), 0, address, window, cx);
+        } else if text.contains("://") {
             self.play_address(address, window, cx);
         } else {
             self.browse(1, window, cx);

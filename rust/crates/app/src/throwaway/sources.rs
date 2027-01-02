@@ -2,7 +2,7 @@
 
 use std::{
     path::{Path, PathBuf},
-    sync::{Arc, Condvar, Mutex, PoisonError},
+    sync::{Arc, Condvar, Mutex, PoisonError, atomic::AtomicBool},
     time::Duration,
 };
 
@@ -11,6 +11,7 @@ use engines::{CloudStream, DartSources, Extensions, Java, Kind, Needs};
 use gpui::RenderImage;
 use media_core::source::{ClearKey, Media, MediaCandidate, Source, StreamOptions};
 use serde_json::{Value, json};
+use torrents::stream::{Playing, Torrents};
 
 use crate::player::USER_AGENT;
 
@@ -149,11 +150,13 @@ pub struct Sources {
     cloudstream: Mutex<Option<Arc<CloudStream>>>,
     extensions: Mutex<Option<Arc<Extensions>>>,
     pictures: Gate,
+    torrents: Torrents,
 }
 
 impl Sources {
     pub fn new(engines: PathBuf, data: PathBuf) -> Self {
         Self {
+            torrents: Torrents::new(data.join("playing")),
             blocked: Arc::default(),
             clearances: Arc::default(),
             engines,
@@ -168,6 +171,21 @@ impl Sources {
             extensions: Mutex::default(),
             pictures: Gate::new(6),
         }
+    }
+
+    pub fn torrent(&self, link: &str, stop: &AtomicBool) -> Result<Playing> {
+        let wanted = torrents::Wanted::read(link).map_err(text)?;
+        let http = base::http::Http::new(USER_AGENT);
+        let mut looks = 0;
+        let tell = |status| {
+            // Every five seconds.
+            if looks % 10 == 0 {
+                eprintln!("torrent: {status:?}");
+            }
+            looks += 1;
+        };
+        let playing = self.torrents.play(&wanted, &http, stop, tell);
+        playing.map_err(text)
     }
 
     pub fn folder(&self) -> PathBuf {

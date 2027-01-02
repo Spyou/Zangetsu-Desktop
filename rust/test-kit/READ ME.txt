@@ -18,6 +18,8 @@ Try the app
   - Sites with a Cloudflare check: click "Open the site" when the message shows,
     and pass the check in the window that opens. It closes by itself, and the app
     tries again. This is new, so please report sites where it doesn't work.
+  - Torrents: paste a magnet link in the search box. Others can see your address,
+    as with every torrent.
   Not there yet: separate subtitle files, login, My List and history.
 
 Tests

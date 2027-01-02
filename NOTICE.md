@@ -53,6 +53,12 @@ CloudStream (recloudstream)
   licensed under GPL-3.0 (copyleft), Zangetsu as a combined work is likewise
   licensed under GPL-3.0.
 
+librqbit
+  https://github.com/ikatson/rqbit
+  License: Apache-2.0
+  Plays torrents in the Rust app. We keep a changed copy of its part
+  librqbit-tracker-comms in rust/vendor/librqbit-tracker-comms.
+
 Aniyomi / Tachiyomi
   https://github.com/aniyomiorg/aniyomi
   https://github.com/tachiyomiorg/tachiyomi

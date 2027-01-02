@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: mac-test-build-${{ github.ref }}
-  cancel-in-progress: true
+  # Free Macs are rare, so a build that has one may finish.
+  cancel-in-progress: false
 
 defaults:
   run:
