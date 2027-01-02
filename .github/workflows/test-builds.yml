@@ -135,6 +135,8 @@ jobs:
         with:
           msystem: ${{ matrix.msystem }}
           update: true
+          # Saving the packages fails on ARM, and mpv itself is kept anyway.
+          cache: false
           install: make diffutils tar xz curl git
           pacboy: >-
             toolchain:p vulkan-headers:p ninja:p pkgconf:p python:p python-jinja:p libass:p
