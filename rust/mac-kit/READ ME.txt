@@ -1,0 +1,54 @@
+Zangetsu Rust: test build for Mac (Apple chip)
+==============================================
+
+This is not the real app yet. The screen is a simple one for testing, and it will
+be thrown away. It doesn't touch a normal Zangetsu app.
+
+It needs a Mac with an M chip. Apple menu, About This Mac shows yours.
+
+Open it the first time
+  The app isn't signed by Apple, so your Mac blocks it at first.
+  1. Move "Zangetsu Rust" to your Applications folder.
+  2. Open the Terminal app, paste this line and press Return:
+
+       xattr -dr com.apple.quarantine "/Applications/Zangetsu Rust.app"
+
+     It only removes the "downloaded from the internet" mark of this one app.
+  3. Open "Zangetsu Rust" as usual.
+
+Try the app
+  It starts with one source of old, free films.
+  - Click a film, then "Film", to play it.
+  - Add sources: paste a CloudStream, Aniyomi or Mihon repository link, or choose
+    .cs3 and .apk files. Long lists have a search box.
+  - Play a file: any video on your Mac.
+  Not there yet: sites with a Cloudflare check, separate subtitle files, login,
+  My List and history.
+
+Keys while a video plays
+  Space        pause
+  Left, Right  10 seconds back or forward
+  F            fullscreen, Esc to leave
+  A            Anime4K: fast, quality, off
+
+Please check
+  - it opens, and the text and pictures look sharp
+  - a 4K video is smooth, and fullscreen works
+  - a CloudStream, Aniyomi or Mihon source loads
+  - it still plays after the Mac slept and woke up
+
+Send the logs when you are done. In Finder choose Go, Go to Folder, and paste:
+
+    ~/Library/Application Support/com.spyou.zangetsu-rust/logs
+
+latest.log holds your graphics chip's name, every step you took and how long it
+took, errors, crashes, and the memory of the app and each engine. For each video
+link it says which source and website it came from, and whether it worked. It
+leaves out the rest of the link, unless an error message from the player repeats
+one.
+
+To remove it, delete the app and the folder com.spyou.zangetsu-rust.
+
+License: GPL-3.0 with additional terms, see LICENSE, NOTICE.md and the licenses
+folders inside the app. The source is at
+https://github.com/Spyou/Zangetsu-Desktop on the branch zangetsu-rust.

@@ -134,7 +134,15 @@ impl Screen {
             || {
                 std::env::current_exe()
                     .ok()
-                    .and_then(|app| Some(app.parent()?.join("engines")))
+                    .and_then(|app| {
+                        // A Mac app keeps everything that isn't the program there.
+                        let folder = if cfg!(target_os = "macos") {
+                            "../Resources/engines"
+                        } else {
+                            "engines"
+                        };
+                        Some(app.parent()?.join(folder))
+                    })
                     .unwrap_or_default()
             },
             PathBuf::from,

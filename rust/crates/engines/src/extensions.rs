@@ -98,6 +98,18 @@ impl Extensions {
         matches!(child.try_wait(), Ok(None))
     }
 
+    /// After a broken connection. An engine that crashed needs a moment to end.
+    fn stays(&self) -> bool {
+        let end = Instant::now() + Duration::from_secs(1);
+        while self.is_running() {
+            if Instant::now() >= end {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        false
+    }
+
     pub fn call(&self, kind: Kind, method: &str, args: Value) -> Result<Value> {
         let limit = limit(method);
         let kind = match kind {
@@ -115,7 +127,7 @@ impl Extensions {
         let mut answer = match answer {
             Ok(answer) => answer,
             Err(ureq::Error::Timeout(_)) => return Err(Error::Timeout(limit)),
-            Err(error) if self.is_running() => return Err(Error::Answer(error.to_string())),
+            Err(error) if self.stays() => return Err(Error::Answer(error.to_string())),
             Err(_) => return Err(Error::Stopped("See engine.log".into())),
         };
         if answer.status() != 200 {
