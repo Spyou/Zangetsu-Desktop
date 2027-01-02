@@ -24,6 +24,7 @@ url.workspace = true
 
 [dev-dependencies]
 account = { path = "../account", features = ["fake"] }
+base = { path = "../base", features = ["fake"] }
 tempfile.workspace = true
 
 [lints]

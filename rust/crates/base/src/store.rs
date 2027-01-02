@@ -83,6 +83,11 @@ const STEPS: &[&str] = &[
          off INTEGER NOT NULL DEFAULT 0,
          PRIMARY KEY (who, kind, repo, id)
      ) WITHOUT ROWID;",
+    // 4: what websites answered, to show it again at once. Can go at any time.
+    "CREATE TABLE answers (
+         key TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL
+     ) WITHOUT ROWID;
+     CREATE INDEX answers_age ON answers (at);",
 ];
 
 #[derive(Debug)]

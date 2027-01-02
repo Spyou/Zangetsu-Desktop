@@ -84,6 +84,8 @@ pub struct Shown {
     pub landscape_poster: Option<String>,
     pub description: Option<String>,
     pub quality: Option<String>,
+    /// Every other name, to find the title on a source.
+    pub other_titles: Vec<String>,
 }
 
 impl MediaItem {
@@ -225,6 +227,9 @@ pub struct MediaDetail {
     pub has_scheduled_videos: bool,
     #[serde(skip)]
     pub is_live: bool,
+    /// Its names in other languages, whichever is shown.
+    #[serde(skip)]
+    pub other_titles: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

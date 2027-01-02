@@ -229,7 +229,7 @@ fn json<T: DeserializeOwned>(body: &[u8]) -> Result<T> {
 #[cfg(test)]
 mod tests {
     use std::{
-        io::{BufRead, BufReader, Write},
+        io::{BufRead, BufReader, Read, Write},
         net::TcpListener,
         sync::{
             Arc,
@@ -253,11 +253,18 @@ mod tests {
                 let answer = answers[counter
                     .fetch_add(1, Ordering::SeqCst)
                     .min(answers.len() - 1)];
-                let mut lines = BufReader::new(&stream).lines();
-                while lines
-                    .next()
-                    .is_some_and(|line| line.is_ok_and(|line| !line.is_empty()))
-                {}
+                // Windows drops the answer when something sent wasn't read.
+                let (mut reader, mut length) = (BufReader::new(&stream), 0);
+                loop {
+                    let mut line = String::new();
+                    if reader.read_line(&mut line).is_err() || line.trim().is_empty() {
+                        break;
+                    }
+                    if let Some(size) = line.to_lowercase().strip_prefix("content-length:") {
+                        length = size.trim().parse().unwrap();
+                    }
+                }
+                let _ = reader.read_exact(&mut vec![0; length]);
                 let _ = stream.write_all(answer.as_bytes());
             }
         });

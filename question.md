@@ -5,7 +5,7 @@ Write your answer under each one. Until then I use the default.
 ## 1. May GitHub Actions attach a Windows test build to each run? (tasks 5 and 7)
 This is the one that holds things up most: without it you would have to build mpv yourself to test video. It isn't a release, but the repo is public, so anyone signed in to GitHub could download it.
 - **Default:** no. Nothing is uploaded.
-- **Answer:** yes (31 Dec 2026). The workflow "Windows test build" makes it.
+- **Answer:** yes (31 Dec 2026). The workflow "Test builds" makes one for Windows, Mac and Linux, each for Intel/AMD and ARM.
 
 ## 2. Do you have the source for the modified Miwayomi engine? (task 3)
 Your account uploaded the engine, and its notice mentions a "matching source archive". Look on your PC for a folder or zip with "miwayomi" in its name, from around 23 November 2026.
@@ -29,10 +29,10 @@ The plan stops there until Spyou decides, so I won't start task 9 or later witho
 
 ---
 
-# What to test on your Windows PC
+# What to test on your PC
 
-1. Open the newest green run of [Windows test build](https://github.com/Spyou/Zangetsu-Desktop/actions/workflows/windows-test-build.yml), signed in to GitHub.
-2. Download `zangetsu-rust-windows-test` at the bottom of its page, and extract the zip.
+1. Open the newest green run of [Test builds](https://github.com/Spyou/Zangetsu-Desktop/actions/workflows/test-builds.yml), signed in to GitHub.
+2. At the bottom of its page, download the one for your system, such as `zangetsu-rust-windows-x64-test`, and extract the zip.
 3. Follow `READ ME.txt`. Send me `latest.log` after each test.
 
 ## 6. May AI help write the Cloudflare window? (for Spyou, tasks 8 and 15)

@@ -1,0 +1,221 @@
+# Makes a test build for every system and processor on each push, each on a
+# machine of its own kind. Testers download them from the run's page.
+# They aren't releases: GitHub deletes them after 14 days. No secrets, so they
+# aren't signed either.
+name: Test builds
+
+on:
+  push:
+    branches: [zangetsu-rust]
+    paths:
+      - 'rust/**'
+      - 'dart-helper/**'
+      - 'extension-engine/**'
+      - 'cloudstream-engine/**'
+      - '.github/workflows/test-builds.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: rust
+
+jobs:
+  # The same for all, so it is only built once.
+  extension-engine:
+    name: Extension engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build it from source
+        run: ./extension-engine/build.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension-engine
+          path: extension-engine/build/miwayomi-all.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: ${{ matrix.name }}
+    needs: extension-engine
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    concurrency:
+      group: test-build-${{ matrix.kit }}-${{ github.ref }}
+      # Free Macs are rare, so a build that has one may finish.
+      cancel-in-progress: ${{ !startsWith(matrix.runner, 'macos') }}
+    strategy:
+      # One system failing must not take the others along.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-2025
+            kit: windows-x64
+            msystem: UCRT64
+            nasm: nasm:p
+          - name: Windows ARM
+            runner: windows-11-arm
+            kit: windows-arm64
+            msystem: CLANGARM64
+          # The oldest one that GitHub has, so that the build also runs on
+          # systems from that year.
+          - name: Linux
+            runner: ubuntu-22.04
+            kit: linux-x64
+          - name: Linux ARM
+            runner: ubuntu-22.04-arm
+            kit: linux-arm64
+          - name: Mac
+            runner: macos-26
+            kit: mac-apple-chip
+          - name: Mac Intel
+            runner: macos-26-intel
+            kit: mac-intel
+    env:
+      ZANGETSU_COMMIT: ${{ github.sha }}
+      # The PC then doesn't need Microsoft's C++ runtime installed.
+      RUSTFLAGS: ${{ startsWith(matrix.runner, 'windows') && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            bison cmake hwdata libasound2-dev libdrm-dev libegl-dev libfontconfig-dev \
+            libfribidi-dev libgbm-dev libgl-dev libgnutls28-dev libharfbuzz-dev liblcms2-dev \
+            libpulse-dev libva-dev libvdpau-dev libvulkan-dev libwayland-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libxpresent-dev libxrandr-dev libxss-dev libzimg-dev \
+            nasm ninja-build patchelf pkg-config zlib1g-dev \
+            mesa-vulkan-drivers openbox wmctrl xvfb
+
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup toolchain install --no-self-update
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+
+      # It takes a while to build, so keep it until its scripts change.
+      - name: Restore mpv
+        id: mpv
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: rust/target/mpv
+          key: mpv-${{ matrix.runner }}-${{ hashFiles('rust/scripts/build-mpv', 'rust/vendor/giligili/scripts/**') }}
+
+      - name: Install mpv build tools (Mac)
+        if: runner.os == 'macOS' && steps.mpv.outputs.cache-hit != 'true'
+        run: brew install autoconf automake libtool nasm pkgconf ninja
+
+      - name: Install mpv build tools (Windows)
+        if: runner.os == 'Windows' && steps.mpv.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: make diffutils tar xz curl git
+          pacboy: >-
+            toolchain:p vulkan-headers:p ninja:p pkgconf:p python:p python-jinja:p libass:p
+            lcms2:p zimg:p libiconv:p zlib:p shaderc:p spirv-cross:p ${{ matrix.nasm }}
+
+      - name: Build mpv
+        if: runner.os != 'Windows' && steps.mpv.outputs.cache-hit != 'true'
+        run: scripts/build-mpv
+
+      - name: Build mpv (Windows)
+        if: runner.os == 'Windows' && steps.mpv.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: bash scripts/build-mpv
+
+      - name: Save mpv
+        if: steps.mpv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: rust/target/mpv
+          key: ${{ steps.mpv.outputs.cache-primary-key }}
+
+      - name: Build the app
+        run: cargo build --release --locked -p zangetsu-rust
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: '3.14.5'
+
+      - name: Get the extension engine
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name extension-engine --dir extension-engine/build
+
+      - name: Build the Dart helper
+        working-directory: dart-helper
+        run: |
+          dart pub get --enforce-lockfile
+          mkdir -p build
+          dart compile exe bin/zangetsu_dart_sources.dart -o build/zangetsu_dart_sources.exe
+
+      - name: Put the test build together
+        run: bash scripts/make-kit
+
+      # A screen without a monitor, drawn by the processor.
+      - name: Start a screen
+        if: runner.os == 'Linux'
+        run: |
+          Xvfb :9 -screen 0 1440x900x24 &
+          echo DISPLAY=:9 >> "$GITHUB_ENV"
+          sleep 3
+          DISPLAY=:9 openbox &
+
+      - name: Try it as a tester does
+        run: bash scripts/check-kit
+
+      # GitHub's own zip loses which files are programs, so Macs and Linux get
+      # an archive inside it.
+      - name: Make one file of it
+        if: runner.os != 'Windows'
+        run: |
+          name="Zangetsu Rust test ${{ matrix.kit }}"
+          mkdir -p target/upload
+          cp "target/kit/READ ME.txt" target/upload/
+          mv target/kit "target/$name"
+          if [[ $RUNNER_OS == macOS ]]; then
+            ditto -c -k --keepParent "target/$name" "target/upload/$name.zip"
+          else
+            tar -C target -czf "target/upload/$name.tar.gz" "$name"
+          fi
+          mv "target/$name" target/kit
+          ls -la target/upload
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zangetsu-rust-${{ matrix.kit }}-test
+          path: ${{ runner.os == 'Windows' && 'rust/target/kit' || 'rust/target/upload' }}
+          if-no-files-found: error
+          retention-days: 14

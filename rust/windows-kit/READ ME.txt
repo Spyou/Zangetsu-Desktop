@@ -1,6 +1,8 @@
 Zangetsu Rust: test build for Windows
 =====================================
 
+This one is for PCs with an CHIP processor.
+
 This is not the real app yet. The screen is a simple one for testing, and it will
 be thrown away. It has its own folder and doesn't touch your normal Zangetsu app.
 

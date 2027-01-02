@@ -152,6 +152,10 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - The source proxy doesn't cover torrents. The screens have to say that others can see the person's address.
   - **Still to test:** a real magnet link and a real TorBox account on a PC.
 - [ ] **16b. Catalogues and matching.** AniList, MAL, TMDB and Simkl catalogues, Auto Resolve, source priority and "Wrong title?". *Test: the same titles as the mobile app find the right show on each source type, whichever title language is shown.*
+  - **Built (2 Jan 2027, mobile app at `621d6b6`):** `rust/crates/catalogue`. All four catalogues answer, and the other one helps out when the chosen one is down. The saved home page shows at once, also without a connection.
+  - Auto Resolve asks three sources at a time and keeps the order. It knows episodes by their number, so a recap or a missing episode doesn't shift the others. Matches, order and choices have the same names as on the phones.
+  - Tried with `try_titles`: three titles in all three title languages found the right show on Zangetsu and Mihon sources.
+  - **Still to test:** CloudStream, Aniyomi and Mangayomi sources, and "Wrong title?" on its page (task 17).
 - [ ] **17. Main screens.** Home, search and details. Use the new desktop design, not the phone looks, but keep the functions. *Test: mouse, keyboard, small and large windows; Spyou approves the look.*
 - [ ] **18. Other screens.** My List, history, settings, shortcuts and first-time setup. *Test: same as 17.*
 - [ ] **19. Player.** Our controls, tracks, subtitles and subtitle search, resume, skip intro, next episode, mini player and external player. ClearKey channels go through `cenc_decryption_key` first; if that fails, tell Spyou. *Test: a full episode, a dead link and a slow network.*

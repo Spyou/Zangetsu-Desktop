@@ -951,6 +951,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "catalogue"
+version = "0.1.0"
+dependencies = [
+ "account",
+ "base",
+ "jiff 1.1.1",
+ "regex",
+ "serde",
+ "serde_json",
+ "sources",
+ "tempfile",
+ "url",
+]
+
+[[package]]
 name = "cbc"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

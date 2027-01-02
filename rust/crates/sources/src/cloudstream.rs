@@ -643,6 +643,11 @@ impl Source<'_> {
         }
     }
 
+    /// Anime when it has any: those with only films come last for it.
+    pub fn mostly(&self) -> MediaType {
+        self.media(&Value::Null)
+    }
+
     fn item(&self, title: &Value) -> Option<MediaItem> {
         let mut item = MediaItem {
             cover: text(&title["posterUrl"]),

@@ -4,12 +4,13 @@
 
 use std::{path::PathBuf, sync::Arc};
 
+#[cfg(test)]
+use base::fake;
 use base::{http, store};
 
 pub mod all;
+pub mod ask;
 mod bundle;
-#[cfg(test)]
-mod fake;
 
 pub mod cloudstream;
 pub mod extensions;

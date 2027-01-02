@@ -46,6 +46,13 @@ pub struct Record {
     pub took: u64,
 }
 
+impl Record {
+    /// Old news say nothing about now.
+    pub fn is_recent(&self) -> bool {
+        now() - self.at < SKIP
+    }
+}
+
 fn now() -> i64 {
     jiff::Timestamp::now().as_millisecond()
 }
@@ -65,7 +72,7 @@ impl<'a> Health<'a> {
     /// decide.
     pub fn is_skipped(&self, source: &str) -> bool {
         let record = self.of(source);
-        record.is_some_and(|it| it.state == State::Broken && now() - it.at < SKIP)
+        record.is_some_and(|it| it.state == State::Broken && it.is_recent())
     }
 
     /// After a search, with how many titles it found.
@@ -76,13 +83,17 @@ impl<'a> Health<'a> {
             Ok(0) => State::Empty,
             Ok(_) => State::Works,
         };
+        self.save(source, state, took)?;
+        Ok(state)
+    }
+
+    pub(crate) fn save(&self, source: &str, state: State, took: Duration) -> Result<()> {
         let record = Record {
             state,
             at: now(),
             took: u64::try_from(took.as_millis()).unwrap_or(u64::MAX),
         };
-        self.0.set(&format!("source.health.{source}"), &record)?;
-        Ok(state)
+        Ok(self.0.set(&format!("source.health.{source}"), &record)?)
     }
 
     /// The person tries it again.
@@ -115,7 +126,7 @@ impl<'a> Health<'a> {
     }
 }
 
-fn state_of(error: &Error) -> State {
+pub(crate) fn state_of(error: &Error) -> State {
     match error {
         error if error.check().is_some() => State::Check,
         Error::Web(http::Error::Timeout)

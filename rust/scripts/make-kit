@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Puts the test build for this system together in target/kit, from a release
+# build, our mpv, the extension engine and the Dart helper.
+#
+#     scripts/make-kit
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+kit=target/kit
+rm -rf "$kit" target/kit-engines
+mkdir -p "$kit/clips"
+bash scripts/pack-engines target/kit-engines
+
+case $(uname -s) in
+  Darwin) system=mac ;;
+  Linux) system=linux ;;
+  *) system=windows ;;
+esac
+# On Windows, `uname` can come from a program for another processor.
+case "$system $(rustc -vV | sed -n 's/^host: \([^-]*\).*/\1/p')" in
+  "mac aarch64") chip="Apple chip (M1 or newer)" ;;
+  "mac x86_64") chip="Intel chip" ;;
+  *aarch64) chip="ARM" ;;
+  *) chip="Intel or AMD" ;;
+esac
+
+cp "$system-kit"/[0-9]* ../LICENSE ../NOTICE.md "$kit/"
+sed "s/CHIP/$chip/" "$system-kit/READ ME.txt" > "$kit/READ ME.txt"
+cp -r crates/app/tests/clips/two-keys "$kit/clips/"
+
+case $system in
+  windows)
+    cp target/release/zangetsu-rust.exe target/mpv/* "$kit/"
+    mv target/kit-engines "$kit/engines"
+    ;;
+  mac)
+    bash scripts/pack-mac target/kit-engines "$kit"
+    rm -rf target/kit-engines
+    ;;
+  linux)
+    cp target/release/zangetsu-rust target/mpv/* "$kit/"
+    strip "$kit/zangetsu-rust"
+    mv target/kit-engines "$kit/engines"
+    # What not every system has. The others belong to the system: a foreign
+    # graphics or sound library wouldn't fit its drivers.
+    mkdir -p "$kit/licenses"
+    for name in liblcms2 libzimg libXpresent; do
+      found=$(ldd "$kit/libmpv.so.2" | awk -v name="$name" 'index($1, name) == 1 {print $3}')
+      if [[ -n $found ]]; then
+        cp -L "$found" "$kit/"
+        package=$(dpkg -S "$(readlink -f "$found")" | cut -d: -f1)
+        cp -L "/usr/share/doc/$package/copyright" "$kit/licenses/$name.txt"
+      fi
+    done
+    ;;
+esac
+ls -la "$kit"

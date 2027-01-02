@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Tries the test build in target/kit as a tester does: the speed test, the
+# ClearKey clip, a film from a source, and closing the window.
+#
+#     scripts/check-kit
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+fixture="$root/../cloudstream-engine/engine/test-fixtures/SkyStreamTest.cs3"
+cd "$root/target/kit"
+id=com.spyou.zangetsu-rust
+case $(uname -s) in
+  Darwin)
+    app="Zangetsu Rust.app/Contents/MacOS/zangetsu-rust"
+    data="$HOME/Library/Application Support/$id"
+    ;;
+  Linux)
+    app=./zangetsu-rust
+    data="${XDG_DATA_HOME:-$HOME/.local/share}/$id"
+    ;;
+  *)
+    app=./zangetsu-rust.exe
+    data="$(cygpath "$LOCALAPPDATA")/$id"
+    ;;
+esac
+log="$data/logs/latest.log"
+# A tester has neither.
+unset MPV_DIR JAVA_HOME
+
+fail() {
+  echo "::error::$1"
+  exit 1
+}
+
+# Macs have no `timeout`.
+limit() {
+  local seconds=$1 code=0
+  shift
+  if [[ $(uname -s) == Darwin ]]; then
+    perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or die "$!\n"' "$seconds" "$@" || code=$?
+  else
+    timeout "$seconds" "$@" || code=$?
+  fi
+  echo "ended with $code"
+}
+
+# Runs the app, shows its log, and looks for what must be in it.
+run() {
+  local name=$1 seconds=$2 wanted=$3
+  shift 3
+  echo "::group::$name"
+  rm -f "$log"
+  limit "$seconds" "$app" "$@"
+  [[ -f $log ]] || fail "$name: the app didn't start"
+  cat "$log"
+  echo "::endgroup::"
+  while IFS= read -r words; do
+    grep -qF -- "$words" "$log" || fail "$name: the log lacks \"$words\""
+  done <<< "$wanted"
+  if grep -q '^crash:' "$log"; then fail "$name: it crashed"; fi
+}
+
+run "Speed test" 240 "missed" --poster-test 5
+
+run "ClearKey clip" 120 "long test finished" --minutes 0 \
+  --key 00112233445566778899aabbccddeeff:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+  --key ffeeddccbbaa99887766554433221100:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+  clips/two-keys/a.mpd
+
+# CloudStream's own test extension brings two sources, and shows that the Java
+# in the kit works.
+mkdir -p "$data/throwaway/sources"
+cp "$fixture" "$data/throwaway/sources/"
+ZANGETSU_WALK="night of the living dead" run "A film from a source" 240 \
+  $'screen: 3 sources\nwalk: playing\nmemory: after\napp: closed normally'
+grep -q ',Video,' "$data/logs/latest.frames.csv" || fail "no video frame was drawn"
+
+echo "::group::Closing the window ends everything"
+case $(uname -s) in
+  Darwin)
+    # As a person opens it, from Finder.
+    open -n "Zangetsu Rust.app"
+    sleep 20
+    pgrep -x zangetsu-rust || fail "it doesn't open from Finder"
+    osascript -e "quit app id \"$id\""
+    ;;
+  Linux)
+    "$app" &
+    sleep 20
+    wmctrl -l
+    wmctrl -c "Zangetsu Rust"
+    ;;
+  *)
+    "$app" &
+    sleep 20
+    taskkill //IM zangetsu-rust.exe
+    ;;
+esac
+sleep 8
+cat "$log"
+echo "::endgroup::"
+grep -q 'app: closed normally' "$log" || fail "it didn't close normally"
+if grep -q '^crash:' "$log"; then fail "it crashed while closing"; fi
+case $(uname -s) in
+  Darwin | Linux) left=$(ps -Ao pid,comm,args | grep -F "$root/target/kit" | grep -vE 'grep|check-kit' || true) ;;
+  *) left=$(tasklist | grep -iE 'zangetsu|java' || true) ;;
+esac
+[[ -z $left ]] || fail "still running: $left"
+if pgrep -x zangetsu-rust 2> /dev/null; then fail "the app still runs"; fi
+echo "Everything works"

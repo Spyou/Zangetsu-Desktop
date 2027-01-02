@@ -276,15 +276,18 @@ GiliGili video player (wenmou)
     FidelityFX CAS and FSR (AMD), MIT (LICENSE.CAS, fsr/LICENSE.AMD)
     FSRCNNX, LGPL-3.0 (shared/media-mpv/shaders/fsrcnnx)
 
-Windows test build
-  It ships our own build of mpv (LGPL-2.1-or-later) with FFmpeg 8.1.4
+Test builds
+  The one for Windows ships our own build of mpv (LGPL-2.1-or-later) with FFmpeg 8.1.4
   (LGPL-2.1-or-later), dav1d (BSD-2-Clause), libplacebo (LGPL-2.1-or-later) and
   libxml2 (MIT) inside. rust/vendor/giligili/scripts builds it and names every
   source. The other DLLs beside it come unchanged from MSYS2
-  (https://packages.msys2.org, environment UCRT64), which has their sources:
+  (https://packages.msys2.org, environments UCRT64 and CLANGARM64), which has their sources:
   libass and fontconfig, FreeType, HarfBuzz, FriBidi, Graphite2, GLib, PCRE2,
   Little CMS, zimg, shaderc, SPIRV-Cross, libpng, zlib, bzip2, Brotli, Expat,
-  libiconv, gettext, libunibreak and the GCC runtime.
+  libiconv, gettext, libunibreak and the GCC or LLVM runtime.
+  Those for Mac and Linux ship mpv from the same scripts. On Linux it is under
+  GPL-2.0-or-later, and Little CMS (MIT), zimg (WTFPL) and libXpresent (MIT) come
+  unchanged from Ubuntu 22.04, with their licenses in the folder "licenses".
 
 libxml2
   https://gitlab.gnome.org/GNOME/libxml2

@@ -15,7 +15,7 @@ The current Flutter app is on the
 
 ## Progress
 
-**6 of 30 tasks done, 6 in progress, 5 built.** Last updated on 2 January 2027. The full
+**6 of 30 tasks done, 6 in progress, 6 built.** Last updated on 2 January 2027. The full
 details and test results are in [`plan.md`](plan.md).
 
 ✅ done · 🔨 in progress · 🧪 built, tested at the end · ⬜ not started · ⛔ blocked
@@ -51,8 +51,8 @@ details and test results are in [`plan.md`](plan.md).
 | 🧪 | 14. Sources inside the app: Zangetsu JS, Nuvio, Stremio, Mangayomi JS |
 | 🧪 | 15. Java and Dart sources, finished |
 | 🧪 | 16. Torrents and TorBox playback |
-| 🔨 | 16b. Catalogues and matching |
-| ⬜ | 17. Main screens: Home, search, details |
+| 🧪 | 16b. Catalogues and matching |
+| 🔨 | 17. Main screens: Home, search, details |
 | ⬜ | 18. Other screens: My List, history, settings |
 | ⬜ | 19. Player |
 | ⬜ | 20. Beta 1 |

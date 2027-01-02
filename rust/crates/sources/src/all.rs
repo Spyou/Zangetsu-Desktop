@@ -136,7 +136,8 @@ impl All {
         }
         self.mangayomi.passes_changed()?;
         self.cloudstream.passes_changed()?;
-        self.extensions.passes_changed()
+        self.extensions.passes_changed()?;
+        self.forget_checks()
     }
 
     /// Call it about once a minute: it gives the memory of unused ones back.

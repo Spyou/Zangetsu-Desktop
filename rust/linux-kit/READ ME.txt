@@ -1,0 +1,63 @@
+Zangetsu Rust: test build for Linux
+===================================
+
+This is not the real app yet. The screen is a simple one for testing, and it will
+be thrown away. It doesn't touch a normal Zangetsu app.
+
+This one is for PCs with an CHIP processor. It needs a system from 2022 or newer,
+such as Ubuntu 22.04, Debian 12, Fedora 36 or SteamOS 3, and a graphics card with
+Vulkan.
+
+Open it
+  Unpack the .tar.gz file, and open "zangetsu-rust" in the folder. If it doesn't
+  open, start it in a terminal to see why:
+
+      ./zangetsu-rust
+
+  When it says that a file such as libva.so.2 is missing, install it. On Ubuntu:
+
+      sudo apt install libva2 libva-drm2 libva-x11-2 libvdpau1 libxss1
+
+Try the app
+  It starts with one source of old, free films.
+  - Click a film, then "Film", to play it.
+  - Add sources: paste a CloudStream, Aniyomi or Mihon repository link, or choose
+    .cs3 and .apk files. Long lists have a search box.
+  - Play a file: any video on your PC.
+  - Torrents: paste a magnet link in the search box. Others can see your address,
+    as with every torrent.
+  Not there yet: sites with a Cloudflare check, separate subtitle files, login,
+  My List and history.
+
+Tests, to start in a terminal
+  ./1-speed-test.sh           Scrolls through 1,000 posters for a minute, then
+                              closes. Run it twice. The first time it makes the
+                              test pictures, which can take a minute.
+  ./2-clearkey-test.sh        Plays a small encrypted test clip.
+  ./3-two-hour-test.sh VIDEO  Repeats a video for 2 hours, then closes.
+  ./4-open-the-logs.sh        Send everything in this folder when you are done. It
+                              keeps the last 10 runs: latest, previous, older-3...
+
+Keys while a video plays
+  Space        pause
+  Left, Right  10 seconds back or forward
+  F            fullscreen, Esc to leave
+  A            Anime4K: fast, quality, off
+
+Please check
+  - it opens, and the text and pictures look sharp
+  - a 4K video is smooth, and fullscreen works
+  - a CloudStream, Aniyomi or Mihon source loads
+  - it still plays after the PC slept and woke up
+
+latest.log holds your graphics card's name, every step you took and how long it
+took, errors, crashes, and the memory of the app and each engine. For each video
+link it says which source and website it came from, and whether it worked. It
+leaves out the rest of the link, unless an error message from the player repeats
+one.
+
+To remove it, delete this folder and ~/.local/share/com.spyou.zangetsu-rust.
+
+License: GPL-3.0 with additional terms, see LICENSE, NOTICE.md and the licenses
+folders. The source is at
+https://github.com/Spyou/Zangetsu-Desktop on the branch zangetsu-rust.
