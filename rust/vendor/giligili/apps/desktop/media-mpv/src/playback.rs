@@ -430,7 +430,7 @@ fn run(slot: &SessionSlot, config: WorkerConfig) -> Result<(), String> {
 fn initialize_mpv(
     configure: impl FnOnce(MpvInitializer) -> libmpv2::Result<()>,
 ) -> Result<(Mpv, libmpv2::Result<()>), String> {
-    load_library().map_err(|error| format!("无法加载播放器：{error}"))?;
+    load_library().map_err(|error| format!("The player can't be loaded: {error}"))?;
     let mut configured = Ok(());
     let mpv = Mpv::with_initializer(|init| {
         #[cfg(test)]

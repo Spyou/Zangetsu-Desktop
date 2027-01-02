@@ -38,22 +38,30 @@ pub fn library_path() -> Option<PathBuf> {
         .filter(|dir| !dir.is_empty())
         .map(|dir| PathBuf::from(dir).join(LIBRARY));
     // Windows only searches beside the library for what it needs if the path is a full one.
-    [bundled_library(), development]
+    bundled_libraries()
         .into_iter()
-        .flatten()
+        .chain(development)
         .find_map(|path| path.canonicalize().ok().filter(|path| path.is_file()))
 }
 
-fn bundled_library() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
-    let directory = exe.parent()?;
-    Some(if cfg!(target_os = "macos") {
-        directory.join("../Frameworks").join(LIBRARY)
+/// On Linux, an installed app has its libraries in `lib`, and one that only was
+/// unpacked has them beside it.
+fn bundled_libraries() -> Vec<PathBuf> {
+    let exe = std::env::current_exe().and_then(|exe| exe.canonicalize());
+    let Some(directory) = exe.ok().and_then(|exe| Some(exe.parent()?.to_owned())) else {
+        return Vec::new();
+    };
+    let folders: &[&str] = if cfg!(target_os = "macos") {
+        &["../Frameworks"]
     } else if cfg!(windows) {
-        directory.join(LIBRARY)
+        &["."]
     } else {
-        directory.join("../lib").join(LIBRARY)
-    })
+        &[".", "../lib"]
+    };
+    folders
+        .iter()
+        .map(|folder| directory.join(folder).join(LIBRARY))
+        .collect()
 }
 
 #[cfg(target_os = "linux")]

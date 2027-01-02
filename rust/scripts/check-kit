@@ -44,6 +44,11 @@ limit() {
   echo "ended with $code"
 }
 
+# A run that was ended by force is told by the next one, and isn't its crash.
+crashed() {
+  grep '^crash:' "$log" | grep -qv 'an earlier run'
+}
+
 # Runs the app, shows its log, and looks for what must be in it.
 run() {
   local name=$1 seconds=$2 wanted=$3
@@ -57,7 +62,7 @@ run() {
   while IFS= read -r words; do
     grep -qF -- "$words" "$log" || fail "$name: the log lacks \"$words\""
   done <<< "$wanted"
-  if grep -q '^crash:' "$log"; then fail "$name: it crashed"; fi
+  if crashed; then fail "$name: it crashed"; fi
 }
 
 run "Speed test" 240 "missed" --poster-test 5
@@ -100,7 +105,7 @@ sleep 8
 cat "$log"
 echo "::endgroup::"
 grep -q 'app: closed normally' "$log" || fail "it didn't close normally"
-if grep -q '^crash:' "$log"; then fail "it crashed while closing"; fi
+if crashed; then fail "it crashed while closing"; fi
 case $(uname -s) in
   Darwin | Linux) left=$(ps -Ao pid,comm,args | grep -F "$root/target/kit" | grep -vE 'grep|check-kit' || true) ;;
   *) left=$(tasklist | grep -iE 'zangetsu|java' || true) ;;
