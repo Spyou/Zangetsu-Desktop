@@ -110,6 +110,7 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - **Built (2 Jan 2027):** everything is back, unchanged: `rust/assets` (fonts, icons, brand, translations, JavaScript, extractors, licenses) and `cloudstream-engine`. The JavaScript of `js_bootstrap.dart` is now `bootstrap.js`, `provider.js` and `extractor.js`.
   - *Test: the Rust app and Dart helper build, and every file listed here is there.*
 - [ ] **10. Base.** Models, networking, SQLite, settings and a memory log. *Test: automatic tests for no internet, damaged data and a crash while saving.*
+  - **Built (2 Jan 2027):** `rust/crates/base` with the models, title matching, database, settings, web requests, connection watcher, picture cache and log redaction. All tests of this task pass on Linux: no internet, damaged data, and 8 kills while saving. The screens for it (splash, boot error, storage page, "Share logs") come with tasks 17 and 18.
 - [ ] **11. Login and profiles.** `sb.zangetsu.online` for login, `sync.zangetsu.online` for data. Handle `zangetsu://` links without breaking the Flutter app. *Test: login, restart, expired session, profile PIN.*
 - [ ] **12. Sync.** My List, history, reading history, categories and series groups. Follow the **mobile app's** rules.
   - The newest history entry wins. My List uses deletion markers and a sync version.

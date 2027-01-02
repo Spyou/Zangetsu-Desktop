@@ -1,0 +1,232 @@
+//! Web requests. Calls block, so make them from a background thread.
+
+use std::{io, time::Duration};
+
+use serde::{Serialize, de::DeserializeOwned};
+use ureq::{Agent, Body, http::Response};
+
+const LIMIT: Duration = Duration::from_secs(30);
+/// Waits before trying again, when the connection broke.
+const RETRIES: [Duration; 2] = [Duration::from_millis(300), Duration::from_millis(1200)];
+const MOST_BYTES: u64 = 64 << 20;
+
+#[derive(Debug)]
+pub enum Error {
+    /// The request never reached anyone. Not the same as a server that says no:
+    /// the screens must not blame a source for a missing connection.
+    Offline(String),
+    Timeout,
+    /// The server said no, with what it said.
+    Status(u16, String),
+    /// The answer makes no sense.
+    Answer(String),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Offline(reason) => write!(f, "No connection: {reason}"),
+            Self::Timeout => f.write_str("The server took too long to answer"),
+            Self::Status(code, _) => write!(f, "The server answered with error {code}"),
+            Self::Answer(reason) => write!(f, "The server gave a wrong answer: {reason}"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl Error {
+    /// Whether the same request may work later without changing anything.
+    pub fn may_pass(&self) -> bool {
+        match self {
+            Self::Offline(_) | Self::Timeout => true,
+            Self::Status(code, _) => *code == 429 || *code >= 500,
+            Self::Answer(_) => false,
+        }
+    }
+}
+
+impl From<ureq::Error> for Error {
+    fn from(error: ureq::Error) -> Self {
+        use ureq::Error as From;
+        match error {
+            From::Timeout(ureq::Timeout::Connect | ureq::Timeout::Resolve) => {
+                Self::Offline("no answer".into())
+            }
+            From::Timeout(_) => Self::Timeout,
+            From::HostNotFound | From::ConnectionFailed => Self::Offline(error.to_string()),
+            From::Io(error) if error.kind() == io::ErrorKind::TimedOut => Self::Timeout,
+            From::Io(error) => Self::Offline(error.to_string()),
+            error => Self::Answer(error.to_string()),
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Http {
+    agent: Agent,
+}
+
+impl Http {
+    pub fn new(user_agent: &str) -> Self {
+        let agent = Agent::config_builder()
+            .user_agent(user_agent)
+            .timeout_connect(Some(Duration::from_secs(10)))
+            .timeout_global(Some(LIMIT))
+            .http_status_as_error(false)
+            .build()
+            .into();
+        Self { agent }
+    }
+
+    /// Reading can't change anything on a server, so this tries again by itself.
+    pub fn get(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>> {
+        let mut waits = RETRIES.iter();
+        loop {
+            match self.get_once(url, headers) {
+                Err(error) if matches!(error, Error::Offline(_)) => match waits.next() {
+                    Some(wait) => std::thread::sleep(*wait),
+                    None => return Err(error),
+                },
+                answer => return answer,
+            }
+        }
+    }
+
+    fn get_once(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>> {
+        let mut request = self.agent.get(url);
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        bytes(request.call()?)
+    }
+
+    pub fn get_json<T: DeserializeOwned>(&self, url: &str, headers: &[(&str, &str)]) -> Result<T> {
+        json(&self.get(url, headers)?)
+    }
+
+    /// Never tries again: the server may have done it although the answer was lost.
+    pub fn post_json<T: DeserializeOwned>(
+        &self,
+        url: &str,
+        headers: &[(&str, &str)],
+        body: &impl Serialize,
+    ) -> Result<T> {
+        let mut request = self.agent.post(url);
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        json(&bytes(request.send_json(body)?)?)
+    }
+}
+
+fn bytes(mut answer: Response<Body>) -> Result<Vec<u8>> {
+    let status = answer.status();
+    let body = answer
+        .body_mut()
+        .with_config()
+        .limit(MOST_BYTES)
+        .read_to_vec()?;
+    if status.is_success() {
+        Ok(body)
+    } else {
+        let text = String::from_utf8_lossy(&body[..body.len().min(2000)]).into_owned();
+        Err(Error::Status(status.as_u16(), text))
+    }
+}
+
+fn json<T: DeserializeOwned>(body: &[u8]) -> Result<T> {
+    // Some answers, such as 204, have no body at all.
+    let body = if body.is_empty() { b"null" } else { body };
+    serde_json::from_slice(body).map_err(|error| Error::Answer(error.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        io::{BufRead, BufReader, Write},
+        net::TcpListener,
+        sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        },
+    };
+
+    use serde_json::{Value, json};
+
+    use super::*;
+
+    /// Answers each connection with the next of `answers`. An empty one hangs up.
+    fn server(answers: &'static [&'static str]) -> (String, Arc<AtomicUsize>) {
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", server.local_addr().unwrap());
+        let count = Arc::new(AtomicUsize::new(0));
+        let counter = count.clone();
+        std::thread::spawn(move || {
+            for stream in server.incoming() {
+                let mut stream = stream.unwrap();
+                let answer = answers[counter
+                    .fetch_add(1, Ordering::SeqCst)
+                    .min(answers.len() - 1)];
+                let mut lines = BufReader::new(&stream).lines();
+                while lines
+                    .next()
+                    .is_some_and(|line| line.is_ok_and(|line| !line.is_empty()))
+                {}
+                let _ = stream.write_all(answer.as_bytes());
+            }
+        });
+        (address, count)
+    }
+
+    #[test]
+    fn no_internet_is_told_apart_from_a_server_that_says_no() {
+        // Nobody listens on this port any more.
+        let closed = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap();
+        let error = Http::new("test")
+            .get(&format!("http://{closed}"), &[])
+            .unwrap_err();
+        assert!(matches!(error, Error::Offline(_)), "{error:?}");
+        assert!(error.may_pass());
+
+        let (address, count) =
+            server(&["HTTP/1.1 403 Forbidden\r\nContent-Length: 2\r\nConnection: close\r\n\r\nno"]);
+        let error = Http::new("test").get(&address, &[]).unwrap_err();
+        assert!(matches!(&error, Error::Status(403, text) if text == "no"));
+        assert!(!error.may_pass());
+        assert_eq!(count.load(Ordering::SeqCst), 1, "a no isn't asked again");
+    }
+
+    #[test]
+    fn reading_survives_a_broken_connection_and_sending_is_never_repeated() {
+        const GOOD: &str =
+            "HTTP/1.1 200 OK\r\nContent-Length: 8\r\nConnection: close\r\n\r\n{\"a\": 1}";
+        let (address, count) = server(&["", GOOD]);
+        let http = Http::new("test");
+        assert_eq!(
+            http.get_json::<Value>(&address, &[]).unwrap(),
+            json!({ "a": 1 })
+        );
+        assert_eq!(count.load(Ordering::SeqCst), 2);
+
+        let (address, count) = server(&["", GOOD]);
+        assert!(http.post_json::<Value>(&address, &[], &json!({})).is_err());
+        assert_eq!(count.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn wrong_and_empty_answers_are_handled() {
+        let (address, _) =
+            server(&["HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\n<html"]);
+        let answer = Http::new("test").get_json::<Value>(&address, &[]);
+        assert!(matches!(answer, Err(Error::Answer(_))));
+        let (address, _) = server(&["HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"]);
+        let answer = Http::new("test").post_json::<()>(&address, &[], &json!({}));
+        assert!(answer.is_ok(), "{answer:?}");
+    }
+}

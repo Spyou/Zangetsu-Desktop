@@ -305,6 +305,15 @@ sysinfo
   License: MIT
   Measures the engines' memory for the test logs.
 
+rusqlite and SQLite
+  https://github.com/rusqlite/rusqlite (MIT), https://www.sqlite.org (public domain)
+  The app's database.
+
+regex and sha2
+  https://github.com/rust-lang/regex, https://github.com/RustCrypto/hashes
+  License: MIT OR Apache-2.0
+  Title matching, hiding logins in the log, and names of cached pictures.
+
 tao, wry and webview2-com (Windows)
   https://github.com/tauri-apps/tao, https://github.com/tauri-apps/wry and
   https://github.com/wravery/webview2-rs
