@@ -14,13 +14,21 @@ class SessionClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    if (protected) request.headers.addAll(sessions[request.url.host] ?? {});
+    if (protected) request.headers.addAll(_session(request.url.host));
     final response = await _inner.send(request);
     if (protected && _isChallenge(response)) {
       await response.stream.drain<void>();
       throw CloudflareChallenge(request.url);
     }
     return response;
+  }
+
+  /// What was saved for a site also counts below it, such as for `www.`.
+  static Map<String, String> _session(String host) {
+    for (var site = host; ; site = site.substring(site.indexOf('.') + 1)) {
+      final session = sessions[site];
+      if (session != null || !site.contains('.')) return session ?? const {};
+    }
   }
 
   static bool _isChallenge(http.StreamedResponse response) =>

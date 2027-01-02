@@ -138,3 +138,15 @@ fn installs_asks_updates_and_removes_a_source() {
     assert!(matches!(sources.open(&link, "a"), Err(Error::NotInstalled)));
     assert_eq!(sources.running(), 0);
 }
+
+#[test]
+fn numbers_may_stand_for_texts() {
+    let mut value = json!({ "title": 1917, "year": 2019, "genres": ["War", 1],
+        "episodes": [{ "title": 1, "number": 2 }] });
+    write_numbers(&mut value);
+    assert_eq!(
+        value,
+        json!({ "title": "1917", "year": "2019", "genres": ["War", "1"],
+            "episodes": [{ "title": "1", "number": 2 }] })
+    );
+}

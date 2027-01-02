@@ -2,15 +2,42 @@
 //! (tasks 14 and 15). The app ships none, and names none.
 //! Everything here can take a while, so call it from a background thread.
 
+use std::{path::PathBuf, sync::Arc};
+
 use base::{http, store};
 
+pub mod all;
+mod bundle;
 #[cfg(test)]
 mod fake;
+
+pub mod cloudstream;
+pub mod extensions;
+pub mod health;
+mod index;
+pub mod lane;
+pub mod languages;
 pub mod mangayomi;
 pub mod nuvio;
+pub mod passes;
+pub mod repo_link;
 pub mod shelf;
+mod slot;
 pub mod stremio;
 pub mod zangetsu;
+
+/// What the sources outside the app need: those in Java and Dart.
+#[derive(Clone)]
+pub struct Ground {
+    pub shelf: shelf::Shelf,
+    /// With time for whole extensions.
+    pub http: http::Http,
+    pub lane: Arc<lane::Lane>,
+    pub passes: Arc<passes::Passes>,
+    pub programs: engines::Programs,
+    /// For what the engines keep themselves.
+    pub data: PathBuf,
+}
 
 #[derive(Debug)]
 pub enum Error {
@@ -49,6 +76,22 @@ impl std::fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+impl Error {
+    /// The page whose check stopped the source. The person can pass it in a
+    /// browser window.
+    pub fn check(&self) -> Option<String> {
+        match self {
+            Self::Script(scripts::Error::Check { url }) => Some(url.clone()),
+            Self::Engine(engines::Error::Failed { message, .. }) => {
+                let (_, rest) = message.split_once("Cloudflare challenge at ")?;
+                let url = rest.split_whitespace().next()?;
+                web_link(url).ok().map(String::from)
+            }
+            _ => None,
+        }
+    }
+}
 
 impl From<http::Error> for Error {
     fn from(error: http::Error) -> Self {
@@ -122,6 +165,23 @@ pub(crate) fn web_link(text: &str) -> Result<url::Url> {
         && link.username().is_empty()
         && link.password().is_none();
     plain.then_some(link).ok_or_else(wrong)
+}
+
+/// For tests. `ENGINES` is the folder with the real engines, if there is one.
+#[cfg(test)]
+pub(crate) fn ground(shelf: shelf::Shelf) -> Ground {
+    use account::secrets::{SecretFile, Secrets};
+    let data = shelf.folder(shelf::Kind::Zangetsu).with_file_name("data");
+    let secrets: Arc<dyn Secrets> = Arc::new(SecretFile::new(data.join("secrets")));
+    let lane = lane::Lane::new(secrets.clone(), Vec::new(), Arc::default()).unwrap();
+    Ground {
+        passes: Arc::new(passes::Passes::new(shelf.shared_store(), secrets)),
+        programs: engines::Programs::new(std::env::var_os("ENGINES").unwrap_or_default().into()),
+        http: http::Http::new("test"),
+        lane: Arc::new(lane),
+        shelf,
+        data,
+    }
 }
 
 #[cfg(test)]

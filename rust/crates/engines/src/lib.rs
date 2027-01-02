@@ -10,15 +10,18 @@
 mod cloudstream;
 mod dart_sources;
 mod extensions;
+mod files;
 mod java;
 mod lines;
+pub mod pack;
 
 use std::{fmt, io, sync::OnceLock, time::Duration};
 
 pub use cloudstream::CloudStream;
 pub use dart_sources::DartSources;
 pub use extensions::{Extensions, Kind};
-pub use java::Java;
+pub use files::Programs;
+pub use java::{Java, Needs};
 
 static LOG: OnceLock<fn(&str, &str)> = OnceLock::new();
 

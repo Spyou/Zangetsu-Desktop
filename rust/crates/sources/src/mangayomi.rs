@@ -25,7 +25,9 @@ use serde_json::{Value, json};
 use url::Url;
 
 use crate::{
-    Error, Page, Result, Row, is_newer,
+    Error, Ground, Page, Result, Row, is_newer,
+    lane::Lane,
+    passes::Passes,
     shelf::{Installed, Kind, Repo, Shelf},
     web_link,
 };
@@ -156,6 +158,8 @@ pub struct Mangayomi {
     web: Arc<Web>,
     /// The program for sources in Dart.
     helper: PathBuf,
+    lane: Arc<Lane>,
+    passes: Arc<Passes>,
     dart: Mutex<Option<Arc<DartSources>>>,
     running: Mutex<HashMap<String, Running>>,
 }
@@ -183,12 +187,14 @@ fn join_languages(offers: Vec<Offer>, repo: &str) -> Vec<Offer> {
 }
 
 impl Mangayomi {
-    pub fn new(shelf: Shelf, http: Http, web: Arc<Web>, helper: PathBuf) -> Self {
+    pub fn new(ground: &Ground, web: Arc<Web>) -> Self {
         Self {
-            shelf,
-            http,
+            shelf: ground.shelf.clone(),
+            http: ground.http.clone(),
             web,
-            helper,
+            helper: ground.programs.dart(),
+            lane: ground.lane.clone(),
+            passes: ground.passes.clone(),
             dart: Mutex::default(),
             running: Mutex::default(),
         }
@@ -275,7 +281,8 @@ impl Mangayomi {
                 // The sources of the old one are gone with it.
                 lock(&self.running)
                     .retain(|_, running| matches!(running.runner, Runner::Script(_)));
-                let helper = Arc::new(DartSources::start(&self.helper)?);
+                let helper = Arc::new(DartSources::start(&self.helper, self.lane.port()?)?);
+                helper.set_sessions(self.passes.headers())?;
                 *dart = Some(helper.clone());
                 helper
             }
@@ -292,12 +299,17 @@ impl Mangayomi {
             .filter(|code| !code.trim().is_empty() && code.len() <= MOST_CODE)
             .ok_or_else(|| Error::Wrong("The file of this source is empty or broken".into()))?;
         // The running one is replaced only after the new one is saved.
-        self.start(&format!("{key}:new"), offer, &code)
-            .inspect(|runner| {
-                if let Runner::Dart(helper) = runner {
-                    let _ = helper.unload(&format!("{key}:new"));
-                }
-            })?;
+        let new = format!("{key}:new");
+        if let Runner::Dart(helper) = self.start(&new, offer, &code)? {
+            // The helper reads the code when it is used for the first time. This
+            // asks no website.
+            let tried = helper.call(&new, "getSourcePreferences", json!([]), WAIT);
+            let _ = helper.unload(&new);
+            match tried.map_err(Error::Engine) {
+                Err(error) if !is_missing(&error) => return Err(error),
+                _ => {}
+            }
+        }
         Ok(code)
     }
 
@@ -346,6 +358,23 @@ impl Mangayomi {
 
     pub fn set_on(&self, profile: &str, repo: &str, key: &str, on: bool) -> Result<()> {
         self.shelf.set_on(profile, KIND, repo, key, on)
+    }
+
+    /// The person passed a site's check. Sources in JavaScript ask by themselves.
+    pub fn passes_changed(&self) -> Result<()> {
+        let helper = lock(&self.dart)
+            .clone()
+            .filter(|helper| helper.is_running());
+        if let Some(helper) = helper {
+            helper.set_sessions(self.passes.headers())?;
+        }
+        Ok(())
+    }
+
+    /// After the proxy changed. The next one who asks starts the helper again.
+    pub fn stop_helper(&self) {
+        lock(&self.running).retain(|_, running| matches!(running.runner, Runner::Script(_)));
+        lock(&self.dart).take();
     }
 
     fn stop(&self, key: &str) {
@@ -426,7 +455,7 @@ pub struct Source {
     pub offer: Offer,
 }
 
-fn text(value: &Value) -> Option<String> {
+pub(crate) fn text(value: &Value) -> Option<String> {
     let text = value.as_str()?.trim();
     (!text.is_empty()).then(|| text.to_owned())
 }
@@ -435,7 +464,10 @@ fn is_missing(error: &Error) -> bool {
     match error {
         Error::Script(scripts::Error::Missing) => true,
         Error::Engine(engines::Error::Failed { message, .. }) => {
-            message.contains("not implemented")
+            // Both are what the helper says about a function that isn't there.
+            ["not implemented", "not found on instance"]
+                .iter()
+                .any(|words| message.contains(words))
         }
         _ => false,
     }
@@ -663,7 +695,7 @@ impl Source {
     }
 }
 
-fn texts(list: &Value) -> Vec<String> {
+pub(crate) fn texts(list: &Value) -> Vec<String> {
     list.as_array()
         .into_iter()
         .flatten()
@@ -671,7 +703,7 @@ fn texts(list: &Value) -> Vec<String> {
         .collect()
 }
 
-fn headers(value: &Value) -> Option<Headers> {
+pub(crate) fn headers(value: &Value) -> Option<Headers> {
     let headers: Headers = value
         .as_object()?
         .iter()
@@ -708,7 +740,7 @@ fn first_number(name: &str) -> Option<f64> {
 }
 
 /// Sources give seconds or milliseconds since 1970, or a text to show.
-fn date(value: &Value) -> Option<String> {
+pub(crate) fn date(value: &Value) -> Option<String> {
     let text = match value {
         Value::Number(number) => number.to_string(),
         value => text(value)?,
@@ -759,7 +791,7 @@ class DefaultExtension extends MProvider {
     fn javascript_sources_install_run_and_update() {
         let (site, pages) = website();
         let (shelf, _folder) = test_shelf();
-        let mangayomi = Mangayomi::new(shelf, Http::new("test"), Arc::default(), PathBuf::new());
+        let mangayomi = Mangayomi::new(&crate::ground(shelf), Arc::default());
         let repo = format!("{site}/repo");
         assert!(mangayomi.add_repo(MAIN, &repo).is_err());
         let twice = {
@@ -863,6 +895,60 @@ class DefaultExtension extends MProvider {
                 .collect();
             assert_eq!(offer.key(repo), format!("{sha}{hash}:1:1:7"));
         }
+    }
+
+    /// Needs `ENGINES`, a folder with the Dart helper.
+    #[test]
+    #[ignore = "needs the engine files"]
+    fn dart_sources_install_run_and_update() {
+        const CODE: &str = include_str!("../../engines/tests/source.dart");
+        let (site, pages) = website();
+        let (shelf, _folder) = test_shelf();
+        let mangayomi = Mangayomi::new(&crate::ground(shelf), Arc::default());
+        let list = |version: &str| {
+            let mut offer = offer("d", 9, version, &site);
+            offer["sourceCodeLanguage"] = 0.into();
+            offer["sourceCodeUrl"] = format!("{site}/d.dart").into();
+            offer["baseUrl"] = site.clone().into();
+            json!([offer]).to_string()
+        };
+        pages.set("/index.json", list("1"));
+        pages.set("/d.dart", CODE);
+        pages.set("/search?q=", r#"<a class="show" href="/show/1">Show</a>"#);
+        pages.set("/show/1", r#"{"name": "Show", "episode": "/watch/1"}"#);
+        pages.set("/protected", "Latest");
+        let repo = format!("{site}/index.json");
+        let first = mangayomi.add_repo(MAIN, &repo).unwrap().remove(0);
+        mangayomi.install(MAIN, &repo, &first).unwrap();
+        let key = first.key(&repo);
+        let home = || {
+            let source = mangayomi.open(&repo, &key).unwrap();
+            let rows = source.home().unwrap();
+            let titles = rows.into_iter().flat_map(|row| row.items);
+            titles.map(|item| item.title).collect::<Vec<_>>()
+        };
+        assert_eq!(home(), ["Show", "Latest"]);
+        let source = mangayomi.open(&repo, &key).unwrap();
+        let detail = source.detail("/show/1").unwrap();
+        let videos = source.videos(&detail.episodes[0].url).unwrap();
+        assert_eq!(videos[0].url, format!("{site}/watch/1.mp4"));
+        assert_eq!(videos[0].container, Container::Mp4);
+
+        // A broken update changes nothing, and a stopped helper comes back.
+        pages.set("/index.json", list("2"));
+        pages.set("/d.dart", "class {");
+        mangayomi.refresh_repo(&repo).unwrap();
+        let (repo, next) = mangayomi.updates(MAIN).unwrap().remove(0);
+        assert!(mangayomi.update(&repo, &next).is_err());
+        mangayomi.stop_helper();
+        assert_eq!(home(), ["Show", "Latest"]);
+        pages.set(
+            "/d.dart",
+            CODE.replace("show.name = item.text", "show.name = \"New\""),
+        );
+        mangayomi.update(&repo, &next).unwrap();
+        assert_eq!(home(), ["New", "Latest"]);
+        assert!(mangayomi.updates(MAIN).unwrap().is_empty());
     }
 
     #[test]

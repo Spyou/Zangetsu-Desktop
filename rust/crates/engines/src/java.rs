@@ -12,6 +12,42 @@ use crate::{Error, Result};
 /// The extension engine doesn't start on anything older.
 const OLDEST: u32 = 21;
 
+/// What an engine gets from this PC.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Needs {
+    /// Only a ceiling: the engines start small and give memory back.
+    pub max_heap_mb: u32,
+    /// The port of a proxy on this PC that everything has to go through.
+    pub proxy: Option<u16>,
+}
+
+impl Needs {
+    /// Big CloudStream extensions ran out of 512 MB while they loaded.
+    pub fn cloudstream() -> Self {
+        Self::part(4, 1024, 3072, 1536)
+    }
+
+    /// One engine holds all of Aniyomi and Mihon.
+    pub fn extensions() -> Self {
+        Self::part(8, 512, 1536, 768)
+    }
+
+    fn part(divide: u32, least: u32, most: u32, unknown: u32) -> Self {
+        let mut system = sysinfo::System::new();
+        system.refresh_memory();
+        let memory = u32::try_from(system.total_memory() >> 20).unwrap_or(u32::MAX);
+        let heap = if memory == 0 {
+            unknown
+        } else {
+            (memory / divide).clamp(least, most)
+        };
+        Self {
+            max_heap_mb: heap,
+            proxy: None,
+        }
+    }
+}
+
 /// A Java program that is new enough for both engines.
 #[derive(Clone, Debug)]
 pub struct Java(PathBuf);
@@ -32,8 +68,15 @@ impl Java {
         }
     }
 
-    pub(crate) fn command(&self, max_heap_mb: u32) -> Command {
+    pub(crate) fn command(&self, needs: Needs) -> Command {
         let mut command = Command::new(&self.0);
+        let max_heap_mb = needs.max_heap_mb;
+        if let Some(port) = needs.proxy {
+            for kind in ["http", "https"] {
+                command.arg(format!("-D{kind}.proxyHost=127.0.0.1"));
+                command.arg(format!("-D{kind}.proxyPort={port}"));
+            }
+        }
         command
             .arg(format!("-Xmx{max_heap_mb}m"))
             // Without these an idle engine never gives memory back: one kept

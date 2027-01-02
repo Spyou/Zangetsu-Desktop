@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
+import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.animesource.sourcePreferences
 import eu.kanade.tachiyomi.network.CfResolvedUa
@@ -37,6 +38,9 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -81,8 +85,8 @@ private class DesktopBridge {
     /** Chapters as the source made them, because some keep extra data in them. */
     val chapterCache = ConcurrentHashMap<String, SChapter>()
 
-    /** Pages whose picture address is only looked up when the page is shown. */
-    val lazyImagePages = ConcurrentHashMap<String, Page>()
+    /** Pages by the address we gave the app: the source knows how to load them. */
+    val shownPages = ConcurrentHashMap<String, Page>()
 
     /** One update at a time for each manga: details and chapters share state. */
     val mangaLocks = ConcurrentHashMap<String, Mutex>()
@@ -244,14 +248,15 @@ private class DesktopBridge {
             is AnimeHttpSource -> source.headers
             else -> Headers.Builder().build()
         }
-        val page = lazyImagePages[key]
-        val imageUrl = if (page != null && source is HttpSource) {
-            page.imageUrl?.takeIf { it.isNotBlank() }
-                ?: source.getImageUrl(page).also { page.imageUrl = it }
-        } else {
-            key
+        val page = shownPages[key]
+        if (page != null && source is HttpSource) {
+            if (page.imageUrl.isNullOrBlank()) page.imageUrl = source.getImageUrl(page)
+            return source.getImage(page).use { response ->
+                check(response.isSuccessful) { "Image HTTP ${response.code}" }
+                Base64.getEncoder().encodeToString(requireNotNull(response.body).bytes())
+            }
         }
-        val request = Request.Builder().url(imageUrl).headers(headers).build()
+        val request = Request.Builder().url(key).headers(headers).build()
         return client.newBuilder().callTimeout(40, TimeUnit.SECONDS).build()
             .newCall(request).execute().use { response ->
                 check(response.isSuccessful) { "Image HTTP ${response.code}" }
@@ -307,10 +312,11 @@ private class DesktopBridge {
                         fetchChapters = method == "getChapters",
                     )
                     if (method == "getDetails") {
-                        MihonJson.mangaToJson(update.manga).apply { put("url", url) }.toString()
+                        MihonJson.mangaToJson(update.manga()).apply { put("url", url) }.toString()
                     } else {
-                        update.chapters.forEach { chapterCache["${source.id}:${it.url}"] = it }
-                        MihonJson.chaptersToJson(update.chapters)
+                        val chapters = update.chapters()
+                        chapters.forEach { chapterCache["${source.id}:${it.url}"] = it }
+                        MihonJson.chaptersToJson(chapters)
                     }
                 }
             }
@@ -321,15 +327,17 @@ private class DesktopBridge {
                         it.name = ""
                     }
                 val pages = source.getPageList(chapter)
-                if (lazyImagePages.size > 8000) lazyImagePages.clear()
+                if (shownPages.size > 8000) shownPages.clear()
                 val result = JSONArray()
                 pages.forEachIndexed { index, item ->
                     val data = MihonJson.pageToJson(item)
-                    if (item.imageUrl.isNullOrBlank() && source is HttpSource) {
-                        // Not a real address: getImage looks the page up by it.
-                        val key = "https://zangetsu.invalid/page/${source.id}/" +
-                            "${URLEncoder.encode(url, "UTF-8")}/$index"
-                        lazyImagePages[key] = item
+                    if (source is HttpSource) {
+                        // Some are only looked up later, and some only mean something to
+                        // the source. Those get an address of ours.
+                        val key = item.imageUrl?.takeIf { it.startsWith("http") }
+                            ?: "https://zangetsu.invalid/page/${source.id}/" +
+                                "${URLEncoder.encode(url, "UTF-8")}/$index"
+                        shownPages[key] = item
                         data.put("imageUrl", key)
                     }
                     data.put("headers", JSONObject().put("x-mihon-src", source.id.toString()))
@@ -388,17 +396,30 @@ private class DesktopBridge {
                     if (it is CloudflareChallengeException) throw it
                     emptyList()
                 }
-                if (legacy.isNotEmpty()) return AniyomiJson.videosToJson(legacy)
+                if (legacy.isNotEmpty()) return AniyomiJson.videosToJson(ready(source, legacy))
                 val hosters = source.getHosterList(episode)
                 val videos = if (hosters.isNotEmpty()) {
                     hosters.flatMap { it.videoList ?: source.getVideoList(it) }
                 } else {
                     source.getVideoList(episode)
                 }
-                AniyomiJson.videosToJson(videos)
+                AniyomiJson.videosToJson(ready(source, videos))
             }
             else -> error("Unsupported Aniyomi operation: $method")
         }
+    }
+
+    /** Some videos only get their address here. One that fails stays as it is. */
+    suspend fun ready(source: AnimeSource, videos: List<Video>): List<Video> = coroutineScope {
+        videos.map { video ->
+            async {
+                if (video.initialized || source !is AnimeHttpSource) {
+                    video
+                } else {
+                    runCatching { source.resolveVideo(video) }.getOrNull() ?: video
+                }
+            }
+        }.awaitAll()
     }
 
     fun prefs(source: Any): SharedPreferences? = when (source) {

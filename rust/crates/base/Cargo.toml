@@ -9,10 +9,11 @@ publish.workspace = true
 [dependencies]
 regex.workspace = true
 rusqlite = { version = "0.44", default-features = false, features = ["bundled", "cache"] }
+base64.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-ureq = { version = "3", features = ["json", "socks-proxy"] }
+ureq = { version = "3", features = ["json", "platform-verifier", "socks-proxy"] }
 
 [dev-dependencies]
 tempfile.workspace = true

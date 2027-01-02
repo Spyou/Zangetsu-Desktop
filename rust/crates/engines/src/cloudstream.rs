@@ -2,7 +2,7 @@ use std::{path::Path, sync::mpsc::Receiver, time::Duration};
 
 use serde_json::{Value, json};
 
-use crate::{Java, Result, java::all_jars, lines::Lines};
+use crate::{Java, Needs, Result, java::all_jars, lines::Lines};
 
 /// The CloudStream engine.
 pub struct CloudStream(Lines);
@@ -14,10 +14,10 @@ impl CloudStream {
         java: &Java,
         jars: &Path,
         data: &Path,
-        max_heap_mb: u32,
+        needs: Needs,
     ) -> Result<(Self, Receiver<Value>)> {
         std::fs::create_dir_all(data)?;
-        let mut command = java.command(max_heap_mb);
+        let mut command = java.command(needs);
         command
             .arg("-cp")
             .arg(all_jars(jars))

@@ -19,7 +19,6 @@ pub mod cloud;
 pub mod files;
 pub mod library_part;
 pub mod settings_part;
-pub mod sources;
 
 const APP: &str = "zangetsu";
 const VERSION: i64 = 1;
@@ -229,7 +228,8 @@ pub struct Backups<'a> {
 }
 
 impl Backups<'_> {
-    pub fn make(&self, parts: &BTreeSet<Part>) -> Result<Backup> {
+    /// `sources` is what `All::backup` of the sources gives.
+    pub fn make(&self, parts: &BTreeSet<Part>, sources: &Value) -> Result<Backup> {
         let owner = self.profiles.owner();
         let mut bundles = Map::new();
         let mut look = Value::Null;
@@ -241,7 +241,14 @@ impl Backups<'_> {
                     look = own_look;
                     settings
                 }
-                Part::Sources | Part::Notifications => self.kept(&owner, part.name()),
+                Part::Sources => {
+                    let mut value = self.kept(&owner, part.name());
+                    if sources.is_object() {
+                        join(&mut value, sources);
+                    }
+                    value
+                }
+                Part::Notifications => self.kept(&owner, part.name()),
             };
             bundles.insert(part.name().into(), value);
         }
@@ -294,9 +301,21 @@ impl Backups<'_> {
             .unwrap_or_else(|| json!({}))
     }
 
-    /// The sources of restored backups that the person can install again.
-    pub fn wanted_sources(&self) -> Vec<sources::Wanted> {
-        sources::wanted(&self.kept(&self.profiles.owner(), Part::Sources.name()))
+    /// The sources of restored backups that aren't installed yet, for
+    /// `All::restore` of the sources.
+    pub fn waiting_sources(&self) -> Value {
+        self.kept(&self.profiles.owner(), Part::Sources.name())
+    }
+
+    /// Call it when they are installed, or the person doesn't want them.
+    pub fn sources_done(&self) -> Result<()> {
+        let mut waiting = self.waiting_sources();
+        if let Some(waiting) = waiting.as_object_mut() {
+            // Novel plugins come with task 23.
+            waiting.retain(|name, _| name.starts_with("lnreader"));
+        }
+        let key = kept_key(&self.profiles.owner(), Part::Sources.name());
+        Ok(Settings::new(&self.store).set(&key, &waiting)?)
     }
 }
 

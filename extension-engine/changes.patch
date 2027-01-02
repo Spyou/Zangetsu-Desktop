@@ -1,3 +1,45 @@
+diff --git a/android-compat/src/main/kotlin/android/net/Uri.kt b/android-compat/src/main/kotlin/android/net/Uri.kt
+index cc22312..a9a77fa 100644
+--- a/android-compat/src/main/kotlin/android/net/Uri.kt
++++ b/android-compat/src/main/kotlin/android/net/Uri.kt
+@@ -139,7 +139,7 @@ class Uri private constructor(
+         fun appendQueryParameter(k: String, v: String?): Builder = apply {
+             queryPairs.add(k to v)
+             query = queryPairs.joinToString("&") { (key, value) ->
+-                val encK = Uri.encode(key)
++                val encK = Uri.encode(key).orEmpty()
+                 if (value == null) encK else "$encK=${Uri.encode(value)}"
+             }
+         }
+@@ -200,16 +200,21 @@ class Uri private constructor(
+         @JvmStatic
+         fun fromEncoded(uriString: String): Uri = parse(uriString)
+ 
++        /** Leaves letters, digits and `_-!.~'()*` alone, as Android does. */
+         @JvmStatic
+-        fun encode(s: String, allow: String = "!#$&'()*+,/:;=?@[]~.-_"): String {
+-            val sb = StringBuilder()
+-            for (ch in s) {
+-                if (ch.isLetterOrDigit() || ch in allow) sb.append(ch) else {
+-                    val bytes = ch.toString().toByteArray(StandardCharsets.UTF_8)
+-                    for (b in bytes) sb.append('%').append("%02X".format(b))
++        fun encode(s: String?): String? = encode(s, null)
++
++        @JvmStatic
++        fun encode(s: String?, allow: String?): String? {
++            if (s == null) return null
++            val kept = "_-!.~'()*" + allow.orEmpty()
++            return buildString {
++                for (byte in s.toByteArray(StandardCharsets.UTF_8)) {
++                    val letter = byte.toInt().toChar()
++                    val plain = letter in 'a'..'z' || letter in 'A'..'Z' || letter in '0'..'9'
++                    if (plain || letter in kept) append(letter) else append("%%%02X".format(byte))
+                 }
+             }
+-            return sb.toString()
+         }
+ 
+         @JvmStatic
 diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
 index 49e1c92..ca5eee5 100644
 --- a/gradle/libs.versions.toml
@@ -303,7 +345,7 @@ index 7be3a48..5bd3eba 100644
          }
      }
 diff --git a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt
-index 948b7c4..ea6996e 100644
+index 948b7c4..5cc266b 100644
 --- a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt
 +++ b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/MangaSource.kt
 @@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.source
@@ -314,10 +356,18 @@ index 948b7c4..ea6996e 100644
  import eu.kanade.tachiyomi.util.awaitSingle
  import rx.Observable
  
-@@ -15,6 +16,17 @@ interface MangaSource {
+@@ -15,6 +16,25 @@ interface MangaSource {
      val lang: String
          get() = ""
  
++    /** As extensions since 1.7 call it. */
++    val language: String
++        get() = when (lang) {
++            "all" -> "mul"
++            "", "other" -> "und"
++            else -> lang
++        }
++
 +    /** Newer extensions fetch the details and the chapters in one go. */
 +    suspend fun getMangaUpdate(
 +        manga: SManga,
@@ -332,3 +382,54 @@ index 948b7c4..ea6996e 100644
      @Suppress("DEPRECATION")
      suspend fun getMangaDetails(manga: SManga): SManga {
          return fetchMangaDetails(manga).awaitSingle()
+diff --git a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/Page.kt b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/Page.kt
+index 3cee72f..364ccf2 100644
+--- a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/Page.kt
++++ b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/model/Page.kt
+@@ -15,6 +15,18 @@ open class Page(
+     @Transient var uri: Uri? = null,
+ ) : ProgressListener {
+ 
++    /** Background music, which some extensions have since 1.7. */
++    var musicKey: String? = null
++
++    /** As extensions since 1.7 make a page. */
++    constructor(
++        url: String = "",
++        imageUrl: String? = null,
++        musicKey: String? = null,
++    ) : this(0, url, imageUrl) {
++        this.musicKey = musicKey
++    }
++
+     val number: Int
+         get() = index + 1
+ 
+diff --git a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
+index 1fffa01..7477085 100644
+--- a/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
++++ b/source-api/src/main/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
+@@ -29,6 +29,9 @@ abstract class HttpSource : CatalogueSource {
+ 
+     abstract val baseUrl: String
+ 
++    /** Since 1.7: where a browser goes. */
++    open fun getHomeUrl(): String = baseUrl
++
+     open val versionId = 1
+ 
+     override val id by lazy { generateId(name, lang, versionId) }
+diff --git a/source-api/src/main/kotlin/eu/kanade/tachiyomi/torrentutils/TorrentUtils.kt b/source-api/src/main/kotlin/eu/kanade/tachiyomi/torrentutils/TorrentUtils.kt
+index 3f6a643..c011836 100644
+--- a/source-api/src/main/kotlin/eu/kanade/tachiyomi/torrentutils/TorrentUtils.kt
++++ b/source-api/src/main/kotlin/eu/kanade/tachiyomi/torrentutils/TorrentUtils.kt
+@@ -58,7 +58,8 @@ object TorrentUtils {
+         return TorrentInfo(
+             overrideTitle ?: torrent.title,
+             torrent.fileStats?.map { file ->
+-                TorrentFile(file.path, file.id ?: 0, file.length, torrent.hash!!, torrent.trackers ?: emptyList())
++                // Our ids start at 1, and the magnet links of the phones at 0.
++                TorrentFile(file.path, (file.id ?: 1) - 1, file.length, torrent.hash!!, torrent.trackers ?: emptyList())
+             } ?: emptyList(),
+             torrent.hash!!,
+             torrent.torrentSize!!,

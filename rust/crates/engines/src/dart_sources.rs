@@ -11,8 +11,15 @@ const GRACE: Duration = Duration::from_secs(5);
 pub struct DartSources(Lines);
 
 impl DartSources {
-    pub fn start(program: &Path) -> Result<Self> {
-        let (helper, _) = Lines::start("dart", quiet(&mut Command::new(program)))?;
+    /// `proxy` is the port of one on this PC that everything has to go through.
+    pub fn start(program: &Path, proxy: Option<u16>) -> Result<Self> {
+        let mut command = Command::new(program);
+        if let Some(port) = proxy {
+            for kind in ["http_proxy", "https_proxy"] {
+                command.env(kind, format!("http://127.0.0.1:{port}"));
+            }
+        }
+        let (helper, _) = Lines::start("dart", quiet(&mut command))?;
         helper.call("hello", json!({}), Duration::from_secs(10))?;
         Ok(Self(helper))
     }

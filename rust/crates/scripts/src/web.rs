@@ -101,6 +101,7 @@ pub struct Web {
 
 fn build(proxy: Option<ureq::Proxy>) -> Agent {
     Agent::config_builder()
+        .tls_config(base::http::tls())
         .http_status_as_error(false)
         .timeout_connect(Some(Duration::from_secs(10)))
         .max_redirects_will_error(false)

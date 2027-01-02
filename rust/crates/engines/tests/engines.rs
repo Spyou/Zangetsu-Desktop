@@ -14,10 +14,17 @@ use std::{
     time::Duration,
 };
 
-use engines::{CloudStream, DartSources, Error, Extensions, Java, Kind};
+use engines::{CloudStream, DartSources, Error, Extensions, Java, Kind, Needs};
 use serde_json::{Value, json};
 
 const LIMIT: Duration = Duration::from_secs(60);
+
+fn needs(max_heap_mb: u32) -> Needs {
+    Needs {
+        max_heap_mb,
+        proxy: None,
+    }
+}
 
 fn java() -> Java {
     Java::new(std::env::var("JAVA").unwrap_or("java".into())).unwrap()
@@ -38,8 +45,13 @@ fn first_tappable(node: &Value) -> Option<u64> {
 #[ignore = "needs the engine files"]
 fn cloudstream_goes_from_its_home_page_to_a_link() {
     let data = tempfile::tempdir().unwrap();
-    let (engine, events) =
-        CloudStream::start(&java(), &file("CLOUDSTREAM_ENGINE"), data.path(), 512).unwrap();
+    let (engine, events) = CloudStream::start(
+        &java(),
+        &file("CLOUDSTREAM_ENGINE"),
+        data.path(),
+        needs(512),
+    )
+    .unwrap();
     let plugin = file("CLOUDSTREAM_TEST_PLUGIN");
     let loaded = engine
         .call("loadPlugin", json!({ "path": plugin }), LIMIT)
@@ -88,7 +100,8 @@ fn cloudstream_goes_from_its_home_page_to_a_link() {
 #[ignore = "needs the engine files"]
 fn extension_engine_starts_and_answers() {
     let data = tempfile::tempdir().unwrap();
-    let engine = Extensions::start(&java(), &file("EXTENSION_ENGINE"), data.path(), 768).unwrap();
+    let engine =
+        Extensions::start(&java(), &file("EXTENSION_ENGINE"), data.path(), needs(768)).unwrap();
     for kind in [Kind::Aniyomi, Kind::Mihon] {
         let sources = engine.call(kind, "listSources", json!({})).unwrap();
         eprintln!("{kind:?}: {sources}");
@@ -135,7 +148,7 @@ fn website() -> String {
 #[ignore = "needs the engine files"]
 fn dart_source_goes_from_search_to_a_link() {
     let site = website();
-    let helper = DartSources::start(&file("DART_HELPER")).unwrap();
+    let helper = DartSources::start(&file("DART_HELPER"), None).unwrap();
     let code = include_str!("source.dart");
     let source = json!({ "id": 1, "name": "Test", "baseUrl": site, "hasCloudflare": true });
     for key in ["test", "other"] {

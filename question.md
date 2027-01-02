@@ -39,3 +39,13 @@ The plan stops there until Spyou decides, so I won't start task 9 or later witho
 The plan and the feature list (SRC-18) ask for a window where the user passes a site's Cloudflare check, and the engine then reuses that session. Section 5 of `AI_POLICY.md` says not to use AI to help bypass anti-scraping protections on a source you don't have the right to access that way. This window may fall under that rule.
 - **Default:** nothing is built. The app only says that the site asks for a check.
 - **Answer:** The dev said to build it now, as Spyou's partner, and will tell Spyou (1 Jan 2027). Windows only, in the throwaway screen. The person always passes the check themselves. Spyou still has to confirm it before task 15.
+
+## 7. Where will the engines be downloaded from? (for Spyou, tasks 15 and 20)
+Java and Dart sources need a pack of engines (about 100 MB). Each system and chip has its own, and GitHub builds all six. The app can download one, check it and replace the old one. It only needs an address. The separate beta repo of task 20 would work.
+
+Answer:
+
+## 8. May CloudStream extensions open hidden web pages? (for Spyou, task 15)
+Some CloudStream extensions find their links by loading a page that nobody sees and watching what it requests. The Flutter app does this on Windows. It is close to question 6, so the Rust app doesn't do it yet, and those extensions find fewer links.
+
+Answer:

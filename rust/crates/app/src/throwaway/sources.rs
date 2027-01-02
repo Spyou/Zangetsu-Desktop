@@ -7,7 +7,7 @@ use std::{
 };
 
 use base64::Engine as _;
-use engines::{CloudStream, DartSources, Extensions, Java, Kind};
+use engines::{CloudStream, DartSources, Extensions, Java, Kind, Needs};
 use gpui::RenderImage;
 use media_core::source::{ClearKey, Media, MediaCandidate, Source, StreamOptions};
 use serde_json::{Value, json};
@@ -202,7 +202,7 @@ impl Sources {
     fn dart(&self) -> Result<Arc<DartSources>> {
         running(&self.dart, DartSources::is_running, || {
             let program = format!("zangetsu_dart_sources{}", std::env::consts::EXE_SUFFIX);
-            let helper = DartSources::start(&self.engines.join(program)).map_err(text)?;
+            let helper = DartSources::start(&self.engines.join(program), None).map_err(text)?;
             let source =
                 json!({ "id": 1, "name": "Internet Archive", "baseUrl": "https://archive.org" });
             helper
@@ -218,7 +218,7 @@ impl Sources {
                 &self.java()?,
                 &self.engines.join("cloudstream"),
                 &self.data.join("cloudstream"),
-                1536,
+                Needs::cloudstream(),
             )
             .map_err(text)?;
             let engine = Arc::new(engine);
@@ -270,7 +270,7 @@ impl Sources {
                 &self.java()?,
                 &self.engines.join("miwayomi-all.jar"),
                 &self.data.join("extensions"),
-                768,
+                Needs::extensions(),
             )
             .map_err(text)?;
             engine

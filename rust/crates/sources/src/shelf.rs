@@ -21,6 +21,8 @@ use serde::{Serialize, de::DeserializeOwned};
 use crate::{Error, Result};
 
 pub const MAIN: &str = "default";
+/// The engines only take files with the right ending.
+const ENDINGS: [(&str, &str); 3] = [("cloudstream", "cs3"), ("aniyomi", "apk"), ("mihon", "apk")];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
@@ -67,6 +69,13 @@ pub struct Installed<T> {
     pub data: T,
 }
 
+pub(crate) struct User {
+    pub who: String,
+    pub repo: String,
+    pub id: String,
+    pub on: bool,
+}
+
 #[derive(Clone)]
 pub struct Shelf {
     store: Arc<Store>,
@@ -104,6 +113,11 @@ impl Shelf {
 
     pub fn store(&self) -> &Store {
         &self.store
+    }
+
+    #[cfg(test)]
+    pub(crate) fn shared_store(&self) -> Arc<Store> {
+        self.store.clone()
     }
 
     pub fn uses_main(&self, profile: &str) -> bool {
@@ -313,6 +327,68 @@ impl Shelf {
         Ok(())
     }
 
+    /// Of every profile, for backups.
+    pub(crate) fn all_repos<T: DeserializeOwned>(&self, kind: Kind) -> Result<Vec<Repo<T>>> {
+        let rows = self.store.read(|database| {
+            database
+                .prepare_cached("SELECT * FROM repos WHERE kind = ? ORDER BY url")?
+                .query_map([kind.name()], |row| {
+                    Ok(json(row, "data")?.map(|data| Repo {
+                        url: row.get("url").unwrap_or_default(),
+                        own_name: row.get("own_name").unwrap_or_default(),
+                        fetched: row.get("fetched").unwrap_or_default(),
+                        data,
+                    }))
+                })?
+                .collect::<rusqlite::Result<Vec<_>>>()
+        })?;
+        Ok(rows.into_iter().flatten().collect())
+    }
+
+    /// Who has what. The `id` of a repo is empty.
+    pub(crate) fn all_users(&self, kind: Kind) -> Result<Vec<User>> {
+        Ok(self.store.read(|database| {
+            database
+                .prepare_cached(
+                    "SELECT who, repo, id, off FROM source_users WHERE kind = ?
+                     ORDER BY repo, id, who",
+                )?
+                .query_map([kind.name()], |row| {
+                    Ok(User {
+                        who: row.get(0)?,
+                        repo: row.get(1)?,
+                        id: row.get(2)?,
+                        on: !row.get::<_, bool>(3)?,
+                    })
+                })?
+                .collect()
+        })?)
+    }
+
+    /// Gives a profile something that is on this PC already.
+    pub(crate) fn give(&self, who: &str, kind: Kind, repo: &str, id: &str) -> Result<()> {
+        self.check_own(who)?;
+        self.store.write(|change| {
+            change.execute(
+                "INSERT OR IGNORE INTO source_users VALUES (?, ?, ?, ?, 0)",
+                [who, kind.name(), repo, id],
+            )
+        })?;
+        Ok(())
+    }
+
+    /// Which profiles said whether they use the list of the main one.
+    pub(crate) fn all_shared(&self) -> Result<Vec<(String, bool)>> {
+        let start = shared_key("");
+        let rows = Settings::new(&self.store).all(&start)?.into_iter();
+        Ok(rows
+            .filter_map(|(key, value)| {
+                let who = key.strip_prefix(&start)?.to_owned();
+                Some((who, value == "true"))
+            })
+            .collect())
+    }
+
     /// The profiles that have a repo.
     pub(crate) fn users(&self, kind: Kind, repo: &str) -> Result<Vec<String>> {
         Ok(self.store.read(|database| {
@@ -376,18 +452,38 @@ impl Shelf {
                 .collect()
         })?;
         for (kind, repo, id) in gone {
-            match std::fs::remove_file(self.file(&kind, &repo, &id)) {
-                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
-                    return Err(error.into());
+            let file = self.file(&kind, &repo, &id);
+            // The extension engine puts what it made of an `.apk` beside it.
+            for file in [file.with_extension("jar"), file] {
+                match std::fs::remove_file(file) {
+                    Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                        return Err(error.into());
+                    }
+                    _ => {}
                 }
-                _ => {}
             }
         }
         Ok(())
     }
 
     fn file(&self, kind: &str, repo: &str, id: &str) -> PathBuf {
-        self.folder.join(kind).join(hash(&format!("{repo}\n{id}")))
+        let name = hash(&format!("{repo}\n{id}"));
+        let ending = ENDINGS.iter().find(|(name, _)| *name == kind);
+        let name = match ending {
+            Some((_, ending)) => format!("{name}.{ending}"),
+            None => name,
+        };
+        self.folder.join(kind).join(name)
+    }
+
+    /// For the engines, which read the file themselves.
+    pub(crate) fn path(&self, kind: Kind, repo: &str, id: &str) -> PathBuf {
+        self.file(kind.name(), repo, id)
+    }
+
+    /// Where all files of a kind are.
+    pub(crate) fn folder(&self, kind: Kind) -> PathBuf {
+        self.folder.join(kind.name())
     }
 
     pub fn read_code(&self, kind: Kind, repo: &str, id: &str) -> Result<String> {

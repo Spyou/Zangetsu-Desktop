@@ -8,10 +8,10 @@ use std::{
 };
 
 #[derive(Clone, Default)]
-pub struct Pages(Arc<Mutex<HashMap<String, String>>>);
+pub struct Pages(Arc<Mutex<HashMap<String, Vec<u8>>>>);
 
 impl Pages {
-    pub fn set(&self, path: &str, text: impl Into<String>) {
+    pub fn set(&self, path: &str, text: impl Into<Vec<u8>>) {
         self.0.lock().unwrap().insert(path.into(), text.into());
     }
 
@@ -41,12 +41,13 @@ pub fn website() -> (String, Pages) {
                     .is_some_and(|line| line.is_ok_and(|line| !line.is_empty()))
                 {}
                 let page = pages.0.lock().unwrap().get(&path).cloned();
-                let (status, text) = page.map_or(("404 X", String::new()), |text| ("200 OK", text));
+                let (status, bytes) = page.map_or(("404 X", Vec::new()), |page| ("200 OK", page));
                 let _ = write!(
                     stream,
-                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}",
-                    text.len()
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    bytes.len()
                 );
+                let _ = stream.write_all(&bytes);
             });
         }
     });

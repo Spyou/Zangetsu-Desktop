@@ -198,15 +198,10 @@ fn the_backup_of_a_phone_comes_back_whole() {
             .map(|p| p.name)
             .collect();
         assert_eq!(found, ["Kid"]);
-        let wanted = pc.wanted_sources();
-        assert_eq!(wanted.len(), 3);
-        assert_eq!(
-            (wanted[0].name.as_str(), wanted[0].repo.as_str()),
-            ("Z One", "https://r/z")
-        );
+        assert!(len(&pc.waiting_sources()["providers"]) > 0);
 
         // And all of it goes into our own backup again.
-        let ours = pc.make(&everything()).unwrap();
+        let ours = pc.make(&everything(), &Value::Null).unwrap();
         let (old, new) = (backup.counts(), ours.counts());
         assert_eq!(
             (
@@ -245,7 +240,7 @@ fn a_reset_app_gets_everything_back_in_every_way() {
         library(pc, "kid")
             .put_in_category(&category.id, "cs:S", "2", true)
             .unwrap();
-        let backup = pc.make(&everything()).unwrap();
+        let backup = pc.make(&everything(), &Value::Null).unwrap();
         files::save(&backup, &path).unwrap();
         assert_eq!(cloud::load(cloud).unwrap(), None);
         cloud::save(cloud, &backup).unwrap();
@@ -257,7 +252,7 @@ fn a_reset_app_gets_everything_back_in_every_way() {
     assert_eq!(from_file, from_cloud);
     on_a_pc(Some("me"), |pc, _| {
         pc.restore(&from_file, &everything(), true).unwrap();
-        let again = pc.make(&everything()).unwrap();
+        let again = pc.make(&everything(), &Value::Null).unwrap();
         for part in [Part::Library, Part::Sources, Part::Notifications] {
             let sorted = |backup: &Backup| {
                 let mut part = backup.part(part).clone();
@@ -291,7 +286,7 @@ fn a_restore_never_replaces_something_newer_and_can_be_undone() {
             .unwrap();
         home.add_category("best", None).unwrap();
         let before = Before::remember(&pc.store, &pc.profiles.owner()).unwrap();
-        let made = pc.make(&everything()).unwrap();
+        let made = pc.make(&everything(), &Value::Null).unwrap();
         pc.restore(&phone_backup(), &everything(), false).unwrap();
         assert_eq!(
             home.status("cs:S", "1").unwrap(),
@@ -313,7 +308,7 @@ fn a_restore_never_replaces_something_newer_and_can_be_undone() {
         // Without an account the profile is there at once.
         assert_eq!(pc.profiles.list().len(), 2);
         before.go_back(&pc.store).unwrap();
-        let again = pc.make(&everything()).unwrap();
+        let again = pc.make(&everything(), &Value::Null).unwrap();
         let (old, new) = (made.part(Part::Library), again.part(Part::Library));
         for name in [
             "myList",
@@ -351,14 +346,14 @@ fn automatic_backups_come_on_time_and_old_ones_go() {
     let folder = tempfile::tempdir().unwrap();
     on_a_pc(None, |pc, _| {
         let mine = folder.path().join("zangetsu-backup-mine.json");
-        files::save(&pc.make(&everything()).unwrap(), &mine).unwrap();
+        files::save(&pc.make(&everything(), &Value::Null).unwrap(), &mine).unwrap();
         let mut auto = files::Automatic {
             folder: Some(folder.path().into()),
             keep: 2,
             ..Default::default()
         };
         let run = |auto: &mut files::Automatic| {
-            auto.run_if_due(&pc.store, || pc.make(&everything()))
+            auto.run_if_due(&pc.store, || pc.make(&everything(), &Value::Null))
                 .unwrap()
         };
         assert_eq!(run(&mut auto), None, "it is off");
@@ -383,4 +378,22 @@ fn profile_names_stay_apart() {
         ..Default::default()
     };
     assert_eq!(scoped(&kid.id, "a::b"), "p:kid::a::b");
+}
+
+#[test]
+fn sources_wait_until_they_are_installed() {
+    on_a_pc(None, |pc, _| {
+        let old = json!({ "app": APP, "bundles": { "sources": {
+            "aniyomiPkgs": ["a"], "lnreaderPkgs": ["n"] } } });
+        let old = Backup::read(old.to_string().as_bytes()).unwrap();
+        pc.restore(&old, &everything(), false).unwrap();
+        let now = json!({ "aniyomiPkgs": ["b"] });
+        let made = pc.make(&everything(), &now).unwrap();
+        assert_eq!(made.part(Part::Sources)["aniyomiPkgs"], json!(["a", "b"]));
+        // One that was removed later doesn't come back.
+        pc.sources_done().unwrap();
+        let made = pc.make(&everything(), &now).unwrap();
+        assert_eq!(made.part(Part::Sources)["aniyomiPkgs"], json!(["b"]));
+        assert_eq!(made.part(Part::Sources)["lnreaderPkgs"], json!(["n"]));
+    });
 }

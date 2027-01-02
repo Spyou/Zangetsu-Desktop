@@ -7,10 +7,17 @@
 
 use std::{path::PathBuf, time::Duration};
 
-use engines::{CloudStream, DartSources, Extensions, Java, Kind};
+use engines::{CloudStream, DartSources, Extensions, Java, Kind, Needs};
 use serde_json::{Value, json};
 
 const LIMIT: Duration = Duration::from_secs(90);
+
+fn needs(max_heap_mb: u32) -> Needs {
+    Needs {
+        max_heap_mb,
+        proxy: None,
+    }
+}
 
 fn java() -> Java {
     Java::new(std::env::var("JAVA").unwrap_or("java".into())).unwrap()
@@ -30,8 +37,13 @@ fn parsed(answer: engines::Result<Value>) -> Value {
 #[ignore = "needs the internet and the engine files"]
 fn cloudstream_finds_a_film_on_the_internet_archive() {
     let data = tempfile::tempdir().unwrap();
-    let (engine, _events) =
-        CloudStream::start(&java(), &file("CLOUDSTREAM_ENGINE"), data.path(), 512).unwrap();
+    let (engine, _events) = CloudStream::start(
+        &java(),
+        &file("CLOUDSTREAM_ENGINE"),
+        data.path(),
+        needs(512),
+    )
+    .unwrap();
     let plugin = file("SOURCES").join("InternetArchiveProvider.cs3");
     let loaded = engine
         .call("loadPlugin", json!({ "path": plugin }), LIMIT)
@@ -64,7 +76,8 @@ fn cloudstream_finds_a_film_on_the_internet_archive() {
 #[ignore = "needs the internet and the engine files"]
 fn mihon_reads_pepper_and_carrot() {
     let data = tempfile::tempdir().unwrap();
-    let engine = Extensions::start(&java(), &file("EXTENSION_ENGINE"), data.path(), 768).unwrap();
+    let engine =
+        Extensions::start(&java(), &file("EXTENSION_ENGINE"), data.path(), needs(768)).unwrap();
     // New extensions come with a ready-made jar. The engine uses it when it lies
     // beside the APK, and can't convert these APKs by itself.
     let apk = data.path().join("peppercarrot.apk");
@@ -98,7 +111,7 @@ fn mihon_reads_pepper_and_carrot() {
 #[test]
 #[ignore = "needs the internet and the engine files"]
 fn dart_source_finds_a_film_on_the_internet_archive() {
-    let helper = DartSources::start(&file("DART_HELPER")).unwrap();
+    let helper = DartSources::start(&file("DART_HELPER"), None).unwrap();
     let code = include_str!("internet_archive.dart");
     let source = json!({ "id": 1, "name": "Internet Archive", "baseUrl": "https://archive.org" });
     helper.load("ia", code, source, json!({})).unwrap();

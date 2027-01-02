@@ -9,7 +9,7 @@ use std::{
 
 use serde_json::{Value, json};
 
-use crate::{Error, Java, Result, java::stop};
+use crate::{Error, Java, Needs, Result, java::stop};
 
 const START_LIMIT: Duration = Duration::from_secs(40);
 const KEY_HEADER: &str = "X-Zangetsu-Key";
@@ -30,7 +30,7 @@ pub struct Extensions {
 
 impl Extensions {
     /// `jar` is `miwayomi-all.jar`. `data` holds its files and `engine.log`.
-    pub fn start(java: &Java, jar: &Path, data: &Path, max_heap_mb: u32) -> Result<Self> {
+    pub fn start(java: &Java, jar: &Path, data: &Path, needs: Needs) -> Result<Self> {
         std::fs::create_dir_all(data)?;
         if !jar.is_file() {
             return Err(Error::Start(format!("{} is missing", jar.display())));
@@ -43,7 +43,7 @@ impl Extensions {
         let key: String = secret.iter().map(|byte| format!("{byte:02x}")).collect();
         let log = File::create(data.join("engine.log"))?;
         let child = java
-            .command(max_heap_mb)
+            .command(needs)
             .arg("-jar")
             .arg(jar)
             .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--data"])
@@ -140,7 +140,12 @@ impl Extensions {
                     Some(url) if error["code"] == "CLOUDFLARE" => {
                         format!("Cloudflare challenge at {url}")
                     }
-                    _ => text("message"),
+                    // Java writes whole pages about code that it can't load.
+                    _ => text("message")
+                        .lines()
+                        .take(5)
+                        .collect::<Vec<_>>()
+                        .join("\n"),
                 },
             });
         }

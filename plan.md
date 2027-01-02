@@ -138,6 +138,13 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
 - [ ] **15. Java and Dart providers, finished.** Install, update and remove extensions, stop engines when idle, and add a Cloudflare window.
   - The current engine download is Windows only. Make one for each system and chip type (Intel/AMD and ARM).
   - Each system needs its own web window (WebView2, WKWebView, WebKitGTK).
+  - **Built (2 Jan 2027):** CloudStream, Aniyomi, Mihon and Mangayomi Dart sources install, update, go off and on, and uninstall. Engines start when needed, again after a crash, and stop after 20 minutes without use. A failed update keeps the old version. All of them can use the source proxy.
+  - Also in: adding any link or short code (the app finds out what it is), updating all, a health test, the language filter, saved checks, and sources in backups.
+  - The Mihon engine now knows the extension format 1.7, and lets a source load its own pages. Before that, none of five new Mihon extensions worked. Now all five do.
+  - GitHub makes a pack of engines for six systems: Windows, Mac and Linux, each for Intel/AMD and ARM. The app can download one. It needs an address first (question 7).
+  - Tried with real repos of every kind: `cargo run -p sources --example try_repos` with your own list of links.
+  - Mobile app checked at `621d6b63`.
+  - **Still to do:** the web window on Mac and Linux, after Spyou answers question 6, and the PC test.
   - *Test: works on all three without Java installed; recovers if an engine crashes.*
 - [ ] **16. Torrents and TorBox playback.** Many Stremio addons need this. Try the Rust library [librqbit](https://github.com/ikatson/rqbit) first. *Test on all three: a magnet link starts playing, seeking works, the right file is picked from a season pack, a TorBox link plays, and temporary files are removed.*
 - [ ] **16b. Catalogues and matching.** AniList, MAL, TMDB and Simkl catalogues, Auto Resolve, source priority and "Wrong title?". *Test: the same titles as the mobile app find the right show on each source type, whichever title language is shown.*

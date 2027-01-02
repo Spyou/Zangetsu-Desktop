@@ -8,6 +8,7 @@ pub mod models;
 pub mod pictures;
 pub mod proxy;
 pub mod redact;
+pub mod relay;
 pub mod settings;
 pub mod store;
 pub mod titles;

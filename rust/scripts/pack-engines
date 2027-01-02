@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Puts all engines into one folder, with their own small Java. Needs Java 21,
+# and the extension engine and the Dart helper already built.
+#
+#     scripts/pack-engines FOLDER
+set -euo pipefail
+
+target=$1
+here=$(cd "$(dirname "$0")/../.." && pwd)
+end=
+[[ ${OS:-} == Windows_NT ]] && end=.exe
+
+rm -rf "$target"
+mkdir -p "$target/licenses/dart-helper"
+jlink --add-modules ALL-MODULE-PATH --strip-debug --no-man-pages \
+  --no-header-files --compress zip-6 --output "$target/java"
+cp -r "$here/cloudstream-engine/assets/engine" "$target/cloudstream"
+cp "$here/extension-engine/build/miwayomi-all.jar" "$target/"
+cp "$here/dart-helper/build/zangetsu_dart_sources.exe" "$target/zangetsu_dart_sources$end"
+cp "$here/cloudstream-engine/LICENSE" "$target/licenses/cloudstream.txt"
+cp "$here/extension-engine/LICENSE" "$target/licenses/extension-engine.txt"
+cp "$here/extension-engine/NOTICE-ANIYOMI.md" "$target/licenses/"
+cp -r "$here/dart-helper/NOTICE.txt" "$here/dart-helper/LICENSES" "$target/licenses/dart-helper/"
+du -sh "$target"/*

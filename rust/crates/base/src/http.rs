@@ -10,6 +10,7 @@ use serde::{Serialize, de::DeserializeOwned};
 use ureq::{
     Agent, Body,
     http::{Request, Response},
+    tls::{RootCerts, TlsConfig},
 };
 
 use crate::proxy::Proxy;
@@ -180,9 +181,18 @@ impl Http {
     }
 }
 
+/// Trusts what the PC trusts. Some antivirus programs and companies put their
+/// own certificate between us and every website.
+pub fn tls() -> TlsConfig {
+    TlsConfig::builder()
+        .root_certs(RootCerts::PlatformVerifier)
+        .build()
+}
+
 fn build(user_agent: &str, limit: Duration, proxy: Option<ureq::Proxy>) -> Agent {
     Agent::config_builder()
         .user_agent(user_agent)
+        .tls_config(tls())
         .timeout_connect(Some(Duration::from_secs(10)))
         .timeout_global(Some(limit))
         .http_status_as_error(false)

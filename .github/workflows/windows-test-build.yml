@@ -94,20 +94,7 @@ jobs:
 
       # With its own Java, so testers don't have to install anything.
       - name: Put the engines together
-        run: |
-          engines=target/kit-engines
-          rm -rf "$engines"
-          mkdir -p "$engines/licenses/dart-helper"
-          jlink --add-modules ALL-MODULE-PATH --strip-debug --no-man-pages \
-            --no-header-files --compress zip-6 --output "$engines/java"
-          cp -r ../cloudstream-engine/assets/engine "$engines/cloudstream"
-          cp ../cloudstream-engine/LICENSE "$engines/licenses/cloudstream.txt"
-          cp ../extension-engine/build/miwayomi-all.jar "$engines/"
-          cp ../extension-engine/LICENSE "$engines/licenses/extension-engine.txt"
-          cp ../extension-engine/NOTICE-ANIYOMI.md "$engines/licenses/"
-          cp ../dart-helper/build/zangetsu_dart_sources.exe "$engines/"
-          cp -r ../dart-helper/NOTICE.txt ../dart-helper/LICENSES "$engines/licenses/dart-helper/"
-          du -sh "$engines"/*
+        run: bash scripts/pack-engines target/kit-engines
 
       - name: Put the test build together
         run: |

@@ -1,6 +1,6 @@
-# Starts the Java engines and the Dart helper from Rust (task 8 in plan.md).
-# The Mihon and Aniyomi engine is built once from extension-engine/ and used on
-# all three.
+# Starts the Java engines and the Dart helper from Rust (tasks 8 and 15 in
+# plan.md), on every system and chip. Each gets its own pack of engines, with
+# its own Java. The Mihon and Aniyomi engine is built once and used on all.
 # No releases and no secrets.
 name: Engine tests
 
@@ -9,6 +9,8 @@ on:
     branches: [zangetsu-rust]
     paths:
       - 'rust/crates/engines/**'
+      - 'rust/crates/sources/**'
+      - 'rust/scripts/pack-engines'
       - 'rust/Cargo.lock'
       - 'dart-helper/**'
       - 'extension-engine/**'
@@ -64,10 +66,22 @@ jobs:
         include:
           - name: Windows
             runner: windows-2025
+            system: windows-x86_64
+          - name: Windows ARM
+            runner: windows-11-arm
+            system: windows-aarch64
           - name: Linux
             runner: ubuntu-24.04
+            system: linux-x86_64
+          - name: Linux ARM
+            runner: ubuntu-24.04-arm
+            system: linux-aarch64
           - name: Mac
             runner: macos-26
+            system: macos-aarch64
+          - name: Mac Intel
+            runner: macos-26-intel
+            system: macos-x86_64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,12 +117,33 @@ jobs:
         with:
           workspaces: rust
 
+      - name: Pack the engines
+        run: bash rust/scripts/pack-engines engines
+
+      # With the Java inside the pack, so this also shows that no other is needed.
       - name: Test the engines
         working-directory: rust
         run: |
           root=$(cd .. && if [[ $RUNNER_OS == Windows ]]; then pwd -W; else pwd; fi)
-          export CLOUDSTREAM_ENGINE="$root/cloudstream-engine/assets/engine"
+          export ENGINES="$root/engines"
+          export JAVA="$ENGINES/java/bin/java"
+          export CLOUDSTREAM_ENGINE="$ENGINES/cloudstream"
           export CLOUDSTREAM_TEST_PLUGIN="$root/cloudstream-engine/engine/test-fixtures/SkyStreamTest.cs3"
-          export EXTENSION_ENGINE="$root/extension-engine/build/miwayomi-all.jar"
+          export EXTENSION_ENGINE="$ENGINES/miwayomi-all.jar"
           export DART_HELPER="$root/dart-helper/build/zangetsu_dart_sources.exe"
           cargo test --locked -p engines --lib --test engines -- --include-ignored --nocapture
+          cargo test --locked -p sources --lib -- --include-ignored
+
+      - name: Make one file of the pack
+        run: |
+          tar -C engines -czf "engines-${{ matrix.system }}.tar.gz" .
+          ls -la engines-*.tar.gz
+
+      # Not a release: GitHub deletes it after a week.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engines-${{ matrix.system }}
+          path: engines-${{ matrix.system }}.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7

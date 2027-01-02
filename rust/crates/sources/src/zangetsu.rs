@@ -298,6 +298,25 @@ impl Audio {
     }
 }
 
+/// Some sources give a year or a name as a number.
+fn write_numbers(value: &mut Value) {
+    for name in ["title", "year", "description", "url", "date", "imdbId"] {
+        if let Some(Value::Number(number)) = value.get(name) {
+            value[name] = number.to_string().into();
+        }
+    }
+    for list in ["episodes", "genres", "studios", "cast"] {
+        let list = value.get_mut(list).and_then(Value::as_array_mut);
+        for one in list.into_iter().flatten() {
+            if one.is_object() {
+                write_numbers(one);
+            } else if one.is_number() {
+                *one = one.to_string().into();
+            }
+        }
+    }
+}
+
 impl Source {
     fn new(script: Script, offer: Offer) -> Self {
         Self { script, offer }
@@ -327,6 +346,7 @@ impl Source {
                 };
                 value["id"] = id;
             }
+            write_numbers(&mut value);
         }
         value
     }
@@ -463,6 +483,7 @@ fn each<T: DeserializeOwned>(list: &Value, complete: impl Fn(Value) -> Value) ->
 }
 
 fn episode(mut value: Value) -> Value {
+    write_numbers(&mut value);
     if value["id"].is_null() {
         value["id"] = value["url"].clone();
     }
