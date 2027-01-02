@@ -23,6 +23,7 @@ pub mod history;
 pub mod list;
 pub mod marks;
 pub mod sync;
+pub mod undo;
 
 pub use store::Result;
 
@@ -48,7 +49,7 @@ pub fn now_ms() -> i64 {
 
 /// Another number for every change, so that a change made while an older one is
 /// being sent still counts as waiting.
-fn stamp() -> i64 {
+pub fn stamp() -> i64 {
     static LAST: AtomicI64 = AtomicI64::new(0);
     let now = now_ms() * 1000;
     let last = LAST

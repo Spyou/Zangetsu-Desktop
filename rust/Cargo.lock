@@ -512,6 +512,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "backup"
+version = "0.1.0"
+dependencies = [
+ "account",
+ "base",
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "jiff",
+ "library",
+ "ring",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "base"
 version = "0.1.0"
 dependencies = [

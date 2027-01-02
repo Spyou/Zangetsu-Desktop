@@ -125,6 +125,9 @@ Is `mylist_series_groups` live on the VPS, and are the comment notification and 
   - Use `mylist_series_groups`. **Never add `series_groups` to the server:** old apps could delete people's groups.
   - *Test: port the Dart sync tests; change the same item on a phone and PC, offline and online, and lose nothing.*
 - [ ] **13. Backups and old data.** Make file, cloud and automatic backups, and restore them. Read the Zangetsu backup file and offer to reinstall the user's providers. Tell users they may need to log in again. *Test: item counts match a real backup; for each kind, back up, reset the app and restore.*
+  - **Built (2 Jan 2027):** `rust/crates/backup` reads and writes the same backup file as the phones and the Flutter app, as a file, in the cloud and automatically. A restore only adds, never replaces something newer, and can be undone. Nothing of an old backup is lost: what the app can't use yet is kept and goes into the next backup. Tested with a made-up phone backup with all odd cases, for a file and the cloud, into an empty app.
+  - Settings keep the mobile app's names, so backups need no translation.
+  - **Still to do:** try a real backup of the dev, and install the sources again (tasks 14 and 15) from the list that the backup gives.
 - [ ] **14. Providers inside the app.** Zangetsu JS, Nuvio, Stremio and Mangayomi JS.
   - Nuvio is only in the mobile app today. Bring over `nuvio_harness.js` and `nuvio_cryptojs.js` from its `assets/js`, and port `lib/core/nuvio`.
   - *Test on all three: search, details and links for each type; a broken source can't freeze the app.*

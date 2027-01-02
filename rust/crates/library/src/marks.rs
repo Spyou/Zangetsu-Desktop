@@ -2,7 +2,7 @@
 
 use base::store::rusqlite::{OptionalExtension, Row, params};
 
-use crate::{Library, Result, all, history::Kind};
+use crate::{Library, Result, all, history::Kind, list::short};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Mark {
@@ -41,6 +41,19 @@ impl Mark {
 
 impl Library {
     pub fn mark(&self, kind: Kind, source: &str, item: &str, part: &str) -> Result<Option<Mark>> {
+        let mark = self.exact_mark(kind, source, item, part)?;
+        if mark.is_some() {
+            return Ok(mark);
+        }
+        // A backup of a phone only has a short name for very long ones.
+        let name = format!("{source}::{item}::{part}");
+        match short(&name, 255) {
+            short if short == name => Ok(None),
+            short => self.exact_mark(kind, "", "", &short),
+        }
+    }
+
+    fn exact_mark(&self, kind: Kind, source: &str, item: &str, part: &str) -> Result<Option<Mark>> {
         self.store.read(|database| {
             database
                 .prepare_cached(

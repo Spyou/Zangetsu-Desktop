@@ -18,23 +18,33 @@ pub struct Saved {
 
 /// The name of a title that series groups on the phones use.
 pub fn key(profile: &str, source: &str, item: &str) -> String {
-    let short = |text: String, most: usize| {
-        if text.len() <= most {
-            return text;
-        }
-        let hash = Md5::digest(text.as_bytes());
-        let hash: String = hash.iter().map(|byte| format!("{byte:02x}")).collect();
-        format!("h:{hash}")
-    };
-    let name = format!("{source}::{item}");
-    // The phones shorten it twice: first alone, then behind the profile.
+    scoped(profile, &format!("{source}::{item}"))
+}
+
+/// A name of the phones' database. They shorten long ones.
+pub fn scoped(profile: &str, name: &str) -> String {
+    // Twice: first alone, then behind the profile.
     let name = short(name, 255);
     if profile == "default" {
         return name;
     }
-    let start = format!("p:{}::", short(profile.into(), 96));
+    let start = scope(profile);
     let most = 255 - start.len();
-    format!("{start}{}", short(name, most))
+    format!("{start}{}", short(&name, most))
+}
+
+/// The start of every name of a profile, except for the default one.
+pub fn scope(profile: &str) -> String {
+    format!("p:{}::", short(profile, 96))
+}
+
+pub fn short(name: &str, most: usize) -> String {
+    if name.len() <= most {
+        return name.into();
+    }
+    let hash = Md5::digest(name.as_bytes());
+    let hash: String = hash.iter().map(|byte| format!("{byte:02x}")).collect();
+    format!("h:{hash}")
 }
 
 impl Library {

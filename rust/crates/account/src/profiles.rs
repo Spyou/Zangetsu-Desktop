@@ -260,6 +260,27 @@ impl<'a> Profiles<'a> {
         })
     }
 
+    /// Profiles of a backup that are missing here. A guest gets them at once.
+    /// With an account the person decides, as for [`Self::recoverable`].
+    pub fn take_backup(&self, profiles: Vec<Profile>) -> Result<()> {
+        let owner = self.owner();
+        self.change(&owner, |book| {
+            for mut profile in profiles {
+                let known = book.find(&profile.id).is_some()
+                    || book.recoverable.iter().any(|old| old.id == profile.id);
+                if known || profile.id.is_empty() || profile.tidy().is_err() {
+                    continue;
+                }
+                if owner == GUEST && book.profiles.len() < MOST {
+                    book.profiles.push(profile);
+                } else if owner != GUEST {
+                    book.recoverable.push(profile);
+                }
+            }
+            Ok(())
+        })
+    }
+
     /// Gives the new profile, and whether the server has it already.
     pub fn create(&self, mut profile: Profile) -> Result<(Profile, bool)> {
         profile.tidy()?;
