@@ -1337,7 +1337,7 @@ impl Screen {
     }
 
     /// For the test build on GitHub: quit once the video really plays.
-    fn check_walk(&mut self, cx: &mut Context<Self>) {
+    fn check_walk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(started) = self.walk else { return };
         let Some(watching) = &self.watching else {
             return;
@@ -1345,7 +1345,22 @@ impl Screen {
         let status = watching.player.read(cx).status();
         if let Phase::Failed(reason) = &status.phase {
             eprintln!("walk: the video failed: {reason}");
-            std::process::exit(1);
+            // The website can be too busy for one file.
+            let next = watching.link + 1;
+            if next >= watching.links.len().min(4) {
+                std::process::exit(1);
+            }
+            cx.defer_in(window, move |screen, window, cx| {
+                let Some(watching) = &screen.watching else {
+                    return;
+                };
+                // Another frame may have done it already.
+                if watching.link + 1 == next {
+                    let (title, links) = (watching.title.clone(), watching.links.clone());
+                    screen.watch(title, links, next, window, cx);
+                }
+            });
+            return;
         }
         if status.position > 3. {
             eprintln!(
@@ -1360,7 +1375,7 @@ impl Screen {
 
 impl Render for Screen {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.check_walk(cx);
+        self.check_walk(window, cx);
         let content = match self.place {
             Place::Browse => self.browse_screen(window, cx),
             Place::AddSources => self.add_screen(window, cx),

@@ -273,7 +273,7 @@ impl VideoOutput for DesktopVideo<'_, '_> {
         if !reply.is_closed() {
             let result = self
                 .video_renderer()
-                .ok_or_else(|| "视频画面不可用".to_owned())
+                .ok_or_else(|| "There is no picture".to_owned())
                 .and_then(|renderer| renderer.capture(&frame));
             let _ = reply.try_send(result);
         }

@@ -6,7 +6,7 @@ use super::{Phase, Status};
 
 pub const START_TIMEOUT: Duration = Duration::from_secs(12);
 pub const VOD_TIMEOUT: Duration = Duration::from_secs(4);
-pub const CONNECTION_TIMEOUT_MESSAGE: &str = "连接超时，请稍后刷新。";
+pub const CONNECTION_TIMEOUT_MESSAGE: &str = "The connection took too long. Please try again.";
 const SEEK_TOLERANCE: f64 = 0.15;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,8 +24,8 @@ pub struct ExhaustedRoutes {
 impl RouteTrack {
     pub fn failure(self, paused: bool) -> Status {
         let message = match self {
-            Self::Video => "无法加载视频，请检查网络后刷新。",
-            Self::Audio => "无法加载音频，请检查网络后刷新。",
+            Self::Video => "The video can't be loaded. Check your connection and try again.",
+            Self::Audio => "The sound can't be loaded. Check your connection and try again.",
         };
         Status {
             phase: Phase::Failed(message.into()),
@@ -110,9 +110,9 @@ pub enum StreamError {
 impl fmt::Display for StreamError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
-            Self::MissingAudio => "无法加载音频轨道。",
-            Self::Timeout => "等待媒体加载超时，请重试。",
-            Self::Interrupted => "视频流已中断，请重试。",
+            Self::MissingAudio => "The audio track can't be loaded.",
+            Self::Timeout => "The video took too long to load. Please try again.",
+            Self::Interrupted => "The video was cut off. Please try again.",
         })
     }
 }

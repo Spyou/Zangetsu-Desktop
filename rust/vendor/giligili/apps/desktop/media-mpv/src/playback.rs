@@ -364,7 +364,7 @@ fn run(slot: &SessionSlot, config: WorkerConfig) -> Result<(), String> {
         Ok(())
     })?;
     collect.initialized = true;
-    configured.map_err(|error| format!("无法启动播放器（{error}）。"))?;
+    configured.map_err(|error| format!("The player can't be started ({error})."))?;
     if let Some(trace) = startup_trace {
         trace.mark(StartupStage::MpvConfigured);
     }
@@ -376,7 +376,7 @@ fn run(slot: &SessionSlot, config: WorkerConfig) -> Result<(), String> {
     let mut renderer = (!audio_only)
         .then(|| Renderer::new(&mpv, output.hardware, output.super_resolution, target.as_ref()))
         .transpose()
-        .map_err(|error| format!("无法初始化视频画面（{error}）。"))?;
+        .map_err(|error| format!("The picture can't be set up ({error})."))?;
     if renderer.is_some()
         && let Some(trace) = startup_trace
     {
@@ -452,7 +452,7 @@ fn initialize_mpv(
         configured = configure(init);
         Ok(())
     })
-    .map_err(|error| format!("无法启动播放器（{error}）。"))?;
+    .map_err(|error| format!("The player can't be started ({error})."))?;
     Ok((mpv, configured))
 }
 

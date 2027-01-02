@@ -394,7 +394,7 @@ impl<'a> Session<'a> {
         let client = ClientWake::new(mpv, wake.clone());
         for (id, &(name, format)) in STATUS_PROPERTIES.iter().enumerate() {
             mpv.observe_property(name, format, id as u64)
-                .map_err(|error| format!("无法读取播放器状态（{error}）。"))?;
+                .map_err(|error| format!("The player's state can't be read ({error})."))?;
         }
 
         Ok(Self {
@@ -540,8 +540,8 @@ fn play<T, V: VideoOutput>(
         }
         request::apply(mpv, &stream_options)
     };
-    configure().map_err(|error| format!("无法配置播放器（{error}）。"))?;
-    let mut last_error = "没有可用的播放地址。".to_string();
+    configure().map_err(|error| format!("The player can't be set up ({error})."))?;
+    let mut last_error = "There is no address to play.".to_string();
     let mut playback = Playback {
         relay,
         mpv,
@@ -626,7 +626,7 @@ fn play<T, V: VideoOutput>(
                             backups: rest.iter().chain([&audio.primary]).cloned().collect(),
                         }));
                     }
-                    eprintln!("点播进度停滞，正在从原位置重新连接");
+                    eprintln!("The video got stuck. Connecting again at the same place");
                 }
                 Err(PlayFailure::Render(error))
                     if !playback.pause.is_suspended() && playback.video.can_fallback() =>
@@ -635,17 +635,17 @@ fn play<T, V: VideoOutput>(
                     mpv.command("stop", &[]).map_err(|error| error.to_string())?;
 
                     playback.video.fallback().map_err(|fallback| {
-                        format!("无法显示视频画面（{error}），软件输出初始化失败（{fallback}）。")
+                        format!("The video can't be shown ({error}), and not without the graphics card either ({fallback}).")
                     })?;
                     if let Some(trace) = playback.startup_trace {
                         trace.mark(StartupStage::RendererFallbackReady);
                     }
-                    eprintln!("GPU 视频输出失败（{error}），正在使用软件输出恢复播放");
+                    eprintln!("The graphics card failed to show the video ({error}). Going on without it");
                 }
                 Err(error) => {
                     last_error = match error {
                         PlayFailure::Stream(error) => error,
-                        PlayFailure::Render(error) => format!("无法显示视频画面（{error}）。"),
+                        PlayFailure::Render(error) => format!("The video can't be shown ({error})."),
                         PlayFailure::ExhaustedAudio(audio) => {
                             exhausted_audio.push(audio);
                             StreamError::MissingAudio.to_string()
@@ -702,12 +702,12 @@ impl From<String> for PlayFailure {
 }
 
 fn local_path(path: &Path) -> Result<&str, String> {
-    path.to_str().ok_or_else(|| "播放器无法识别此本地路径。".into())
+    path.to_str().ok_or_else(|| "The player can't read this path.".into())
 }
 
 fn local_video(parts: &[(PathBuf, u64)]) -> Result<String, String> {
     match parts {
-        [] => Err("缓存视频没有可播放的文件。".into()),
+        [] => Err("The saved video has no file to play.".into()),
         [(path, _)] => Ok(local_path(path)?.to_owned()),
         _ => {
             let mut playlist = String::from("edl://");
@@ -1046,7 +1046,7 @@ fn play_url<V: VideoOutput>(
     let mpv = playback.mpv;
     let reporter = playback.reporter;
     let online = playback.online;
-    let stream_error = |error| format!("无法播放媒体流（{error}）。");
+    let stream_error = |error| format!("The video can't be played ({error}).");
     let split_audio = candidate.audio.as_ref().filter(|_| online && playback.video_enabled);
     let mut audio_backups = split_audio.into_iter().flat_map(|audio| &audio.backups);
     let mut open = OpenPhase::new(split_audio.is_some_and(|audio| !audio.backups.is_empty()));

@@ -127,7 +127,7 @@ pub trait Player {
     ) -> Pin<Box<dyn std::future::Future<Output = Result<BgraImage, String>> + Send>> {
         let (reply, captured) = async_channel::bounded(1);
         self.send(Command::CaptureFrame(Capture { frame, reply }));
-        Box::pin(async move { captured.recv().await.map_err(|_| "播放器已关闭。")? })
+        Box::pin(async move { captured.recv().await.map_err(|_| "The player was closed.")? })
     }
 }
 

@@ -22,7 +22,7 @@ The folder structure inside each copy matches the original, so fixes can be comp
 - `scripts/desktop/macos/libmpv-videotoolbox.patch`: draws styled subtitles on pictures that go straight to the window.
 - `apps/desktop/media-mpv/build.rs`, `src/playback/library.rs`: load only our own mpv, from beside the app, its `lib` folder (Linux) or `MPV_DIR`.
 - `apps/desktop/media-mpv/src/playback.rs`: `ZANGETSU_TEST_AUDIO` replaces the sound card in tests.
-- Common log messages are in English. Other messages are still Chinese, so never show them to users.
+- Common log messages and the errors of a video that fails are in English. Other messages are still Chinese, so never show them to users.
 - `shared/media-core/src/source.rs`, `shared/media-mpv/src/lib.rs`, `request.rs`: request headers, ClearKey keys and styled subtitles for online streams.
 
 **librqbit-tracker-comms**
